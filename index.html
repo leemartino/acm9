@@ -476,7 +476,7 @@ function layout0(L){
   // holes: open land fully enclosed by the district circles drew as stray white kites ringed by kerb; fill them
   {const ZH=Math.ceil(H)+1,out=new Uint8Array(ZW*ZH),st=[];for(let x=0;x<ZW;x++)st.push(x,(ZH-1)*ZW+x);for(let y=0;y<ZH;y++)st.push(y*ZW,y*ZW+ZW-1);
     while(st.length){const i=st.pop();if(out[i]||ZM[i]>0)continue;out[i]=1;const x=i%ZW;if(x>0)st.push(i-1);if(x<ZW-1)st.push(i+1);if(i>=ZW)st.push(i-ZW);if(i<ZW*(ZH-1))st.push(i+ZW)}
-    for(let i=0;i<ZW*ZH;i++)if(!out[i]&&ZM[i]<=0){const x=i%ZW,y=Math.floor(i/ZW);ZC.push({x,y,r:3.2});for(let v=Math.max(0,y-2);v<=Math.min(ZH-1,y+2);v++)for(let u=Math.max(0,x-2);u<=Math.min(ZW-1,x+2);u++)if(ZM[v*ZW+u]<=0)ZM[v*ZW+u]=1}}
+    for(let i=0;i<ZW*ZH;i++)if(!out[i]&&ZM[i]<=0){const x=i%ZW,y=Math.floor(i/ZW);ZC.push({x,y,r:4.6});for(let v=Math.max(0,y-3);v<=Math.min(ZH-1,y+3);v++)for(let u=Math.max(0,x-3);u<=Math.min(ZW-1,x+3);u++)if(ZM[v*ZW+u]<=0)ZM[v*ZW+u]=1}}
   const inZ=(x,y,m)=>{const i=Math.round(y)*ZW+Math.round(x);return x>=0&&y>=0&&x<=W&&y<=H&&ZM[i]>(m||0)};
   // park: ponds and a fountain plaza in open ground, then trees, benches, grass
   for(let t=0,np=0;t<300&&np<1+Math.floor(bl.length/3);t++){const x=2+R()*(W-4),y=2+R()*(H-4),pr=1.2+R()*1.3;
