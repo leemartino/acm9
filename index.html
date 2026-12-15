@@ -374,13 +374,14 @@ const rng=seed=>()=>((seed=Math.imul(seed^seed>>>15,seed|1)+0x6D2B79F5|0)>>>0)/4
 // ===== City generator: seeded grid of blocks — note blocks (one per first tag), filler blocks, parks =====
 // ===== Organic city: only note buildings. Tag blocks are scattered (seeded, not a grid); ring roads + tree-shaped connector roads; everything else is park.
 const GZ=-6; // street / park ground level (block sidewalks sit at 0)
+const BG=2.8; // building pitch inside a block: 2-unit lot + alley
 // layout is pure for a given note set + seed, so cache it between redraws
 let LC={k:'',v:null};
 function layout(L){const k=(D.seed||1)+'|'+L.map(n=>n.id+':'+n.status+':'+n.title.length+':'+(n.body||'').length+':'+n.tags.join('|')+':'+n.links.join('|')).join(',');if(LC.k!==k)LC={k,v:layout0(L)};const v=LC.v;if(v.W)PV={D:v.W+v.H,cx:(v.W-v.H)*16,hz:-(v.W+v.H)*6,k:.75};return v}
 function layout0(L){
   const g={};L.forEach(n=>{const k=(n.id.startsWith('ob')?'ob':'me')+'\u0001'+(n.tags[0]||'미분류');(g[k]=g[k]||[]).push(n)});
   const seed=(D.seed||1)>>>0,R=rng(seed*7919+L.length);
-  const bl=Object.keys(g).map(key=>{const[grp,t]=key.split('\u0001'),a=g[key],c=Math.max(1,Math.round(Math.sqrt(a.length*(.6+R()*.9)))),r=Math.ceil(a.length/c);return{t,grp,a,c,r,w:c*2+1,h:r*2+1}});
+  const bl=Object.keys(g).map(key=>{const[grp,t]=key.split('\u0001'),a=g[key],c=Math.max(1,Math.round(Math.sqrt(a.length*(.6+R()*.9)))),r=Math.ceil(a.length/c);return{t,grp,a,c,r,w:c*BG,h:r*BG}});
   if(!bl.length)return{bl,I:[],dec:[],RD:[]};
   // relatedness: a direct link (either way) weighs 3, every shared tag beyond the category weighs 1
   // indexed so the cost follows the actual relations, not notes squared
@@ -453,7 +454,7 @@ function layout0(L){
     for(let j=Math.floor((y-m)*Q);j<Math.ceil((y+m)*Q);j++)for(let i=Math.floor((x-m)*Q);i<Math.ceil((x+m)*Q);i++)if(OC[j*GW+i])return false;return true};
   const I=[],dec=[];
   bl.forEach(b=>{const r=rng(hsh(seed+':'+b.t));
-    for(let k=0;k<b.c*b.r;k++){const n=b.a[k],cx=b.ox+1+(k%b.c)*2,cy=b.oy+1+Math.floor(k/b.c)*2;
+    for(let k=0;k<b.c*b.r;k++){const n=b.a[k],cx=b.ox+1+(k%b.c)*BG,cy=b.oy+1+Math.floor(k/b.c)*BG;
       if(!n){I.push({k:'tree',gx:cx+1,gy:cy+1,r:r()});continue}
       const fl=x=>Math.min(20,1+Math.floor(Math.sqrt((x.title.length+(x.body||'').length)/12))),hub=n.id===b.hub&&b.a.filter(Boolean).length>1,civ=CIV.has(n.id);
       const L0=n.title.length+(n.body||'').length,f=hub?Math.min(20,Math.max(6,fl(n),...b.a.filter(Boolean).map(fl))+3):civ?6:fl(n),a=hub||civ?1.7:1+Math.min(.62,Math.sqrt(L0)/55),asp=hub||civ?1:.82+((hsh(n.id)>>>3)%37)/100,w=Math.min(1.7,a*asp),d=Math.min(1.7,a/asp*.98),
@@ -496,6 +497,11 @@ function layout0(L){
      i=0;for(let t=1.65;t<q.h-.4;t+=3.4,i++){const x=q.x+q.w+.4,y=q.y+q.h-t;if(!onRoad(x,y,.05))I.push({k:'pole',gx:x,gy:y,z:GZ,line:ln+'e',idx:i})}}
     I.push({k:'tlight',gx:q.x+q.w+.22,gy:q.y+q.h+.22,z:GZ},{k:'tlight',gx:q.x-.22,gy:q.y+q.h+.22,z:GZ},{k:'tlight',gx:q.x+q.w+.22,gy:q.y-.22,z:GZ});
     for(let t=1.2;t<q.w-2.2;t+=1.15)if(R()<.3)I.push({k:'car',gx:q.x+t,gy:q.y+q.h-.62,dir:'x',park:1})});
+  // landscape: tree-lined streets (allée both sides of every link road and avenue, ring's far sides too) and a riparian tree belt along both river banks
+  const st=(x,y)=>{if(!onRoad(x,y,.05)&&!onBlock(x,y,.2))I.push({k:'tree',gx:x,gy:y,r:.15,z:GZ,st:1})};
+  RD.forEach(q=>{const hz=q.w>q.h;if(q.ring){for(let t=.8;t<q.w-.5;t+=1.7)st(q.x+t,q.y-.28);for(let t=.8;t<q.h-.5;t+=1.7)st(q.x-.28,q.y+t);return}
+    for(let t=.6;t<(hz?q.w:q.h)-.3;t+=1.7)hz?(st(q.x+t,q.y-.28),st(q.x+t,q.y+q.h+.28)):(st(q.x-.28,q.y+t),st(q.x+q.w+.28,q.y+t))});
+  if(rv)for(let y=1;y<H-1;y+=1.3){const w=Math.sin(y*.35)*.6+Math.sin(y*.11)*.9;if(Math.abs(y-rv.y)>2.5)[-3,3].forEach(d=>{const x=rv.x+d+w;if(clear(x,y,.3))I.push({k:'tree',gx:x,gy:y,r:R(),z:GZ})})}
   for(let k=0;k<W*H*.25;k++){const x=1+R()*(W-2),y=1+R()*(H-2);if(clear(x,y,.1))dec.push({k:'grass',x,y})}
   // traffic
   RD.forEach(r=>{const hz=r.w>r.h,len=hz?r.w:r.h;for(let k=0;k<len/6;k++)if(R()<.7){
@@ -1018,6 +1024,9 @@ function paint(c,w,h,dpr,cm){ink(c);
     poly(c,[q(0,0,0),q(k.w,0,0),q(k.w,k.h,0),q(0,k.h,0)],'#fbfaf8');
     poly(c,[q(.35,.35,0),q(k.w-.35,.35,0),q(k.w-.35,k.h-.35,0),q(.35,k.h-.35,0)],0,'#ccc');
     if(LOD){const st=LOD>1?.25:.5;c.beginPath();for(let x=.35+st;x<k.w-.35;x+=st){const a=q(x,.35,0),b2=q(x,k.h-.35,0);c.moveTo(a[0],a[1]);c.lineTo(b2[0],b2[1])}for(let y=.35+st;y<k.h-.35;y+=st){const a=q(.35,y,0),b2=q(k.w-.35,y,0);c.moveTo(a[0],a[1]);c.lineTo(b2[0],b2[1])}c.strokeStyle='!rgba(0,0,0,.13)';c.lineWidth=.3*LWk;c.stroke()}
+    // alleys between building lots: asphalt lanes across the block, kerb lines both sides
+    const al=(x0,y0,x1,y1)=>{poly(c,[q(x0,y0,0),q(x1,y0,0),q(x1,y1,0),q(x0,y1,0)],'!#2c2440',0);if(LOD){const v=x1-x0<y1-y0;seg(c,q(x0,y0,0),q(v?x0:x1,v?y1:y0,0),'#e9e6df',.5);seg(c,q(v?x1:x0,v?y0:y1,0),q(x1,y1,0),'#e9e6df',.5)}};
+    for(let i=1;i<k.c;i++)al(i*BG+.15,0,i*BG+1.05,k.h);for(let i=1;i<k.r;i++)al(0,i*BG+.15,k.w,i*BG+1.05);
     if(LOD)for(let x=1;x<k.w;x++){seg(c,q(x,k.h-.35,0),q(x,k.h,0),'#ddd',.6);seg(c,q(x,0,0),q(x,.35,0),'#ddd',.6)}
     if(LOD)for(let y=1;y<k.h;y++){seg(c,q(k.w-.35,y,0),q(k.w,y,0),'#ddd',.6);seg(c,q(0,y,0),q(.35,y,0),'#ddd',.6)}
   });
