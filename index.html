@@ -417,21 +417,37 @@ function layout0(L){
   return{bl,I,dec,RD,W,H};
 }
 function roads(c,RD){
-  RD.forEach(r=>poly(c,[PJ(r.x,r.y,GZ),PJ(r.x+r.w,r.y,GZ),PJ(r.x+r.w,r.y+r.h,GZ),PJ(r.x,r.y+r.h,GZ)],'#ececec',0));
+  RD.forEach(r=>poly(c,[PJ(r.x,r.y,GZ),PJ(r.x+r.w,r.y,GZ),PJ(r.x+r.w,r.y+r.h,GZ),PJ(r.x,r.y+r.h,GZ)],'#4b5058',0));
   // edge lines where road meets park, then dashed centre lines
-  RD.forEach(r=>{[[r.x,r.y,r.x+r.w,r.y],[r.x+r.w,r.y,r.x+r.w,r.y+r.h],[r.x,r.y+r.h,r.x+r.w,r.y+r.h],[r.x,r.y,r.x,r.y+r.h]].forEach(e=>seg(c,PJ(e[0],e[1],GZ),PJ(e[2],e[3],GZ),'#cfcfcf',.6))});
+  RD.forEach(r=>{[[r.x,r.y,r.x+r.w,r.y],[r.x+r.w,r.y,r.x+r.w,r.y+r.h],[r.x,r.y+r.h,r.x+r.w,r.y+r.h],[r.x,r.y,r.x,r.y+r.h]].forEach(e=>seg(c,PJ(e[0],e[1],GZ),PJ(e[2],e[3],GZ),'#e9e6df',.6))});
   c.setLineDash([5,6]);RD.forEach(r=>{const m=.75;
-    if(r.ring){seg(c,PJ(r.x+m,r.y+m,GZ),PJ(r.x+r.w-m,r.y+m,GZ),'#b5b5b5',.9);seg(c,PJ(r.x+r.w-m,r.y+m,GZ),PJ(r.x+r.w-m,r.y+r.h-m,GZ),'#b5b5b5',.9);seg(c,PJ(r.x+m,r.y+r.h-m,GZ),PJ(r.x+r.w-m,r.y+r.h-m,GZ),'#b5b5b5',.9);seg(c,PJ(r.x+m,r.y+m,GZ),PJ(r.x+m,r.y+r.h-m,GZ),'#b5b5b5',.9)}
-    else if(r.w>r.h)seg(c,PJ(r.x,r.y+r.h/2,GZ),PJ(r.x+r.w,r.y+r.h/2,GZ),'#b5b5b5',.9);else seg(c,PJ(r.x+r.w/2,r.y,GZ),PJ(r.x+r.w/2,r.y+r.h,GZ),'#b5b5b5',.9)});
+    if(r.ring){seg(c,PJ(r.x+m,r.y+m,GZ),PJ(r.x+r.w-m,r.y+m,GZ),'#e8c95a',.9);seg(c,PJ(r.x+r.w-m,r.y+m,GZ),PJ(r.x+r.w-m,r.y+r.h-m,GZ),'#e8c95a',.9);seg(c,PJ(r.x+m,r.y+r.h-m,GZ),PJ(r.x+r.w-m,r.y+r.h-m,GZ),'#e8c95a',.9);seg(c,PJ(r.x+m,r.y+m,GZ),PJ(r.x+m,r.y+r.h-m,GZ),'#e8c95a',.9)}
+    else if(r.w>r.h)seg(c,PJ(r.x,r.y+r.h/2,GZ),PJ(r.x+r.w,r.y+r.h/2,GZ),'#e8c95a',.9);else seg(c,PJ(r.x+r.w/2,r.y,GZ),PJ(r.x+r.w/2,r.y+r.h,GZ),'#e8c95a',.9)});
   c.setLineDash([]);
   // zebra crossings on each ring, in front of the block's two visible sides
   RD.forEach(r=>{if(!r.ring)return;const cx=r.x+r.w/2,cy=r.y+r.h/2;
-    for(let k=-.6;k<=.6;k+=.3){poly(c,[PJ(cx+k,r.y+r.h-1.4,GZ),PJ(cx+k+.15,r.y+r.h-1.4,GZ),PJ(cx+k+.15,r.y+r.h-.1,GZ),PJ(cx+k,r.y+r.h-.1,GZ)],'#fff','#ccc');
-      poly(c,[PJ(r.x+r.w-1.4,cy+k,GZ),PJ(r.x+r.w-.1,cy+k,GZ),PJ(r.x+r.w-.1,cy+k+.15,GZ),PJ(r.x+r.w-1.4,cy+k+.15,GZ)],'#fff','#ccc')}});
+    for(let k=-.6;k<=.6;k+=.3){poly(c,[PJ(cx+k,r.y+r.h-1.4,GZ),PJ(cx+k+.15,r.y+r.h-1.4,GZ),PJ(cx+k+.15,r.y+r.h-.1,GZ),PJ(cx+k,r.y+r.h-.1,GZ)],'#f2f2f2',0);
+      poly(c,[PJ(r.x+r.w-1.4,cy+k,GZ),PJ(r.x+r.w-.1,cy+k,GZ),PJ(r.x+r.w-.1,cy+k+.15,GZ),PJ(r.x+r.w-1.4,cy+k+.15,GZ)],'#f2f2f2',0)}});
+}
+// land use: undeveloped dirt everywhere, green park belt bound to the city (union of road buffers, outlined), sidewalks
+const rq=(x,y,w,h,m)=>[PJ(x-m,y-m,GZ),PJ(x+w+m,y-m,GZ),PJ(x+w+m,y+h+m,GZ),PJ(x-m,y+h+m,GZ)];
+function zones(c,RD,W,H){
+  poly(c,rq(-60,-60,W+120,H+120,0),'#ece4d3',0);
+  if(LOD){const R=rng(7);c.fillStyle='#d6cbb4';for(let k=0;k<(W+H)*40;k++){const p=PJ(-20+R()*(W+40),-20+R()*(H+40),GZ);c.fillRect(p[0],p[1],1.4,.8)}
+    c.strokeStyle='#cbbd9f';c.lineWidth=.5;for(let k=0;k<(W+H)*3;k++){const x=-20+R()*(W+40),y=-20+R()*(H+40),a=PJ(x,y,GZ),b=PJ(x+.8,y,GZ);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}}
+  // outline pass (thick) then fill pass: only the union's outer edge stays visible = park boundary curb/hedge
+  c.lineJoin='round';RD.forEach(r=>poly(c,rq(r.x,r.y,r.w,r.h,5.5),'#7e9a6a',0));
+  RD.forEach(r=>{const P=rq(r.x,r.y,r.w,r.h,5.5);c.beginPath();P.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();c.strokeStyle='#5f7a4e';c.lineWidth=3;c.stroke()});
+  RD.forEach(r=>poly(c,rq(r.x,r.y,r.w,r.h,5.35),'#c9ddb5',0));
+  RD.forEach(r=>poly(c,rq(r.x,r.y,r.w,r.h,.5),'#d9d5cc',0));  // sidewalks
+  RD.forEach(r=>poly(c,rq(r.x,r.y,r.w,r.h,.5),0,'#a9a397'));
+  RD.forEach(r=>poly(c,rq(r.x,r.y,r.w,r.h,.5),'#d9d5cc',0));
+  if(LOD)RD.forEach(r=>{for(let t=0;t<r.w+1;t+=.5){seg(c,PJ(r.x-.5+t,r.y-.5,GZ),PJ(r.x-.5+t,r.y-.05,GZ),'#c3beb3',.3);seg(c,PJ(r.x-.5+t,r.y+r.h+.05,GZ),PJ(r.x-.5+t,r.y+r.h+.5,GZ),'#c3beb3',.3)}
+    for(let t=0;t<r.h+1;t+=.5){seg(c,PJ(r.x-.5,r.y-.5+t,GZ),PJ(r.x-.05,r.y-.5+t,GZ),'#c3beb3',.3);seg(c,PJ(r.x+r.w+.05,r.y-.5+t,GZ),PJ(r.x+r.w+.5,r.y-.5+t,GZ),'#c3beb3',.3)}});
 }
 function ground(c,d){
-  if(d.k==='grass'){const p=PJ(d.x,d.y,GZ);c.strokeStyle='#c4c4c4';c.lineWidth=.6;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+1.5,p[1]-3);c.moveTo(p[0]+2.2,p[1]);c.lineTo(p[0]+2.6,p[1]-2.6);c.moveTo(p[0]-1.5,p[1]+.5);c.lineTo(p[0]-1.2,p[1]-2);c.stroke();return}
-  if(d.k==='plaza'){const P=[];for(let a=0;a<Math.PI*2;a+=.25)P.push(PJ(d.x+Math.cos(a)*d.r*1.6,d.y+Math.sin(a)*d.r*1.6,GZ));poly(c,P,'#fbfaf8','#999');
+  if(d.k==='grass'){const p=PJ(d.x,d.y,GZ);c.strokeStyle='#8fae78';c.lineWidth=.6;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+1.5,p[1]-3);c.moveTo(p[0]+2.2,p[1]);c.lineTo(p[0]+2.6,p[1]-2.6);c.moveTo(p[0]-1.5,p[1]+.5);c.lineTo(p[0]-1.2,p[1]-2);c.stroke();return}
+  if(d.k==='plaza'){const P=[];for(let a=0;a<Math.PI*2;a+=.25)P.push(PJ(d.x+Math.cos(a)*d.r*1.6,d.y+Math.sin(a)*d.r*1.6,GZ));poly(c,P,'#fbfaf8','#999');const Hh=[];for(let a=0;a<Math.PI*2;a+=.25)Hh.push(PJ(d.x+Math.cos(a)*d.r*1.75,d.y+Math.sin(a)*d.r*1.75,GZ));c.beginPath();Hh.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();c.strokeStyle='#5f7a4e';c.lineWidth=2.2;c.stroke();
     for(let a=0;a<Math.PI*2;a+=Math.PI/8)seg(c,PJ(d.x+Math.cos(a)*d.r*1.05,d.y+Math.sin(a)*d.r*1.05,GZ),PJ(d.x+Math.cos(a)*d.r*1.55,d.y+Math.sin(a)*d.r*1.55,GZ),'#ddd',.5);return}
   const R=rng(hsh(d.seed)),P=[];for(let a=0;a<Math.PI*2;a+=.22){const rr=d.r*(1+.2*Math.sin(a*3+d.seed*9));P.push(PJ(d.x+Math.cos(a)*rr,d.y+Math.sin(a)*rr*.85,GZ))}poly(c,P,'#e9eef5','#111');
   c.strokeStyle='#8aa0bb';c.lineWidth=.6;for(let k=0;k<4;k++){const p=PJ(d.x+(R()-.5)*d.r,d.y+(R()-.5)*d.r*.6,GZ);c.beginPath();c.moveTo(p[0]-4,p[1]);c.lineTo(p[0]+4,p[1]);c.stroke()}
@@ -748,7 +764,7 @@ function dot(c,b){const p=PJ(b.gx,b.gy,b.z||0);c.beginPath();c.arc(p[0],p[1]-12,
 function building(c,b){
   const{n,gx,gy,s,f}=b,H=f*16,st=n.status,x1=gx+s,y1=gy+s,R=rng(hsh(n.id));
   const Tc=PJ(gx+s/2,gy+s/2,H);
-  if(!LOD){hits.push({id:n.id,p:box(c,gx,gy,s,0,H,st===0?['#fff','#f4f4f4','#fff']:G3,st===0?[6,4]:0)});b.top=[Tc[0],Tc[1]];return}
+  if(!LOD){hits.push({id:n.id,p:box(c,gx,gy,s,0,H,st===0?['#fff','#f4f4f4','#fff']:st===2?['#a9bfd6','#6f87a3','#e9ebee']:G3,st===0?[6,4]:0)});b.top=[Tc[0],Tc[1]];return}
   if(st===0){
     const fp=box(c,gx,gy,s,0,H,['rgba(255,255,255,.7)','rgba(235,235,235,.7)','rgba(255,255,255,.7)'],[4,3]);hits.push({id:n.id,p:fp});
     for(let i=1;i<f;i++){seg(c,PJ(gx,y1,i*16),PJ(x1,y1,i*16),'#999',.8);seg(c,PJ(x1,y1,i*16),PJ(x1,gy,i*16),'#999',.8)}
@@ -790,13 +806,13 @@ function bike(c,b){const p=PJ(b.gx,b.gy,0),d=b.dir==='x'?[5,2.5]:[5,-2.5];c.stro
   seg(c,[p[0]-d[0]/2,p[1]-d[1]/2-2],[p[0],p[1]-6],'#111',.8);seg(c,[p[0],p[1]-6],[p[0]+d[0]/2,p[1]+d[1]/2-2],'#111',.8);
   seg(c,[p[0],p[1]-6],[p[0]+.5,p[1]-11],'#111',1);c.beginPath();c.arc(p[0]+.5,p[1]-13,1.7,0,7);c.fillStyle='#fff';c.fill();c.stroke()}
 function paint(c,w,h,dpr,cm){
-  c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff';c.fillRect(0,0,c.canvas.width,c.canvas.height);
+  c.setTransform(1,0,0,1,0,0);c.fillStyle='#ece4d3';c.fillRect(0,0,c.canvas.width,c.canvas.height);
   c.setTransform(dpr*cm.s,0,0,dpr*cm.s,cm.x*dpr,cm.y*dpr);
-  const{bl,I,dec,RD}=layout(list());hits=[];LOD=cm.s<.42?0:cm.s<1.25?1:2;
+  const{bl,I,dec,RD,W,H}=layout(list());hits=[];LOD=cm.s<.42?0:cm.s<1.25?1:2;
   // cull: only draw what lands inside this canvas (plus a margin for tall buildings)
   const CW=c.canvas.width/dpr,CH=c.canvas.height/dpr,vis=b=>{const p=PJ(b.gx,b.gy,0),x=p[0]*cm.s+cm.x,y=p[1]*cm.s+cm.y,m=90*cm.s;return x>-m&&x<CW+m&&y>-m&&y<CH+((b.f||2)*16+120)*cm.s};
   if(!bl.length){c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#6b7385';c.font='15px "Noto Sans KR",sans-serif';c.textAlign='center';c.fillText('노트가 없어요. 새 노트로 건물을 지어 보세요.',w/2,h/2);return}
-  if(LOD)dec.forEach(d=>{if(d.k==='grass'&&vis({gx:d.x,gy:d.y}))ground(c,d)});roads(c,RD);dec.forEach(d=>{if(d.k!=='grass'&&vis({gx:d.x,gy:d.y,f:1}))ground(c,d)});
+  zones(c,RD,W,H);if(LOD)dec.forEach(d=>{if(d.k==='grass'&&vis({gx:d.x,gy:d.y}))ground(c,d)});roads(c,RD);dec.forEach(d=>{if(d.k!=='grass'&&vis({gx:d.x,gy:d.y,f:1}))ground(c,d)});
   bl.forEach(k=>{
     const q=(x,y,z)=>PJ(k.ox+x,k.oy+y,z);
     poly(c,[q(0,k.h,0),q(k.w,k.h,0),q(k.w,k.h,-6),q(0,k.h,-6)],'#e6e6e6');
