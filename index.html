@@ -176,7 +176,7 @@ function brd(L){
   L.filter(n=>n.status===i).map(n=>`<div class="cd" draggable="true" ondragstart="event.dataTransfer.setData('text',this.dataset.id)" data-id="${n.id}" onclick="openNote('${n.id}')"><div>${esc(n.title)}</div><small>${n.date?'완료 '+esc(n.date)+' ':''}${n.tags.map(t=>'#'+esc(t)).join(' ')}</small>
   <div class="mv"><button ${i?'':'disabled'} onclick="event.stopPropagation();mv('${n.id}',-1)">◀</button><button ${i<2?'':'disabled'} onclick="event.stopPropagation();mv('${n.id}',1)">▶</button></div></div>`).join('')+'</div>').join('')+'</div>';
 }
-function setSt(n,s){if(s===2&&n.status!==2)n.date=iso(new Date());if(s!==2)n.date='';n.status=s}
+function setSt(n,s){if(s===2&&n.status!==2){n.date=iso(new Date());n.prev=n.status}if(s!==2)n.date='';n.status=s}
 function drop(e,i){e.preventDefault();const n=D.notes.find(x=>x.id===e.dataTransfer.getData('text'));if(n){setSt(n,i);save();render()}}
 function mv(id,s){const n=D.notes.find(x=>x.id===id);setSt(n,Math.max(0,Math.min(2,n.status+s)));save();render()}
 function cal(L){
@@ -215,7 +215,7 @@ function openNote(id,date){
   const others=D.notes.filter(x=>x.id!==id);
   $('#m').innerHTML=`<div class="pop"><b>${id?'노트 수정':'새 노트'}</b>${/^ob/.test(id||'')?'<div class="date">옵시디언 노트예요. 상태·완료는 여기서 바꾸고, 제목·내용·태그는 옵시디언에서 고쳐야 다음 동기화 때 유지돼요.</div>':''}
   <label>제목</label><input id="f-t" value="${esc(n.title)}">
-  <label>상태</label><select id="f-s">${ST.slice(0,2).map((s,i)=>`<option value="${i}" ${n.status===i||(n.status===2&&i===1)?'selected':''}>${s}</option>`).join('')}</select>
+  <label>상태</label><select id="f-s">${ST.slice(0,2).map((s,i)=>`<option value="${i}" ${n.status===i||(n.status===2&&i===(n.prev??1))?'selected':''}>${s}</option>`).join('')}</select>
   <label class="lk" style="margin-top:12px"><input type="checkbox" id="f-c" ${n.status===2?'checked':''}>완료${n.status===2?(n.date?' · '+esc(n.date):''):' (체크하면 오늘 날짜로 캘린더에 등록돼요)'}</label>
   <label>태그</label><div class="tg" id="tg" onclick="$('#tg-in')&&$('#tg-in').focus()"></div><div class="dd" id="tg-dd" hidden></div><input type="hidden" id="f-g">
   <label>내용</label><textarea id="f-b" rows="12">${esc(n.body)}</textarea>
@@ -248,7 +248,7 @@ function lkSync(){const on=[...document.querySelectorAll('.f-l:checked')];
 function saveNote(id){
   const t=$('#f-t').value.trim();if(!t){$('#f-t').focus();return}
   const old=D.notes.find(x=>x.id===id),done=$('#f-c').checked;
-  const o={id:id||uid(),title:t,date:done?(old&&old.status===2&&old.date?old.date:iso(new Date())):'',status:done?2:+$('#f-s').value,
+  const o={id:id||uid(),title:t,date:done?(old&&old.status===2&&old.date?old.date:iso(new Date())):'',status:done?2:+$('#f-s').value,prev:done?(old&&old.status===2?old.prev:+$('#f-s').value):undefined,
     tags:$('#f-g').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean),body:$('#f-b').value,
     links:[...document.querySelectorAll('.f-l:checked')].map(c=>c.value)};
   D.tagLib=[...new Set([...(D.tagLib||[]),...o.tags])];
@@ -457,8 +457,8 @@ function layout0(L){
     for(let k=0;k<b.c*b.r;k++){const n=b.a[k],cx=b.ox+1+(k%b.c)*BG,cy=b.oy+1+Math.floor(k/b.c)*BG;
       if(!n){I.push({k:'tree',gx:cx+1,gy:cy+1,r:r()});continue}
       const fl=x=>Math.min(20,1+Math.floor(Math.sqrt((x.title.length+(x.body||'').length)/12))),hub=n.id===b.hub&&b.a.filter(Boolean).length>1,civ=CIV.has(n.id);
-      const L0=n.title.length+(n.body||'').length,f=hub?Math.min(20,Math.max(6,fl(n),...b.a.filter(Boolean).map(fl))+3):civ?6:fl(n),a=hub||civ?1.7:1+Math.min(.62,Math.sqrt(L0)/55),asp=hub||civ?1:.82+((hsh(n.id)>>>3)%37)/100,w=Math.min(1.7,a*asp),d=Math.min(1.7,a/asp*.98),
-        B={n,gx:cx+.15+(1.7-w)*r(),gy:cy+.15+(1.7-d)*r(),w,d,s:(w+d)/2,f,hub,civ,arch:civ?['hall','domed'][hsh(n.id)%2]:hub?['podium','setback','spire','drum','twin'][hsh(n.id)%5]:archOf(n.id+seed,f)};
+      const L0=n.title.length+(n.body||'').length,f=hub?4:civ?6:fl(n),a=hub||civ?1.7:1+Math.min(.62,Math.sqrt(L0)/55),asp=hub||civ?1:.82+((hsh(n.id)>>>3)%37)/100,w=hub?2.6:Math.min(1.7,a*asp),d=hub?2.6:Math.min(1.7,a/asp*.98),
+        B={n,gx:hub?cx-.3:cx+.15+(1.7-w)*r(),gy:hub?cy-.3:cy+.15+(1.7-d)*r(),w,d,s:(w+d)/2,f,hub,civ,arch:hub?LM[hsh(n.id)%LM.length]:civ?['hall','domed'][hsh(n.id)%2]:archOf(n.id+seed,f)};
       B.V=massOf(B);I.push(B)}
     [[.2,b.h-.2],[b.w-.2,.2],[b.w-.2,b.h-.2],[.2,.2]].forEach(o=>I.push({k:'lamp',gx:b.ox+o[0],gy:b.oy+o[1]}));
 
@@ -747,6 +747,7 @@ function sign(c,b){const p=PJ(b.gx,b.gy,0);seg(c,p,[p[0],p[1]-22],'!#1f1930',1);
 function dot(c,b){const p=PJ(b.gx,b.gy,b.z||0);c.beginPath();c.arc(p[0],p[1]-12,7,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#999';c.lineWidth=1;c.stroke()}
 // ===== Massing buildings: each note is a composition of volumes (podium, towers, wings, drums, frames) with a facade type per volume
 const FH=16;
+const LM=['arena','pavilion','ziggurat','palace','library','concert','gallery','station','cross','market'];
 function archOf(key,f){const h=hsh(key);
   // only combinations that exist in real streets: towers need height, low-rise gets shop-house / L / court / frame
   const A=f<=2?['mixed','mixed','lshape','frame','court']:f<=5?['mixed','mixed','lshape','court','pilotis','frame','terrace','slab','podium']:f<=12?['mixed','podium','lshape','court','slab','frame','terrace','drum','twin','setback']:['podium','setback','twin','drum','spire','frame','slab'];
@@ -790,6 +791,20 @@ function massOf(b){const R=rng(hsh(b.n.id+'|v')),FL=b.f,X=b.gx,Y=b.gy,W=b.w,D=b.
     if(c3>0)add({x:X,y:Y,w:W,d:D*.32,z:(a+b2)*FH,h:c3*FH,fc:'balc'});break}
   case 'drum':{const r=Math.min(W,D)*.42;if(FL>1)add({x:X,y:Y,w:W,d:D,h:FH,fc:'store',roof:'terrace'});
     add({x:X+W/2-r,y:Y+D/2-r,w:2*r,d:2*r,z:FL>1?FH:0,h:(FL>1?FL-1:1)*FH,cyl:1});break}
+  // landmarks (block hubs): wide and low, read by silhouette rather than height
+  case 'arena':add({x:X,y:Y,w:W,d:D,h:FH*.5,fc:'plain',roof:'terrace'});add({x:X+W*.08,y:Y+D*.08,w:W*.84,d:D*.84,z:FH*.5,h:FH*1.2,cyl:1,dome:1});break;
+  case 'pavilion':{add({x:X+W*.3,y:Y+D*.3,w:W*.4,d:D*.4,h:FH*1.3,fc:'glass',roof:'none'});for(let i=0;i<5;i++)for(let j=0;j<5;j++)if(i%4===0||j%4===0)add({x:X+i*(W-.08)/4,y:Y+j*(D-.08)/4,w:.08,d:.08,h:FH*1.3,fc:'col',roof:'none'});
+    add({x:X-.1,y:Y-.1,w:W+.2,d:D+.2,z:FH*1.3,h:FH*.25,fc:'plain',roof:'green'});break}
+  case 'ziggurat':for(let k=0;k<4;k++)add({x:X+W*k*.11,y:Y+D*k*.11,w:W*(1-k*.22),d:D*(1-k*.22),z:k*FH*.7,h:FH*.7,fc:k===3?'glass':'punch',roof:k===3?'kit':'green'});break;
+  case 'palace':{const t=.26,h=FH*1.2;add({x:X,y:Y,w:W,d:D*t,h,fc:'punch'});add({x:X,y:Y+D*t,w:W*t,d:D*(1-2*t),h,fc:'punch'});add({x:X+W*(1-t),y:Y+D*t,w:W*t,d:D*(1-2*t),h,fc:'punch'});
+    add({x:X,y:Y+D*(1-t),w:W,d:D*t,h,fc:'punch',flag:1});add({x:X+W*.4,y:Y+D*(1-t)+.05,w:W*.2,d:D*t-.1,z:h,h:FH*.8,fc:'punch',clock:1});add({x:X+W*.5,y:Y+D*.5,w:.01,d:.01,h:0,tree:1});break}
+  case 'library':add({x:X,y:Y,w:W,d:D,h:FH*1.4,fc:'ribbon',roof:'green'});add({x:X+W*.35,y:Y+D*.35,w:W*.3,d:D*.3,z:FH*1.4,h:FH*.5,cyl:1,dome:1});break;
+  case 'concert':add({x:X,y:Y,w:W,d:D,h:FH*.6,fc:'store',roof:'terrace'});add({x:X+W*.05,y:Y+D*.1,w:W*.5,d:D*.5,z:FH*.6,h:FH*1.6,cyl:1});add({x:X+W*.55,y:Y+D*.5,w:W*.4,d:D*.4,z:FH*.6,h:FH*1.1,cyl:1});break;
+  case 'gallery':for(let k=0;k<3;k++)add({x:X,y:Y+k*D*.35,w:W*(1-k*.15),d:D*.28,h:FH*(.9+k*.5),fc:'louver',roof:k===2?'kit':'green'});break;
+  case 'station':add({x:X,y:Y+D*.2,w:W,d:D*.6,h:FH*.9,fc:'glass',roof:'none'});add({x:X-.05,y:Y+D*.15,w:W+.1,d:D*.7,z:FH*.9,h:FH*.35,cyl:0,fc:'frame',roof:'terrace'});
+    add({x:X+W*.82,y:Y+D*.02,w:W*.14,d:W*.14,h:FH*2.6,fc:'punch',roof:'none',clock:1});break;
+  case 'cross':add({x:X,y:Y+D*.35,w:W,d:D*.3,h:FH,fc:'frame',roof:'terrace'});add({x:X+W*.35,y:Y,w:W*.3,d:D,h:FH,fc:'frame',roof:'terrace'});add({x:X+W*.32,y:Y+D*.32,w:W*.36,d:D*.36,z:FH,h:FH*.6,cyl:1,dome:1});break;
+  case 'market':add({x:X,y:Y,w:W,d:D,h:FH*.3,fc:'plain',roof:'terrace'});for(let i=0;i<3;i++)for(let j=0;j<3;j++)add({x:X+.1+i*W*.32,y:Y+.1+j*D*.32,w:W*.26,d:D*.26,z:FH*.3,h:FH*(.6+((i+j)%2)*.3),fc:'store',roof:(i+j)%2?'green':'kit'});break;
   default:add({x:X,y:Y,w:W,d:D,h:FL*FH,fc:pick(TW)})}
   return vorder(V)}
 // draw order inside one building: a volume wholly behind another (in x or y) first, then lower before higher
