@@ -122,15 +122,18 @@ function load(){
 function save(){try{localStorage.setItem('mininote',JSON.stringify(D))}catch(e){}}
 function list(){
   const k=q.trim().toLowerCase();
-  return D.notes.filter(n=>(!tag||n.tags.includes(tag))&&(!k||(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(k)))
+  return D.notes.filter(n=>(!tag||hasTag(n,tag))&&(!k||(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(k)))
     .sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
 }
 function render(){
   tick();
   showWx();
   $('#tabs').innerHTML=VW.map(v=>`<button class="${view===v[0]?'on':''}" onclick="view='${v[0]}';render()">${v[1]}</button>`).join(' ');
-  const all=[...new Set(D.notes.flatMap(n=>n.tags))];
-  $('#tags').innerHTML=all.length?`<span class="chip ${tag?'':'on'}" onclick="tag='';cam=null;render()">전체</span>`+all.map(t=>`<span class="chip ${tag===t?'on':''}" onclick="tag='${esc(t)}';cam=null;render()">#${esc(t)}</span>`).join(''):'';
+  // two-level tags: "큰분류/작은분류" — top chips first, then the selected top's sub chips
+  const all=[...new Set(D.notes.flatMap(n=>n.tags))],top=[...new Set(all.map(t=>t.split('/')[0]))],cur=tag.split('/')[0];
+  const sub=cur?[...new Set(all.filter(t=>t.startsWith(cur+'/')).map(t=>t.split('/').slice(0,2).join('/')))]:[];
+  const chip=(t,lab,on)=>`<span class="chip ${on?'on':''}" onclick="tag='${esc(t).replace(/'/g,"\\'")}';cam=null;render()">${lab}</span>`;
+  $('#tags').innerHTML=all.length?chip('','전체',!tag)+top.map(t=>chip(t,'#'+esc(t),cur===t)).join('')+(sub.length?'<span style="color:var(--sub);align-self:center">›</span>'+sub.map(t=>chip(t,esc(t.split('/')[1]),tag===t)).join(''):''):'';
   const L=list();
   $('#app').innerHTML=view==='city'?'<div class="box" style="height:min(68vh,640px);min-height:360px;overflow:hidden;background:#fff"><canvas id="cv" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
   if(view==='city')initCity();
@@ -177,6 +180,7 @@ function graph(L){
       return`<g style="cursor:pointer" onclick="openNote('${p.n.id}')"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${F[p.n.status]}" stroke="#111" stroke-width="1.3"/><text x="${p.x}" y="${p.y+r+14}" text-anchor="middle" fill="#1d2433">${esc(t)}</text></g>`}).join('')+
     '</svg></div><div class="date" style="margin-top:8px">원 크기 = 연결 수, 색 = 상태(흰색 할 일 · 노랑 진행 중 · 초록 완료). 원을 누르면 노트가 열려요.</div>';
 }
+const hasTag=(n,t)=>n.tags.some(x=>x===t||x.startsWith(t+'/'));
 const back=id=>D.notes.filter(n=>n.links.includes(id));
 function openNote(id,date){
   delArm=false;
@@ -212,16 +216,18 @@ function openData(){
   $('#m').innerHTML=`<div class="pop"><b>데이터 옮기기</b>
   <p class="date">다른 기기로 옮기려면 아래 내용을 복사해서 그 기기의 이 칸에 붙여 넣고 불러오기를 누르세요.</p>
   <textarea id="dx" rows="9">${esc(JSON.stringify(D))}</textarea>
-  <div class="row"><button class="p" onclick="impData()">불러오기</button><button onclick="cpData()">전체 선택</button><button onclick="dlData()">파일로 저장</button><label class="lk" style="border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer">파일 불러오기<input type="file" accept=".json,application/json" style="display:none" onchange="upData(this)"></label><button onclick="closeM()">닫기</button></div><div class="date" id="dmsg"></div></div>`;
+  <div class="row"><button class="p" onclick="impData()">불러오기(바꾸기)</button><button onclick="impData(1)">합치기</button><button onclick="cpData()">전체 선택</button><button onclick="dlData()">파일로 저장</button><label class="lk" style="border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer">파일 불러오기<input type="file" accept=".json,application/json" style="display:none" onchange="upData(this)"></label><button onclick="closeM()">닫기</button></div><div class="date" id="dmsg"></div></div>`;
   $('#m').classList.add('show');
 }
 function cpData(){const t=$('#dx');t.focus();t.select();try{document.execCommand('copy')}catch(e){}$('#dmsg').textContent='선택됨. 복사해서 사용하세요.'}
-function impData(){
-  try{const x=JSON.parse($('#dx').value);if(!x||!Array.isArray(x.notes))throw 0;D=mig(x);save();closeM();render()}
+function impData(merge){
+  try{let x=JSON.parse($('#dx').value);if(!x||!Array.isArray(x.notes))throw 0;
+    if(merge){const ids=new Set(x.notes.map(n=>n.id));x.notes=[...D.notes.filter(n=>!ids.has(n.id)),...x.notes];x=Object.assign({},D,{notes:x.notes})}
+    D=mig(x);save();closeM();render()}
   catch(e){$('#dmsg').textContent='형식이 맞지 않아요. 복사한 내용을 그대로 붙여 넣어 주세요.'}
 }
 function dlData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='mininote-'+iso(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
-function upData(i){const f=i.files[0];if(!f)return;f.text().then(t=>{$('#dx').value=t;impData()})}
+function upData(i){const f=i.files[0];if(!f)return;f.text().then(t=>{$('#dx').value=t;impData(1)})}
 window.addEventListener('storage',e=>{if(e.key==='mininote'&&e.newValue){try{D=mig(JSON.parse(e.newValue));render()}catch(x){}}});
 function closeM(){$('#m').classList.remove('show');$('#m').innerHTML=''}
 const WC=c=>c===0?['☀️','맑음']:c<=2?['⛅','구름 조금']:c===3?['☁️','흐림']:c<=48?['🌫️','안개']:c<=57?['🌦️','이슬비']:c<=67?['🌧️','비']:c<=77?['❄️','눈']:c<=82?['🌦️','소나기']:c<=86?['❄️','눈']:['⛈️','뇌우'];
@@ -338,7 +344,7 @@ function building(c,b){
     poly(c,fq(b,'L',.05,.95,12.5,15.5),'#fff','#111');
     ftext(c,b,'L',.5,14,n.title.slice(0,10),2.6);
     // vertical sign hanging off the right corner with the tag
-    if(f>=3){const tg=(n.tags[0]||'노트').slice(0,4),z0=Math.min(H-6,16+tg.length*5),hgt=tg.length*4.2+3;
+    if(f>=3){const tg=(n.tags[0]||'노트').split('/').pop().replace(/^\d+\s*/,'').slice(0,4),z0=Math.min(H-6,16+tg.length*5),hgt=tg.length*4.2+3;
       const P=[PJ(x1+.02,y1-.06,z0),PJ(x1+.28,y1-.06+.26*0,z0),PJ(x1+.28,y1-.06,z0-hgt),PJ(x1+.02,y1-.06,z0-hgt)];
       const V=[PJ(x1+.02,y1-.06,z0),PJ(x1+.3,y1-.06,z0),PJ(x1+.3,y1-.06,z0-hgt),PJ(x1+.02,y1-.06,z0-hgt)];poly(c,V,'#fff','#111');
       const m=PJ(x1+.16,y1-.06,z0-2.6);c.save();c.translate(m[0],m[1]);c.transform(1,.5,0,1,0,0);c.font='bold 3.4px "Noto Sans KR",sans-serif';c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';[...tg].forEach((ch,i)=>c.fillText(ch,0,i*4.2));c.restore()}
@@ -434,7 +440,7 @@ function drawCity(){
   const used=[];if(cam.s>=.6)I.forEach(b=>{if(!b.n)return;const t=b.n.title.length>9?b.n.title.slice(0,9)+'…':b.n.title,w=c.measureText(t).width/2,y=b.top[1]-6;
     if(used.some(u=>Math.abs(u[0]-b.top[0])<u[2]+w&&Math.abs(u[1]-y)<13))return;used.push([b.top[0],y,w]);
     c.strokeStyle='#fff';c.lineWidth=3;c.strokeText(t,b.top[0],y);c.fillStyle='#111';c.fillText(t,b.top[0],y)});
-  bl.forEach(k=>{const p=PJ(k.ox+k.w,k.oy+k.h,-6),t=k.t==='미분류'?'미분류':'#'+k.t,w=c.measureText(t).width+16;
+  bl.forEach(k=>{const p=PJ(k.ox+k.w,k.oy+k.h,-6),t=k.t==='미분류'?'미분류':'#'+k.t.split('/').join(' › '),w=c.measureText(t).width+16;
     c.fillStyle='#111';c.fillRect(p[0]-w/2,p[1]+6,w,18);c.fillStyle='#fff';c.font='bold 11px "Noto Sans KR",sans-serif';c.fillText(t,p[0],p[1]+19)});
 }
 function initCity(){
