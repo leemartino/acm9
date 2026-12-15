@@ -2,6 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="미니 노트">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니 노트</title>
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
@@ -59,12 +63,21 @@ tr.r{cursor:pointer}tr.r:hover{background:#f3f6fd}
 .bl a{color:var(--acc);cursor:pointer;margin-right:10px}
 .empty{padding:28px;text-align:center;color:var(--sub)}
 input,select,textarea{font-size:16px}
-button{min-height:40px}
+button{min-height:40px;touch-action:manipulation}
+.hr{display:flex;gap:8px;flex-wrap:wrap}
+.citybox{height:min(68vh,640px);min-height:360px;overflow:hidden;background:#fff}
+.lks{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.lks .lk{padding:7px 0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 .day{margin-top:12px}.day .cd{display:flex;justify-content:space-between;align-items:center}.day>button{width:100%;min-height:46px}
 .cal .sel{outline:2px solid var(--acc);outline-offset:-2px}
 @media(max-width:640px){
 .wrap{padding:12px 12px 150px}
-h1{font-size:20px}
+h1{font-size:19px}
+header{flex-wrap:nowrap;align-items:flex-start;margin-bottom:10px}.date{font-size:12px}
+.hr{flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}.hr button{min-height:34px;padding:4px 10px;font-size:13px}
+.bar:first-of-type{margin:0}
+.citybox{height:calc(100dvh - 255px - env(safe-area-inset-bottom,0px));min-height:320px}
 .fab{position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:4;border-radius:99px;min-height:52px;padding:0 20px;box-shadow:0 4px 14px rgba(47,111,237,.35)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:4px;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs button{flex:1;min-height:46px;border:0;background:none;font-size:15px}
@@ -90,12 +103,11 @@ tr.r td:last-child{display:none}
 <div class="wrap">
 <header>
 <div><h1>미니 노트</h1><div class="date" id="dt"></div></div>
-<button id="wx" onclick="askCity()">🌤️ 날씨 불러오는 중…</button>
+<div class="hr"><button id="wx" onclick="askCity()">🌤️ 날씨 불러오는 중…</button><button onclick="openData()">데이터 옮기기</button></div>
 </header>
 <div class="bar">
 <span class="tabs" id="tabs"></span>
 <button class="p fab" onclick="openNote()">+ 새 노트</button>
-<button onclick="openData()">데이터 옮기기</button>
 </div>
 <div class="bar"><input id="q" placeholder="제목, 내용, 태그 검색" oninput="q=this.value;render()"></div>
 <div class="tags" id="tags"></div>
@@ -135,7 +147,7 @@ function render(){
   const chip=(t,lab,on)=>`<span class="chip ${on?'on':''}" onclick="tag='${esc(t).replace(/'/g,"\\'")}';cam=null;render()">${lab}</span>`;
   $('#tags').innerHTML=all.length?chip('','전체',!tag)+top.map(t=>chip(t,'#'+esc(t),cur===t)).join('')+(sub.length?'<span style="color:var(--sub);align-self:center">›</span>'+sub.map(t=>chip(t,esc(t.split('/')[1]),tag===t)).join(''):''):'';
   const L=list();
-  $('#app').innerHTML=view==='city'?'<div class="box" style="height:min(68vh,640px);min-height:360px;overflow:hidden;background:#fff"><canvas id="cv" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
+  $('#app').innerHTML=view==='city'?'<div class="box citybox"><canvas id="cv" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
   if(view==='city')initCity();
 }
 const stp=s=>`<span class="st s${s}">${ST[s]}</span>`;
@@ -166,7 +178,7 @@ function cal(L){
 }
 function graph(L){
   if(!L.length)return'<div class="box empty">노트가 없어요.</div>';
-  const W=800,H=520,N=L.map((n,i)=>({n,x:W/2+Math.cos(i*2.4)*(60+i*9),y:H/2+Math.sin(i*2.4)*(60+i*9)})),ix={};N.forEach((p,i)=>ix[p.n.id]=i);
+  const sm=innerWidth<640,W=sm?420:800,H=sm?640:520,N=L.map((n,i)=>({n,x:W/2+Math.cos(i*2.4)*(60+i*9),y:H/2+Math.sin(i*2.4)*(60+i*9)})),ix={};N.forEach((p,i)=>ix[p.n.id]=i);
   const E=[];L.forEach(n=>n.links.forEach(l=>{if(ix[l]!=null)E.push([ix[n.id],ix[l]])}));
   for(let t=0;t<300;t++){const a=.9*(1-t/300);
     N.forEach(p=>{p.vx=(W/2-p.x)*.01;p.vy=(H/2-p.y)*.01});
@@ -192,7 +204,7 @@ function openNote(id,date){
   <label class="lk" style="margin-top:12px"><input type="checkbox" id="f-c" ${n.status===2?'checked':''}>완료${n.status===2?(n.date?' · '+esc(n.date):''):' (체크하면 오늘 날짜로 캘린더에 등록돼요)'}</label>
   <label>태그 (쉼표로 구분)</label><input id="f-g" value="${esc(n.tags.join(', '))}">
   <label>내용</label><textarea id="f-b" rows="5">${esc(n.body)}</textarea>
-  ${others.length?`<label>연결할 노트</label>`+others.map(o=>`<label class="lk"><input type="checkbox" class="f-l" value="${o.id}" ${n.links.includes(o.id)?'checked':''}>${esc(o.title)}</label>`).join(''):''}
+  ${others.length?`<label>연결할 노트</label><div class="lks">`+others.map(o=>`<label class="lk"><input type="checkbox" class="f-l" value="${o.id}" ${n.links.includes(o.id)?'checked':''}>${esc(o.title)}</label>`).join('')+'</div>':''}
   ${id&&back(id).length?`<label>이 노트를 연결한 노트</label><div class="bl">`+back(id).map(b=>`<a onclick="openNote('${b.id}')">${esc(b.title)}</a>`).join('')+'</div>':''}
   <div class="row"><button class="p" onclick="saveNote('${id||''}')">저장</button><button onclick="closeM()">닫기</button>${id?'<button class="d" id="del" onclick="delNote(\''+id+'\')">삭제</button>':''}</div></div>`;
   $('#m').classList.add('show');
