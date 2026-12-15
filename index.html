@@ -168,6 +168,14 @@ body.gc #hud i{grid-column:1/9}
 .fab{box-shadow:0 6px 20px rgba(8,5,16,.45)}
 body.gc .fab{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 }
+/* reference-led components: tech-tree graph canvas, category-tabbed cards, floating tool palette */
+.gwrap{overflow:auto;padding:0;background:#ecebe6 radial-gradient(circle,#c4c0b4 1px,transparent 1.3px) 0 0/16px 16px!important}
+.gn{cursor:pointer}.gn:hover rect{stroke-width:2.4}
+.board .cd{position:relative;background:#f6f2e7;border-color:#d8d1bf}.board .cd .ct{font-weight:700;padding-right:48px}
+.board .cd::after{content:'';position:absolute;right:0;top:0;width:44px;height:34px;border-radius:0 8px 0 0;background:var(--tc);clip-path:polygon(34% 0,100% 0,100% 100%,0 100%)}
+.stars{display:block;font-style:normal;color:#d9a520;letter-spacing:1px;font-size:12px;margin:2px 0}
+.zm{flex-direction:row}
+@media(max-width:640px){.bar:first-of-type{padding:0;border:0;background:none;box-shadow:none}}/* tabs and fab are fixed on mobile; the empty dock box stays hidden */
 @media(prefers-reduced-transparency:reduce){header,#hud,.tags,.zm{backdrop-filter:none}}
 </style>
 </head>
@@ -235,7 +243,7 @@ function tbl(L){
 }
 function brd(L){
   return'<div class="board">'+ST.map((s,i)=>`<div class="col" ondragover="event.preventDefault()" ondrop="drop(event,${i})"><h3>${s} (${L.filter(n=>n.status===i).length})</h3>`+
-  L.filter(n=>n.status===i).map(n=>`<div class="cd" draggable="true" ondragstart="event.dataTransfer.setData('text',this.dataset.id)" data-id="${n.id}" onclick="openNote('${n.id}')"><div>${esc(n.title)}</div><small>${n.date?'완료 '+esc(n.date)+' ':''}${n.tags.map(t=>'#'+esc(t)).join(' ')}</small>
+  L.filter(n=>n.status===i).map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" draggable="true" ondragstart="event.dataTransfer.setData('text',this.dataset.id)" data-id="${n.id}" onclick="openNote('${n.id}')"><div class="ct">${esc(n.title)}</div><i class="stars" aria-label="${ST[i]}">${STAR(i)}</i><small>${n.date?'완료 '+esc(n.date)+' ':''}${n.tags.map(t=>'#'+esc(t)).join(' ')}</small>
   <div class="mv"><button ${i?'':'disabled'} onclick="event.stopPropagation();mv('${n.id}',-1)">◀</button><button ${i<2?'':'disabled'} onclick="event.stopPropagation();mv('${n.id}',1)">▶</button></div></div>`).join('')+'</div>').join('')+'</div>';
 }
 function setSt(n,s){if(s===2&&n.status!==2){n.date=iso(new Date());n.prev=n.status}if(s!==2)n.date='';n.status=s}
@@ -253,21 +261,27 @@ function cal(L){
   const dl=L.filter(n=>n.date===sel);
   return h+'</div></div><div class="day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" onclick="openNote('${n.id}')">${esc(n.title)} ${stp(n.status)}</div>`).join(''):'<div class="date" style="margin:6px 0">이 날짜에 완료한 노트가 없어요.</div>')+'<div class="date" style="margin-top:8px">할 일을 완료하면 완료한 날짜의 캘린더에 등록돼요.</div></div>';
 }
+// category colour: one hue per top-level tag, shared by graph cards, board tabs, city popups and the hover card
+const TCP=['#4f6fa8','#5d8f5a','#7a5cc4','#c4923a','#b5584a','#3f8f8f','#8a6a4a','#5e6b85'],TC=t=>t?TCP[hsh(t.split('/')[0])%TCP.length]:'#6b7385',STAR=s=>'★'.repeat(s+1)+'☆'.repeat(2-s);
 function graph(L){
   if(!L.length)return'<div class="box empty">노트가 없어요.</div>';
-  const sm=innerWidth<640,W=sm?420:800,H=sm?640:520,N=L.map((n,i)=>({n,x:W/2+Math.cos(i*2.4)*(60+i*9),y:H/2+Math.sin(i*2.4)*(60+i*9)})),ix={};N.forEach((p,i)=>ix[p.n.id]=i);
-  const E=[];L.forEach(n=>n.links.forEach(l=>{if(ix[l]!=null)E.push([ix[n.id],ix[l]])}));
-  for(let t=0;t<300;t++){const a=.9*(1-t/300);
-    N.forEach(p=>{p.vx=(W/2-p.x)*.01;p.vy=(H/2-p.y)*.01});
-    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j],dx=p.x-q.x||.1,dy=p.y-q.y,d2=Math.max(dx*dx+dy*dy,100),f=2500/d2;p.vx+=dx*f/Math.sqrt(d2);p.vy+=dy*f/Math.sqrt(d2);q.vx-=dx*f/Math.sqrt(d2);q.vy-=dy*f/Math.sqrt(d2)}
-    E.forEach(([i,j])=>{const p=N[i],q=N[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,f=(d-110)*.05;p.vx+=dx/d*f;p.vy+=dy/d*f;q.vx-=dx/d*f;q.vy-=dy/d*f});
-    N.forEach(p=>{p.x=Math.max(40,Math.min(W-40,p.x+p.vx*a));p.y=Math.max(30,Math.min(H-30,p.y+p.vy*a))})}
-  const F=['#fff','#fff1d6','#dff5e4'];
-  return`<div class="box" style="background:#fff"><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;font:12px 'Noto Sans KR',sans-serif">`+
-    E.map(([i,j])=>`<line x1="${N[i].x}" y1="${N[i].y}" x2="${N[j].x}" y2="${N[j].y}" stroke="#999"/>`).join('')+
-    N.map(p=>{const r=7+Math.min(8,p.n.links.length+back(p.n.id).length)*1.5,t=p.n.title.length>12?p.n.title.slice(0,12)+'…':p.n.title;
-      return`<g style="cursor:pointer" onclick="openNote('${p.n.id}')"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${F[p.n.status]}" stroke="#111" stroke-width="1.3"/><text x="${p.x}" y="${p.y+r+14}" text-anchor="middle" fill="#1d2433">${esc(t)}</text></g>`}).join('')+
-    '</svg></div><div class="date" style="margin-top:8px">원 크기 = 연결 수, 색 = 상태(흰색 할 일 · 노랑 진행 중 · 초록 완료). 원을 누르면 노트가 열려요.</div>';
+  // tech-tree layout: a note sits one column right of the notes it links to (cycles cut, depth capped)
+  const ix={},lv={},seen={};L.forEach(n=>ix[n.id]=n);
+  const lev=n=>{if(lv[n.id]!=null)return lv[n.id];if(seen[n.id])return 0;seen[n.id]=1;let v=0;n.links.forEach(l=>{if(ix[l]&&l!==n.id)v=Math.max(v,lev(ix[l])+1)});return lv[n.id]=Math.min(v,7)};
+  L.forEach(lev);const cols=[];L.forEach(n=>(cols[lv[n.id]]=cols[lv[n.id]]||[]).push(n));
+  const CW=196,CH=50,GX=64,GY=16,P=28,pos={},row={};
+  cols.forEach((cl,i)=>{cl=cl||[];cl.forEach(n=>{const ys=n.links.filter(l=>row[l]!=null).map(l=>row[l]);n._k=ys.length?ys.reduce((a,b)=>a+b)/ys.length:-1});
+    cl.sort((a,b)=>a._k-b._k||(a.tags[0]||'').localeCompare(b.tags[0]||'','ko')||a.title.localeCompare(b.title,'ko'));cl.forEach((n,j)=>{row[n.id]=j;pos[n.id]=[P+i*(CW+GX),P+j*(CH+GY)];delete n._k})});
+  const W=P*2+cols.length*(CW+GX)-GX,H=P*2+Math.max(...cols.map(c=>(c||[]).length))*(CH+GY)-GY;let E='';
+  L.forEach(n=>n.links.forEach(l=>{if(!ix[l]||l===n.id)return;const a=pos[l],b=pos[n.id],y1=a[1]+CH/2,y2=b[1]+CH/2;
+    if(lv[l]<lv[n.id]){const x1=a[0]+CW,x2=b[0],mx=x2-GX/2;E+=`<path d="M${x1} ${y1}H${mx}V${y2}H${x2}" stroke="${TC(ix[l].tags[0])}"/>`}
+    else E+=`<path d="M${a[0]+CW} ${y1}C${a[0]+CW+50} ${y1} ${b[0]+CW+50} ${y2} ${b[0]+CW} ${y2}" stroke="#9a968c" stroke-dasharray="4 4"/>`}));
+  const N=L.map(n=>{const[x,y]=pos[n.id],t=n.title.length>10?n.title.slice(0,10)+'…':n.title,tg=n.tags[0]?n.tags[0].split('/').pop():'',c=TC(n.tags[0]);
+    return`<g class="gn" transform="translate(${x} ${y})" onclick="openNote('${n.id}')"><rect width="${CW}" height="${CH}" rx="6" fill="${n.status===2?'#fbf6e6':'#f4efe2'}" stroke="${n.status===2?'#d9a520':'#2c2440'}" stroke-width="${n.status===2?2:1}"/>
+      <path d="M${CW-58} 0H${CW-6}a6 6 0 0 1 6 6V${CH-6}a6 6 0 0 1 -6 6H${CW-76}Z" fill="${c}"/><text x="${CW-26}" y="${CH/2+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${esc(tg.length>4?tg.slice(0,4):tg)||'—'}</text>
+      <text x="12" y="21" fill="#1b1626" font-size="13" font-weight="700">${esc(t)}</text><text x="12" y="39" fill="${n.status===2?'#d9a520':'#b4ad9c'}" font-size="12" letter-spacing="1">${STAR(n.status)}</text><text x="56" y="39" fill="#6b6457" font-size="11">${ST[n.status]}</text></g>`}).join('');
+  return`<div class="box gwrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;font-family:'IBM Plex Sans KR',sans-serif"><g fill="none" stroke-width="2" stroke-linejoin="round" opacity=".85">${E}</g>${N}</svg></div>
+    <div class="date" style="margin-top:8px">노트를 연결하면 연결한 노트가 오른쪽 칸에 이어져요. 색 = 분류, 별 = 상태(★ 할 일 · ★★ 진행 중 · ★★★ 완료). 점선은 서로 이어진 노트예요. 카드를 누르면 노트가 열려요.</div>`;
 }
 const hasTag=(n,t)=>n.tags.some(x=>x===t||x.startsWith(t+'/'));
 const back=id=>D.notes.filter(n=>n.links.includes(id));
@@ -1152,13 +1166,14 @@ function paint(c,w,h,dpr,cm){ink(c);
       tops=I.filter(b=>b.n&&b.top&&b.gx>=k.ox&&b.gx<=k.ox+k.w&&b.gy>=k.oy&&b.gy<=k.oy+k.h).map(b=>b.top[1]),
       g=PJ(k.ox+k.w/2,k.oy+k.h/2,GZ),x=g[0],y=Math.min(g[1],...tops)-10*u,sub=ns.length+'동 · '+Math.round(pc*100)+'%';
     c.font='700 '+13*u+'px '+FF;const w1=c.measureText(t).width;c.font='500 '+10*u+'px '+FF;const w2=c.measureText(sub).width;
-    const W=Math.max(w1,w2)+28*u,H=38*u,X=x-W/2,Y=y-8*u-H,rr=8*u;
+    const W=Math.max(w1,w2)+52*u,H=38*u,X=x-W/2,Y=y-8*u-H,rr=8*u,tc=TC(k.t==='미분류'?'':k.t);
     if(PR.some(q=>X<q[2]&&X+W>q[0]&&Y<q[3]&&Y+H>q[1])){PIN.push([x,y,ns.length,pc]);return}
     PR.push([X-4*u,Y-4*u,X+W+4*u,Y+H+12*u]);
     POP.push(()=>{c.save();c.shadowColor='!rgba(0,0,0,.35)';c.shadowBlur=10*u;c.shadowOffsetY=3*u;c.beginPath();c.roundRect(X,Y,W,H,rr);c.moveTo(x-6*u,Y+H);c.lineTo(x,y);c.lineTo(x+6*u,Y+H);c.fillStyle='!rgba(27,22,38,.9)';c.fill();c.restore();
       c.beginPath();c.roundRect(X,Y,W,H,rr);c.strokeStyle='!rgba(255,255,255,.22)';c.lineWidth=u;c.stroke();bar(X+10*u,Y+H-6*u,W-20*u,pc);
-      c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='!#fff';c.font='700 '+13*u+'px '+FF;c.fillText(t,X+14*u,Y+16*u);
-      c.fillStyle='!rgba(255,255,255,.65)';c.font='500 '+10*u+'px '+FF;c.fillText(sub,X+14*u,Y+28*u);c.beginPath();c.arc(x,y,2.5*u,0,7);c.fillStyle='!#fff';c.fill()})});
+      c.beginPath();c.arc(X+19*u,Y+17*u,10*u,0,7);c.fillStyle='!'+tc;c.fill();c.strokeStyle='!rgba(255,255,255,.7)';c.lineWidth=1.5*u;c.stroke();c.fillStyle='!#fff';c.font='700 '+10*u+'px '+FF;c.textAlign='center';c.textBaseline='middle';c.fillText(t.replace('#','').slice(0,1),X+19*u,Y+17.5*u);
+      c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='!#fff';c.font='700 '+13*u+'px '+FF;c.fillText(t,X+38*u,Y+16*u);
+      c.fillStyle='!rgba(255,255,255,.65)';c.font='500 '+10*u+'px '+FF;c.fillText(sub,X+38*u,Y+28*u);c.beginPath();c.arc(x,y,2.5*u,0,7);c.fillStyle='!#fff';c.fill()})});
   // pins under popups; a pin hidden behind a popup is dropped
   PIN.forEach(([x,y,n,pc])=>{const r=9*u,cy=y-r-4*u;if(PR.some(q=>x+r>q[0]&&x-r<q[2]&&cy+r>q[1]&&cy-r<q[3]))return;c.beginPath();c.arc(x,cy,r,0,7);c.fillStyle='!rgba(27,22,38,.9)';c.fill();c.strokeStyle=pc>=1?'!#7fd38a':'!#f2cf4a';c.lineWidth=2*u;c.stroke();c.fillStyle='!#fff';c.font='700 '+10*u+'px '+FF;c.textAlign='center';c.textBaseline='middle';c.fillText(n,x,cy)});
   POP.forEach(f=>f());
@@ -1188,11 +1203,16 @@ let hov=null,hovF=0;
 function hover(){const cv=$('#cv');if(!hov||!cv)return;const h=hits.find(x=>x.id===hov),n=D.notes.find(x=>x.id===hov);if(!h||!n)return;
   const c=cv.getContext('2d'),dpr=snap.dpr;c.setTransform(dpr*cam.s,0,0,dpr*cam.s,cam.x*dpr,cam.y*dpr);
   c.setTransform(dpr*cam.s,0,0,dpr*cam.s,cam.x*dpr,cam.y*dpr);const T=h.T||h.p[2]||h.p[0],x=Math.max(...T.map(q=>q[0])),y=Math.min(...T.map(q=>q[1]));c.setTransform(dpr,0,0,dpr,0,0);
-  const sx=x*cam.s+cam.x+14,sy=y*cam.s+cam.y-10,t=n.title.length>18?n.title.slice(0,18)+'…':n.title,tg=n.tags[0]?'#'+n.tags[0].split('/').pop():'';
-  const sub=tg+(n.status===2?' · 완료':n.status===1?' · 진행 중':' · 할 일');c.font='11px "IBM Plex Sans KR",sans-serif';const ws=c.measureText(sub).width;
-  c.font='bold 13px "IBM Plex Sans KR",sans-serif';const w=Math.max(c.measureText(t).width,ws)+24,g=document.body.classList.contains('gc')&&innerWidth>640,X=Math.max(g?124:4,Math.min(sx,cv.clientWidth-w-(g?150:4))),Y=Math.max(g?140:84,sy);// clear of the HUD panels
-  c.fillStyle='rgba(255,255,255,.96)';c.strokeStyle='#2c2440';c.lineWidth=1;c.beginPath();c.roundRect(X,Y-34,w,44,6);c.fill();c.stroke();
-  c.textAlign='left';c.fillStyle='#2c2440';c.fillText(t,X+12,Y-14);c.font='11px "IBM Plex Sans KR",sans-serif';c.fillStyle='#6b7385';c.fillText(sub,X+12,Y+3)}
+  // inspect card: category band + title, status stars, tag chips, connection meter
+  const F='"IBM Plex Sans KR",sans-serif',sx=x*cam.s+cam.x+14,sy=y*cam.s+cam.y-10,t=n.title.length>16?n.title.slice(0,16)+'…':n.title,col=TC(n.tags[0]),lk=n.links.length+back(n.id).length;
+  c.font='700 14px '+F;const w=Math.max(220,c.measureText(t).width+28),H=118,g=document.body.classList.contains('gc')&&innerWidth>640,
+    X=Math.max(g?124:4,Math.min(sx,cv.clientWidth-w-(g?150:4))),Y=Math.max(g?100:50,Math.min(sy-H+10,cv.clientHeight-H-(g?80:4)));// clear of the HUD panels
+  c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=16;c.shadowOffsetY=4;c.beginPath();c.roundRect(X,Y,w,H,10);c.fillStyle='#f6f2e7';c.fill();c.restore();
+  c.save();c.beginPath();c.roundRect(X,Y,w,H,10);c.clip();c.fillStyle=col;c.fillRect(X,Y,w,36);c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.moveTo(X+w-64,Y);c.lineTo(X+w,Y);c.lineTo(X+w,Y+36);c.lineTo(X+w-82,Y+36);c.fill();c.restore();
+  c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(t,X+12,Y+18);
+  c.font='14px '+F;c.fillStyle=n.status===2?'#d9a520':'#b4ad9c';c.fillText(STAR(n.status),X+12,Y+52);c.font='600 12px '+F;c.fillStyle='#4a4436';c.fillText(ST[n.status]+(n.date?' · '+n.date:''),X+62,Y+52);
+  let cx=X+12;c.font='600 11px '+F;n.tags.slice(0,3).forEach(tg=>{const s='#'+tg.split('/').pop(),tw=c.measureText(s).width+14;if(cx+tw>X+w-8)return;c.beginPath();c.roundRect(cx,Y+66,tw,20,10);c.fillStyle='#1b1626';c.fill();c.fillStyle='#fff';c.fillText(s,cx+7,Y+76.5);cx+=tw+5});
+  const bw=w-24,pf=Math.min(1,lk/8);c.fillStyle='#e2dccb';c.fillRect(X+12,Y+100,bw,6);c.fillStyle=col;c.fillRect(X+12,Y+100,bw*pf,6);c.font='600 10px '+F;c.fillStyle='#6b6457';c.textAlign='right';c.fillText('연결 '+lk,X+w-12,Y+93);c.textAlign='left';c.textBaseline='alphabetic'}
 function settle(){clearTimeout(settleT);settleT=setTimeout(drawCity,140)}
 function initCity(){
   const cv=$('#cv'),P=new Map();let drag=0,ld=0;
