@@ -376,20 +376,40 @@ const rng=seed=>()=>((seed=Math.imul(seed^seed>>>15,seed|1)+0x6D2B79F5|0)>>>0)/4
 const GZ=-6; // street / park ground level (block sidewalks sit at 0)
 // layout is pure for a given note set + seed, so cache it between redraws
 let LC={k:'',v:null};
-function layout(L){const k=(D.seed||1)+'|'+L.map(n=>n.id+':'+n.status+':'+n.title.length+':'+(n.body||'').length+':'+n.tags[0]+':'+n.links.length).join(',');if(LC.k!==k)LC={k,v:layout0(L)};const v=LC.v;if(v.W)PV={D:v.W+v.H,cx:(v.W-v.H)*16,hz:-(v.W+v.H)*6,k:.75};return v}
+function layout(L){const k=(D.seed||1)+'|'+L.map(n=>n.id+':'+n.status+':'+n.title.length+':'+(n.body||'').length+':'+n.tags.join('|')+':'+n.links.join('|')).join(',');if(LC.k!==k)LC={k,v:layout0(L)};const v=LC.v;if(v.W)PV={D:v.W+v.H,cx:(v.W-v.H)*16,hz:-(v.W+v.H)*6,k:.75};return v}
 function layout0(L){
   const g={};L.forEach(n=>{const k=(n.id.startsWith('ob')?'ob':'me')+'\u0001'+(n.tags[0]||'미분류');(g[k]=g[k]||[]).push(n)});
   const seed=(D.seed||1)>>>0,R=rng(seed*7919+L.length);
   const bl=Object.keys(g).map(key=>{const[grp,t]=key.split('\u0001'),a=g[key],c=Math.max(1,Math.round(Math.sqrt(a.length*(.6+R()*.9)))),r=Math.ceil(a.length/c);return{t,grp,a,c,r,w:c*2+1,h:r*2+1}});
   if(!bl.length)return{bl,I:[],dec:[],RD:[]};
-  // place biggest first, each new block next to a random placed one with a random gap (no shared grid lines)
-  bl.sort((a,b)=>(a.grp===b.grp?0:a.grp==='ob'?-1:1)||b.w*b.h-a.w*a.h||a.t.localeCompare(b.t));
+  // relatedness: a direct link (either way) weighs 3, every shared tag beyond the category weighs 1
+  // indexed so the cost follows the actual relations, not notes squared
+  const ADJ=new Map(),TG=new Map(),TX=new Map();L.forEach(n=>{ADJ.set(n.id,new Set());TG.set(n,n.tags.slice(1))});
+  L.forEach(n=>n.links.forEach(t=>{if(ADJ.has(t)&&t!==n.id){ADJ.get(n.id).add(t);ADJ.get(t).add(n.id)}}));
+  L.forEach(n=>TG.get(n).forEach(t=>{(TX.get(t)||TX.set(t,[]).get(t)).push(n)}));const BYID=new Map(L.map(n=>[n.id,n]));
+  const rel=(a,b)=>(ADJ.get(a.id).has(b.id)?3:0)+TG.get(a).filter(t=>b.tags.includes(t)).length;
+  const nbrs=n=>{const M=new Map();ADJ.get(n.id).forEach(i=>{const m=BYID.get(i);M.set(m,(M.get(m)||0)+3)});TG.get(n).forEach(t=>TX.get(t).forEach(m=>{if(m!==n)M.set(m,(M.get(m)||0)+1)}));return M};
+  const NB=new Map(L.map(n=>[n,nbrs(n)])),BM=new Map(),brel=(A,B)=>{const k=A.t+'\u0002'+A.grp+'\u0002'+B.t+'\u0002'+B.grp;if(!BM.has(k)){const SB=new Set(B.a);let s=0;A.a.forEach(x=>{if(x)NB.get(x).forEach((w,m)=>{if(SB.has(m))s+=w})});BM.set(k,s)}return BM.get(k)};
+  // each block: the category's main note (most related inside and outside, then longest) sits in the centre cell, related notes next to it
+  bl.forEach(b=>{const inB=new Set(b.a),DG=new Map(),deg=n=>{if(!DG.has(n)){let s=0;NB.get(n).forEach((w,m)=>s+=w*(inB.has(m)?2:1));DG.set(n,s+(n.title.length+(n.body||'').length)/1e4)}return DG.get(n)};
+    const hub=b.a.reduce((m,n)=>deg(n)>deg(m)?n:m),C=[];for(let k=0;k<b.c*b.r;k++)C.push(k);const cc=(b.c-1)/2,cr=(b.r-1)/2,dist=k=>Math.hypot(k%b.c-cc,Math.floor(k/b.c)-cr);
+    C.sort((x,y)=>dist(x)-dist(y)||x-y);const A=new Array(b.c*b.r),left=b.a.filter(n=>n!==hub);A[C[0]]=hub;
+    C.slice(1).forEach(k=>{if(!left.length)return;const nb=[k-1,k+1,k-b.c,k+b.c].filter(j=>j>=0&&j<A.length&&A[j]&&(j%b.c===k%b.c||Math.floor(j/b.c)===Math.floor(k/b.c))).map(j=>A[j]);
+      let bi=0,bs=-1;left.forEach((n,i)=>{const sc=nb.reduce((s,m)=>s+rel(n,m),0)*2+rel(n,hub)+deg(n)*.01;if(sc>bs){bs=sc;bi=i}});A[k]=left.splice(bi,1)[0]});
+    b.a=A;b.hub=hub.id});
+  const CIV=new Set(L.filter(n=>ADJ.get(n.id).size>=3).map(n=>n.id));
+  // town: the most connected category first (centre), then always the block most related to those already placed
+  const ord=[];['ob','me'].forEach(gp=>{const rest=bl.filter(b=>b.grp===gp);if(!rest.length)return;const tot=b=>bl.reduce((s,o)=>o===b||o.grp!==gp?s:s+brel(b,o),0)+b.a.length*.01;
+    rest.sort((a,b)=>tot(b)-tot(a)||a.t.localeCompare(b.t));const placed=[rest.shift()];
+    while(rest.length){let bi=0,bs=-1;rest.forEach((b,i)=>{const sc=placed.reduce((s,o)=>s+brel(b,o),0)+b.a.length*.001;if(sc>bs){bs=sc;bi=i}});placed.push(rest.splice(bi,1)[0])}ord.push(...placed)});
+  bl.splice(0,bl.length,...ord);
   const P=[];const hit=(Q,x,y,w,h,m)=>Q.some(o=>x<o.ox+o.w+m&&x+w+m>o.ox&&y<o.oy+o.h+m&&y+h+m>o.oy);
   bl.forEach((b,i)=>{
     if(!i){b.ox=0;b.oy=0;P.push(b);return}
     // first block of the second town starts past the first town's edge, leaving undeveloped land between
     const Pg=P.filter(o=>o.grp===b.grp);if(!Pg.length){b.ox=0;b.oy=0;P.push(b);return}
-    for(let t=0;t<2000;t++){const a=Pg[Math.floor(R()*Pg.length)],ang=R()*Math.PI*2,d=(a.w+a.h)/2+(b.w+b.h)/2*.6+3+R()*3+t*.01;
+    const Pr=Pg.map(o=>[o,brel(b,o)]),mx=Math.max(...Pr.map(q=>q[1])),Pb=mx>0?Pr.filter(q=>q[1]===mx).map(q=>q[0]):Pg;
+    for(let t=0;t<2000;t++){const a=t<600?Pb[Math.floor(R()*Pb.length)]:Pg[Math.floor(R()*Pg.length)],ang=R()*Math.PI*2,d=(a.w+a.h)/2+(b.w+b.h)/2*.6+3+R()*3+t*.01;
       const x=Math.round(a.ox+a.w/2+Math.cos(ang)*d-b.w/2),y=Math.round(a.oy+a.h/2+Math.sin(ang)*d*.9-b.h/2);
       if(!hit(Pg,x,y,b.w,b.h,4+Math.floor(R()*2))){b.ox=x;b.oy=y;P.push(b);return}}
     b.ox=0;b.oy=Pg.reduce((m,o)=>Math.max(m,o.oy+o.h),0)+5;P.push(b);
@@ -424,7 +444,9 @@ function layout0(L){
   bl.forEach(b=>{const r=rng(hsh(seed+':'+b.t));
     for(let k=0;k<b.c*b.r;k++){const n=b.a[k],cx=b.ox+1+(k%b.c)*2,cy=b.oy+1+Math.floor(k/b.c)*2;
       if(!n){I.push({k:'tree',gx:cx+1,gy:cy+1,r:r()});continue}
-      const L0=n.title.length+(n.body||'').length,f=Math.min(20,1+Math.floor(Math.sqrt(L0/12))),a=1+Math.min(.62,Math.sqrt(L0)/55),asp=.82+((hsh(n.id)>>>3)%37)/100,w=Math.min(1.7,a*asp),d=Math.min(1.7,a/asp*.98),B={n,gx:cx+.15+(1.7-w)*r(),gy:cy+.15+(1.7-d)*r(),w,d,s:(w+d)/2,f,arch:archOf(n.id+seed,f)};
+      const fl=x=>Math.min(20,1+Math.floor(Math.sqrt((x.title.length+(x.body||'').length)/12))),hub=n.id===b.hub&&b.a.filter(Boolean).length>1,civ=CIV.has(n.id);
+      const L0=n.title.length+(n.body||'').length,f=hub?Math.min(20,Math.max(6,fl(n),...b.a.filter(Boolean).map(fl))+3):civ?6:fl(n),a=hub||civ?1.7:1+Math.min(.62,Math.sqrt(L0)/55),asp=hub||civ?1:.82+((hsh(n.id)>>>3)%37)/100,w=Math.min(1.7,a*asp),d=Math.min(1.7,a/asp*.98),
+        B={n,gx:cx+.15+(1.7-w)*r(),gy:cy+.15+(1.7-d)*r(),w,d,s:(w+d)/2,f,hub,civ,arch:civ?['hall','domed'][hsh(n.id)%2]:hub?['podium','setback','spire','drum','twin'][hsh(n.id)%5]:archOf(n.id+seed,f)};
       B.V=massOf(B);I.push(B)}
     [[.2,b.h-.2],[b.w-.2,.2],[b.w-.2,b.h-.2],[.2,.2]].forEach(o=>I.push({k:'lamp',gx:b.ox+o[0],gy:b.oy+o[1]}));
 
@@ -736,6 +758,12 @@ function massOf(b){const R=rng(hsh(b.n.id+'|v')),FL=b.f,X=b.gx,Y=b.gy,W=b.w,D=b.
     add({x:X,y:Y,w:W,d:D,z:FH,h:(FL-1)*FH,fc:pick(['ribbon','louver','frame']),roof:'green'});break}
   case 'frame':{const a=FL>3?Math.ceil(FL*.7):FL;add({x:X,y:Y,w:W,d:D,h:a*FH,fc:'frame',roof:FL>a?'green':'kit'});
     if(FL>a)add({x:X+W*.1,y:Y+D*.1,w:W*.55,d:D*.55,z:a*FH,h:(FL-a)*FH,fc:'glass'});break}
+  case 'hall':case 'domed':{const bh=2*FH,dB=D*.74,py=Y+dB,pd=D-dB;add({x:X,y:Y,w:W,d:dB,h:bh,fc:'punch',roof:'kit',flag:1});
+    add({x:X+W*.1,y:py,w:W*.8,d:pd,h:1.6,fc:'plain',roof:'none'});
+    for(let i=0;i<6;i++)add({x:X+W*(.15+i*.137),y:py+pd*.5,w:.055,d:.055,z:1.6,h:bh-5.6,fc:'col',roof:'none'});
+    add({x:X+W*.1,y:py,w:W*.8,d:pd,z:bh-4,h:5,fc:'plain',roof:'none',ped:1});
+    if(b.arch==='hall')add({x:X+W*.4,y:Y+dB*.36,w:W*.2,d:W*.2,z:bh,h:Math.max(2.5,FL-2)*FH,fc:'punch',roof:'none',clock:1,dome:1});
+    else{const r=Math.min(W,dB)*.3;add({x:X+W/2-r,y:Y+dB/2-r,w:2*r,d:2*r,z:bh,h:FH*.9,cyl:1,dome:1})}break}
   case 'mixed':{const up=pick(['punch','punch','balc','ribbon']);add({x:X,y:Y,w:W,d:D,h:FH,fc:'store',roof:FL>1?'none':'kit',mix:1});
     if(FL>1)add({x:X,y:Y,w:W,d:D,z:FH,h:(FL-1)*FH,fc:up,roof:pick(['kit','kit','green']),mix:1});break}
   case 'terrace':{const a=Math.max(1,Math.ceil(FL*.4)),b2=FL-a>0?Math.max(1,Math.ceil(FL*.3)):0,c3=FL-a-b2;
@@ -759,6 +787,7 @@ function vwall(c,v,fc,done,R){const z0=v.z,z1=v.z+v.h,t=v.fc,len=fc==='L'?v.w:v.
     else if(LOD>1&&!night&&r>.62){const zt=zb-(zb-za)*(r-.62)*1.9;poly(c,vq(v,fc,a,b2,zt,zb),'#efeee9',0);for(let z=zt+1.1;z<zb;z+=1.1)seg(c,vp(v,fc,a,z),vp(v,fc,b2,z),'rgba(43,47,54,.22)',.18);seg(c,vp(v,fc,a,zt),vp(v,fc,b2,zt),'rgba(43,47,54,.6)',.3)}
     if(LOD>1){const d=(b2-a)*.07;poly(c,vq(v,fc,a,b2,zb-1,zb),'!rgba(40,40,52,.28)',0);poly(c,vq(v,fc,fc==='L'?a:b2-d,fc==='L'?a+d:b2,za,zb),'!rgba(40,40,52,.22)',0)}};
   if(t==='col'){poly(c,P,'#efeee9','#2b2f36');return P}
+  if(t==='plain'){poly(c,P,'#f6f5f2','#2b2f36');if(LOD>1&&v.h<6)seg(c,vp(v,fc,0,z0+v.h*.45),vp(v,fc,1,z0+v.h*.45),'rgba(43,47,54,.45)',.25);return P}
   if(!LOD){poly(c,P,t==='punch'||t==='balc'||t==='core'||t==='ribbon'||t==='store'?'#efede8':gl(P),'#2b2f36');return P}
   if(!done){poly(c,P,'#fbfbfa','#2b2f36');slabs(.45);if(t!=='core')for(let z=z0;z<z1-2;z+=FH)for(let k=0;k<n;k++)poly(c,vq(v,fc,(k+.18)/n,(k+.82)/n,z+4,z+12),0,'rgba(43,47,54,.5)');return P}
   if(t==='glass'||t==='fin'||t==='louver'||t==='frame'){
@@ -878,6 +907,22 @@ function drum(c,v,done,R){const N=LOD>1?36:LOD?20:10,z0=v.z,z1=v.z+v.h,cx=v.x+v.
     if(LOD>1){const rr=r*.95;c.beginPath();for(let k=0;k<=N*2;k++){const q=pt(k/N*Math.PI,z1+3.4,rr);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.strokeStyle='#2b2f36';c.lineWidth=.35*LWk;c.stroke();for(let k=0;k<N*2;k+=2)seg(c,pt(k/N*Math.PI,z1,rr),pt(k/N*Math.PI,z1+3.4,rr),'rgba(43,47,54,.6)',.22)}
     if(HD)for(let k=0;k<=N;k+=2)seg(c,pt(an(k),z0,r*1.02),pt(an(k),z1,r*1.02),'rgba(43,47,54,.35)',.3)}
   const side=[];for(let k=0;k<=N;k++)side.push(pt(an(k),z0));for(let k=N;k>=0;k--)side.push(pt(an(k),z1));return{f:[side,side,top]}}
+// civic pieces: pediment roof over the portico, clock faces, dome with ribs and lantern
+function pediment(c,v){const x0=v.x,x1=v.x+v.w,y0=v.y,y1=v.y+v.d,z=v.z+v.h,m=(x0+x1)/2,H=v.w*7;
+  poly(c,[PJ(x0,y0,z),PJ(x0,y1,z),PJ(m,y1,z+H),PJ(m,y0,z+H)].map(q=>q),'#e9e8e4','#2b2f36');poly(c,[PJ(m,y0,z+H),PJ(m,y1,z+H),PJ(x1,y1,z),PJ(x1,y0,z)],'#d7d6d2','#2b2f36');
+  poly(c,[PJ(x0,y1,z),PJ(x1,y1,z),PJ(m,y1,z+H)],'#f7f6f3','#2b2f36');if(LOD>1){poly(c,[PJ(x0+v.w*.07,y1,z+.9),PJ(x1-v.w*.07,y1,z+.9),PJ(m,y1,z+H-1.4)],0,'rgba(43,47,54,.6)');
+    const q=PJ(m,y1,z+H*.38),k=PK(m,y1);c.save();c.translate(q[0],q[1]);c.transform(1,.5,0,1,0,0);c.beginPath();c.arc(0,0,1.8*k,0,7);c.strokeStyle='#2b2f36';c.lineWidth=.4;c.stroke();c.restore()}
+  return PJ(m,y1,z+H)[1]}
+function clockFace(c,v,fc){const len=fc==='L'?v.w:v.d,q=vp(v,fc,.5,v.z+v.h-8),k=PK(v.x,v.y),r=len*14*k;c.save();c.translate(q[0],q[1]);c.transform(1,fc==='L'?.5:-.5,0,1,0,0);
+  c.beginPath();c.arc(0,0,r,0,7);c.fillStyle='#fbfbfa';c.fill();c.strokeStyle='#2b2f36';c.lineWidth=.6;c.stroke();if(LOD>1){for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(Math.cos(a)*r*.78,Math.sin(a)*r*.78);c.lineTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);c.lineWidth=.3;c.stroke()}
+    c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*.62);c.moveTo(0,0);c.lineTo(r*.45,r*.1);c.lineWidth=.5;c.stroke()}c.restore()}
+function dome(c,cx,cy,z,r){const p=PJ(cx,cy,z),k=PK(cx,cy),rx=45.25*r*k,ry=22.6*r*k,rv=42.3*r*k,h=35.8*r;
+  c.beginPath();c.ellipse(p[0],p[1],rx,rv,0,Math.PI,2*Math.PI);c.ellipse(p[0],p[1],rx,ry,0,0,Math.PI);c.closePath();
+  const g=c.createRadialGradient(p[0]-rx*(SUN.sx<0?-.35:.35),p[1]-rv*.6,rx*.1,p[0],p[1]-rv*.3,rx*1.1);g.addColorStop(0,'!#fbfbfa');g.addColorStop(.6,'!#dcdcdf');g.addColorStop(1,'!#a9aab2');c.fillStyle=g;c.fill();c.strokeStyle='!#3a3a3a';c.lineWidth=1*LWk;c.stroke();
+  if(LOD){for(let a=-Math.PI/4+.26;a<Math.PI*.75;a+=.39){c.beginPath();for(let t=0;t<=8;t++){const u=t/8*Math.PI/2,q=PJ(cx+Math.cos(a)*r*Math.cos(u),cy+Math.sin(a)*r*Math.cos(u),z+h*Math.sin(u));t?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.strokeStyle='rgba(43,47,54,.45)';c.lineWidth=.3*LWk;c.stroke()}
+    c.beginPath();c.ellipse(p[0],p[1]-h*k*.55,rx*.84,ry*.84,0,0,Math.PI);c.strokeStyle='rgba(43,47,54,.4)';c.lineWidth=.3*LWk;c.stroke()}
+  const t=PJ(cx,cy,z+h),lw=4*k;poly(c,[[t[0]-lw,t[1]],[t[0]+lw,t[1]],[t[0]+lw,t[1]-7*k],[t[0]-lw,t[1]-7*k]],'#f4f4f2','#2b2f36');poly(c,[[t[0]-lw*1.3,t[1]-7*k],[t[0]+lw*1.3,t[1]-7*k],[t[0],t[1]-12*k]],'#e4e4e2','#2b2f36');seg(c,[t[0],t[1]-12*k],[t[0],t[1]-20*k],'#2b2f36',.7);
+  return t[1]-20*k}
 function mass(c,b,done,R){const F=[],K=[];let T=null,ty=1e9;
   b.V.forEach(v=>{if(v.tree){if(LOD)propAt(c,tree,{gx:v.x,gy:v.y,z:v.z,r:.3});return}
     const o=v.cyl?drum(c,v,done,R):vbox(c,v,done,R);o.f.forEach((q,i)=>{F.push(q);K.push(i)});
@@ -885,6 +930,8 @@ function mass(c,b,done,R){const F=[],K=[];let T=null,ty=1e9;
     poly(c,hull(o.f.flat()),0,0);c.strokeStyle='!#3a3a3a';c.lineWidth=1.05*LWk;c.lineJoin='round';c.stroke();
     if(LOD>1&&!v.cyl&&v.fc!=='col'){const T=o.f[2],e=4*LWk,ov=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1;seg(c,[p[0]-dx/l*e,p[1]-dy/l*e],[q[0]+dx/l*e,q[1]+dy/l*e],'!rgba(58,58,58,.55)',.35)};
       for(let i=0;i<4;i++)ov(T[i],T[(i+1)%4]);ov(PJ(v.x+v.w,v.y+v.d,v.z),PJ(v.x+v.w,v.y+v.d,v.z+v.h))}
+    if(v.ped)ty=Math.min(ty,pediment(c,v));if(v.clock&&LOD)['L','R'].forEach(fc=>clockFace(c,v,fc));if(v.dome)ty=Math.min(ty,dome(c,v.x+v.w/2,v.y+v.d/2,v.z+v.h,Math.min(v.w,v.d)/2*(v.cyl?.98:1.05)));
+    if(v.flag&&LOD){const q=PJ(v.x+v.w*.88,v.y+v.d*.12,v.z+v.h),k=PK(v.x,v.y);seg(c,q,[q[0],q[1]-34*k],'#2b2f36',.8);poly(c,[[q[0],q[1]-34*k],[q[0]+11*k,q[1]-30*k],[q[0]+11*k,q[1]-23*k],[q[0],q[1]-27*k]],'!#3a3152','#2b2f36')}
     if(v.spire){const c0=PJ(v.x+v.w/2,v.y+v.d/2,v.z+v.h),k=PK(v.x,v.y);poly(c,[[c0[0]-5*k,c0[1]],[c0[0]+5*k,c0[1]],[c0[0],c0[1]-60*k]],'#e2e5e9','#2b2f36');poly(c,[[c0[0],c0[1]],[c0[0]+5*k,c0[1]],[c0[0],c0[1]-60*k]],'!rgba(28,26,48,.18)',0);seg(c,[c0[0],c0[1]-60*k],[c0[0],c0[1]-78*k],'#2b2f36',.8);ty=Math.min(ty,c0[1]-78*k)}});
   b.topY=ty;return{p:F,k:K,T}}
 function shadow(c,b){if(SUN.el<=.01||!b.V)return;const tn=Math.tan(SUN.el),a=Math.min(.24,.08+SUN.el*.25);c.beginPath();
