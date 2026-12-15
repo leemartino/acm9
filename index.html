@@ -383,7 +383,10 @@ function layout(L){
       const f=Math.min(12,1+Math.floor((n.title.length+(n.body||'').length)/25)),s=1.15+r()*.3,j=(1.7-s)*r();
       I.push({n,gx:cx+.15+j,gy:cy+.15+(1.7-s)*r(),s,f,arch:archOf(n.id+seed,f)})}
     [[.2,b.h-.2],[b.w-.2,.2],[b.w-.2,b.h-.2],[.2,.2]].forEach(o=>I.push({k:'lamp',gx:b.ox+o[0],gy:b.oy+o[1]}));
-    for(let k=0;k<2+r()*3;k++){const f=r()<.5;I.push({k:'man',gx:b.ox+(f?r()*b.w:b.w-.12),gy:b.oy+(f?b.h-.12:r()*b.h),v:r()})}
+    I.push({k:'pole',gx:b.ox+b.w*.5,gy:b.oy+b.h-.15},{k:'pole',gx:b.ox+b.w-.15,gy:b.oy+b.h*.5});
+    I.push({k:'bollards',gx:b.ox+b.w-.25,gy:b.oy+b.h-.25-1.6,dir:'y',cnt:4},{k:'bollards',gx:b.ox+b.w-.25-1.6,gy:b.oy+b.h-.15,dir:'x',cnt:4});
+    I.push({k:'sign',gx:b.ox+.35,gy:b.oy+b.h-.3,t:b.t.split('/').pop().replace(/^\d+\s*/,'')+'로'});
+    for(let k=0;k<5+r()*5;k++){const f=r()<.5;I.push({k:r()<.15?'bike':'man',gx:b.ox+(f?r()*b.w:b.w-.12),gy:b.oy+(f?b.h-.12:r()*b.h),v:r()})}
   });
   // park: ponds and a fountain plaza in open ground, then trees, benches, grass
   for(let t=0,np=0;t<300&&np<1+Math.floor(bl.length/3);t++){const x=2+R()*(W-4),y=2+R()*(H-4),pr=1.2+R()*1.3;
@@ -608,6 +611,37 @@ function archOf(key,f){const h=hsh(key)%100;
   if(f<=3)return h<28?'house':h<50?'gable':h<70?'sawtooth':h<85?'classic':'glass';
   if(f<=5&&h<14)return'gable';
   return h<17?'classic':h<34?'glass':h<51?'tower':h<70?'round':h<88?'stepped':'tower';}
+// ----- dense street-level clutter for finished note buildings (drawn after the body)
+const SIGNW=['카페','서점','공방','식당','약국','꽃집','문구','빵집','사진관','세탁','편의점','미용실'];
+function facade(c,b,R){
+  const{gx,gy,s,f,n,arch}=b,H=f*16,x1=gx+s,y1=gy+s,round=arch==='round';
+  if(round)return;
+  // drain pipe down the front-left corner with brackets
+  seg(c,PJ(gx+.03*s,y1+.03,0),PJ(gx+.03*s,y1+.03,H-1),'#333',1.1);for(let z=8;z<H;z+=16)seg(c,PJ(gx,y1+.03,z),PJ(gx+.06*s,y1+.03,z),'#333',.8);
+  // wall AC units + their pipes on the right face
+  for(let i=1;i<f;i++)if(R()<.55){const u=.12+R()*.6,z=i*16+1;box(c,x1,y1-u*s-.18,.08,z,4,G3,0,.18);const p=PJ(x1+.08,y1-u*s-.09,z+2);c.beginPath();c.arc(p[0],p[1],1.3,0,7);c.strokeStyle='#555';c.lineWidth=.5;c.stroke();seg(c,PJ(x1+.04,y1-u*s-.02,z),PJ(x1+.04,y1-u*s-.02,z-6),'#555',.5)}
+  // projecting panel signs on upper floors (right face), text from the note's tags / words
+  const words=[...(n.tags||[]).map(t=>t.split('/').pop().replace(/^\d+\s*/,'')),...n.title.split(/\s+/)].filter(Boolean);
+  for(let i=1;i<Math.min(f,5);i++)if(R()<.45){const z=i*16+3,u0=.1+R()*.35,u1=u0+.4;
+    poly(c,fq(b,'R',u0,u1,z,z+8,.02),'#fff','#111');ftext(c,b,'R',(u0+u1)/2,z+4,(words[i%words.length]||SIGNW[Math.floor(R()*SIGNW.length)]).slice(0,5),3.2)}
+  // flower boxes and laundry on a few windows
+  for(let i=1;i<f;i++)if(R()<.3){const u=.1+Math.floor(R()*4)*.22,z=i*16+3;poly(c,fq(b,'L',u-.01,u+.15,z-2.5,z,.05),'#fff','#111');for(let k=0;k<3;k++){const p=PJ2(b,'L',u+.02+k*.045,z);c.beginPath();c.arc(p[0],p[1]-1.5,1.4,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#333';c.lineWidth=.6;c.stroke()}}
+  // sidewalk clutter in front of the shop: vending machine, bins, potted plants, parked bike, crates of goods
+  const yf=y1+.15;
+  box(c,x1-.22*s,yf,.16,0,10,['#fff','#e6e6e6','#fff'],0,.12);poly(c,fq({gx:x1-.22*s,gy:yf-1+.12,s:.16},'L',.1,.9,5,9),'#dfe6f0','#555');
+  box(c,gx-.05,yf+.05,.12,0,5,G3,0,.12);box(c,gx+.1,yf+.05,.12,0,5,G3,0,.12);
+  for(const u of[.08,.92]){const p=PJ(gx+u*s,yf+.42,0);c.fillStyle='#fff';c.strokeStyle='#111';c.lineWidth=.8;c.fillRect(p[0]-2.5,p[1]-4,5,4);c.strokeRect(p[0]-2.5,p[1]-4,5,4);
+    [[-2,-7],[2,-7],[0,-9]].forEach(o=>{c.beginPath();c.arc(p[0]+o[0],p[1]+o[1],2.3,0,7);c.fill();c.stroke()})}
+  if(R()<.6)bike(c,{gx:gx+.62*s,gy:yf+.4,dir:'x'});
+  if(R()<.7){box(c,gx+.3*s,yf,.14,0,3,G3,0,.12);box(c,gx+.47*s,yf,.14,0,3,G3,0,.12);for(const u of[.32,.49])for(let k=0;k<3;k++){const p=PJ(gx+(u+k*.035)*s,yf+.06,3);c.beginPath();c.arc(p[0],p[1]-1,1.2,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#333';c.lineWidth=.5;c.stroke()}}
+}
+// utility pole with crossarm and insulators (block corners)
+function pole(c,b){const p=PJ(b.gx,b.gy,0);seg(c,p,[p[0],p[1]-44],'#111',1.8);seg(c,[p[0]-8,p[1]-40],[p[0]+8,p[1]-40],'#111',1.4);seg(c,[p[0]-5,p[1]-34],[p[0]+5,p[1]-34],'#111',1);
+  [-7,-2,3,7].forEach(x=>{c.fillStyle='#fff';c.strokeStyle='#111';c.lineWidth=.6;c.fillRect(p[0]+x-1,p[1]-43,2,3);c.strokeRect(p[0]+x-1,p[1]-43,2,3)});
+  box(c,b.gx,b.gy-.05,.12,20,6,G3,0,.1);seg(c,[p[0]+1,p[1]-30],[p[0]+6,p[1]-24],'#555',.5)}
+function bollards(c,b){for(let k=0;k<b.cnt;k++){const p=PJ(b.gx+k*.35*(b.dir==='x'),b.gy+k*.35*(b.dir==='y'),0);seg(c,p,[p[0],p[1]-4],'#111',1.6);c.beginPath();c.arc(p[0],p[1]-4,.9,0,7);c.fillStyle='#111';c.fill()}}
+function sign(c,b){const p=PJ(b.gx,b.gy,0);seg(c,p,[p[0],p[1]-22],'#111',1);c.fillStyle='#fff';c.strokeStyle='#111';c.lineWidth=.8;
+  c.save();c.translate(p[0],p[1]-22);c.transform(1,.5,0,1,0,0);c.fillRect(0,-4,14,5);c.strokeRect(0,-4,14,5);c.font='bold 3px "Noto Sans KR",sans-serif';c.fillStyle='#111';c.textBaseline='middle';c.fillText(b.t.slice(0,6),1.5,-1.5);c.restore()}
 function building(c,b){
   const{n,gx,gy,s,f}=b,H=f*16,st=n.status,x1=gx+s,y1=gy+s,R=rng(hsh(n.id));
   const Tc=PJ(gx+s/2,gy+s/2,H);
@@ -626,6 +660,7 @@ function building(c,b){
     b.top=[Tc[0],Tc[1]-42];return;
   }
   hits.push({id:n.id,p:(['round','stepped','gable','sawtooth'].includes(b.arch)?body2:body)(c,b,b.arch,st===2,R,true)});
+  if(st===2)facade(c,b,R);
   b.top=[Tc[0],b.topY];
 }
 function tree(c,b){const p=PJ(b.gx,b.gy,b.z||0),R=rng(hsh(b.gx*31+b.gy)),sz=.8+(b.r||R())*.6,r=8*sz,h=14*sz;
@@ -667,7 +702,7 @@ function paint(c,w,h,dpr,cm){
   });
   const key=a=>a.gx+a.gy+(a.s?a.s*.5:0);I.sort((a,b)=>key(a)-key(b));
   I.forEach(b=>{if(b.n)shadow(c,b)});
-  const M={},F={tree,lamp,man,car,bench,fountain,boat,bike};I.forEach(b=>{if(b.k)F[b.k](c,b);else{building(c,b);M[b.n.id]=b}});
+  const M={},F={tree,lamp,man,car,bench,fountain,boat,bike,pole,bollards,sign};I.forEach(b=>{if(b.k)F[b.k](c,b);else{building(c,b);M[b.n.id]=b}});
   c.lineCap='round';
   Object.values(M).forEach(a=>a.n.links.forEach(id=>{const b=M[id];if(!b)return;
     const p=a.top,t=b.top,mx=(p[0]+t[0])/2,my=(p[1]+t[1])/2+Math.hypot(p[0]-t[0],p[1]-t[1])*.18+8;
