@@ -355,27 +355,32 @@ const GZ=-6; // street / park ground level (block sidewalks sit at 0)
 let LC={k:'',v:null};
 function layout(L){const k=(D.seed||1)+'|'+L.map(n=>n.id+':'+n.status+':'+n.title.length+':'+(n.body||'').length+':'+n.tags[0]+':'+n.links.length).join(',');if(LC.k!==k)LC={k,v:layout0(L)};const v=LC.v;if(v.W)PV={D:v.W+v.H,cx:(v.W-v.H)*16,hz:-(v.W+v.H)*6,k:.75};return v}
 function layout0(L){
-  const g={};L.forEach(n=>{const t=n.tags[0]||'미분류';(g[t]=g[t]||[]).push(n)});
+  const g={};L.forEach(n=>{const k=(n.id.startsWith('ob')?'ob':'me')+'\u0001'+(n.tags[0]||'미분류');(g[k]=g[k]||[]).push(n)});
   const seed=(D.seed||1)>>>0,R=rng(seed*7919+L.length);
-  const bl=Object.keys(g).map(t=>{const a=g[t],c=Math.max(1,Math.round(Math.sqrt(a.length*(.6+R()*.9)))),r=Math.ceil(a.length/c);return{t,a,c,r,w:c*2+1,h:r*2+1}});
+  const bl=Object.keys(g).map(key=>{const[grp,t]=key.split('\u0001'),a=g[key],c=Math.max(1,Math.round(Math.sqrt(a.length*(.6+R()*.9)))),r=Math.ceil(a.length/c);return{t,grp,a,c,r,w:c*2+1,h:r*2+1}});
   if(!bl.length)return{bl,I:[],dec:[],RD:[]};
   // place biggest first, each new block next to a random placed one with a random gap (no shared grid lines)
-  bl.sort((a,b)=>b.w*b.h-a.w*a.h||a.t.localeCompare(b.t));
-  const P=[];const hit=(x,y,w,h,m)=>P.some(o=>x<o.ox+o.w+m&&x+w+m>o.ox&&y<o.oy+o.h+m&&y+h+m>o.oy);
+  bl.sort((a,b)=>(a.grp===b.grp?0:a.grp==='ob'?-1:1)||b.w*b.h-a.w*a.h||a.t.localeCompare(b.t));
+  const P=[];const hit=(Q,x,y,w,h,m)=>Q.some(o=>x<o.ox+o.w+m&&x+w+m>o.ox&&y<o.oy+o.h+m&&y+h+m>o.oy);
   bl.forEach((b,i)=>{
     if(!i){b.ox=0;b.oy=0;P.push(b);return}
-    for(let t=0;t<2000;t++){const a=P[Math.floor(R()*P.length)],ang=R()*Math.PI*2,d=(a.w+a.h)/2+(b.w+b.h)/2*.6+3+R()*3+t*.01;
+    // first block of the second town starts past the first town's edge, leaving undeveloped land between
+    const Pg=P.filter(o=>o.grp===b.grp);if(!Pg.length){b.ox=0;b.oy=0;P.push(b);return}
+    for(let t=0;t<2000;t++){const a=Pg[Math.floor(R()*Pg.length)],ang=R()*Math.PI*2,d=(a.w+a.h)/2+(b.w+b.h)/2*.6+3+R()*3+t*.01;
       const x=Math.round(a.ox+a.w/2+Math.cos(ang)*d-b.w/2),y=Math.round(a.oy+a.h/2+Math.sin(ang)*d*.9-b.h/2);
-      if(!hit(x,y,b.w,b.h,4+Math.floor(R()*2))){b.ox=x;b.oy=y;P.push(b);return}}
-    b.ox=0;b.oy=P.reduce((m,o)=>Math.max(m,o.oy+o.h),0)+5;P.push(b);
+      if(!hit(Pg,x,y,b.w,b.h,4+Math.floor(R()*2))){b.ox=x;b.oy=y;P.push(b);return}}
+    b.ox=0;b.oy=Pg.reduce((m,o)=>Math.max(m,o.oy+o.h),0)+5;P.push(b);
   });
+  // each town was laid out on its own; slide the second one clear of the first (undeveloped gap between)
+  const T2=bl.filter(b=>b.grp!==bl[0].grp);if(T2.length){const T1=bl.filter(b=>b.grp===bl[0].grp),
+    dx=Math.max(...T1.map(b=>b.ox+b.w))-Math.min(...T2.map(b=>b.ox))+18,dy=Math.min(...T1.map(b=>b.oy))-Math.min(...T2.map(b=>b.oy));T2.forEach(b=>{b.ox+=dx;b.oy+=dy})}
   const mnx=Math.min(...bl.map(b=>b.ox))-6,mny=Math.min(...bl.map(b=>b.oy))-6;bl.forEach(b=>{b.ox-=mnx;b.oy-=mny});
   const W=Math.max(...bl.map(b=>b.ox+b.w))+6,H=Math.max(...bl.map(b=>b.oy+b.h))+6;
   // roads: a ring around each block, plus an L-shaped link along a minimum spanning tree of block centres
   const RW=1.5,RD=[];bl.forEach(b=>RD.push({x:b.ox-RW,y:b.oy-RW,w:b.w+RW*2,h:b.h+RW*2,ring:1}));
-  const cen=b=>[Math.round(b.ox+b.w/2),Math.round(b.oy+b.h/2)],inT=[0];
+  const cen=b=>[Math.round(b.ox+b.w/2),Math.round(b.oy+b.h/2)],inT=[0];const g2=bl.findIndex(b=>b.grp!==bl[0].grp);if(g2>0)inT.push(g2);
   while(inT.length<bl.length){let best=null;
-    inT.forEach(i=>bl.forEach((b,j)=>{if(inT.includes(j))return;const a=cen(bl[i]),c=cen(b),d=Math.abs(a[0]-c[0])+Math.abs(a[1]-c[1]);if(!best||d<best.d)best={i,j,d}}));
+    inT.forEach(i=>bl.forEach((b,j)=>{if(inT.includes(j)||b.grp!==bl[i].grp)return;const a=cen(bl[i]),c=cen(b),d=Math.abs(a[0]-c[0])+Math.abs(a[1]-c[1]);if(!best||d<best.d)best={i,j,d}}));
     inT.push(best.j);const a=cen(bl[best.i]),c=cen(bl[best.j]),k=R()<.5;
     const mid=k?[c[0],a[1]]:[a[0],c[1]];
     [[a,mid],[mid,c]].forEach(([p,q])=>RD.push({x:Math.min(p[0],q[0])-RW/2,y:Math.min(p[1],q[1])-RW/2,w:Math.abs(p[0]-q[0])+RW,h:Math.abs(p[1]-q[1])+RW}))}
@@ -835,6 +840,9 @@ function paint(c,w,h,dpr,cm){
   const used=[];if(cm.s>=.6)I.forEach(b=>{if(!b.n||!vis(b))return;const t=b.n.title.length>9?b.n.title.slice(0,9)+'…':b.n.title,w2=c.measureText(t).width/2,y=b.top[1]-6;
     if(used.some(u=>Math.abs(u[0]-b.top[0])<u[2]+w2&&Math.abs(u[1]-y)<13))return;used.push([b.top[0],y,w2]);
     c.strokeStyle='#fff';c.lineWidth=3;c.strokeText(t,b.top[0],y);c.fillStyle='#111';c.fillText(t,b.top[0],y)});
+  const TN={};bl.forEach(k=>{const o=TN[k.grp]=TN[k.grp]||{x:1e9,y:1e9,X:-1e9};o.x=Math.min(o.x,k.ox);o.y=Math.min(o.y,k.oy);o.X=Math.max(o.X,k.ox+k.w)});
+  if(Object.keys(TN).length>1)Object.entries(TN).forEach(([g,o])=>{const p=PJ((o.x+o.X)/2,o.y-4,0),t=g==='ob'?'옵시디언 마을':'내 마을',k=1/cm.s;c.font='bold '+16*k+'px "Noto Sans KR",sans-serif';const w2=c.measureText(t).width+24*k;
+    c.fillStyle='rgba(255,255,255,.92)';c.fillRect(p[0]-w2/2,p[1]-24*k,w2,30*k);c.strokeStyle='#2b2f36';c.lineWidth=k;c.strokeRect(p[0]-w2/2,p[1]-24*k,w2,30*k);c.fillStyle='#2b2f36';c.fillText(t,p[0],p[1]-3*k)});
   bl.forEach(k=>{const p=PJ(k.ox+k.w,k.oy+k.h,-6),t=k.t==='미분류'?'미분류':'#'+k.t.split('/').join(' › '),w2=c.measureText(t).width+16;
     c.fillStyle='#111';c.fillRect(p[0]-w2/2,p[1]+6,w2,18);c.fillStyle='#fff';c.font='bold 11px "Noto Sans KR",sans-serif';c.fillText(t,p[0],p[1]+19)});
 }
