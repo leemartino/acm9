@@ -265,7 +265,7 @@ function openData(){
   $('#m').innerHTML=`<div class="pop"><b>데이터 옮기기</b>
   <p class="date">다른 기기로 옮기려면 아래 내용을 복사해서 그 기기의 이 칸에 붙여 넣고 불러오기를 누르세요.</p>
   <textarea id="dx" rows="9">${esc(JSON.stringify(D))}</textarea>
-  <div class="row"><button class="p" onclick="impData()">불러오기(바꾸기)</button><button onclick="impData(1)">합치기</button><button onclick="cpData()">전체 선택</button><button onclick="dlData()">파일로 저장</button><label class="lk" style="border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer">파일 불러오기<input type="file" accept=".json,application/json" style="display:none" onchange="upData(this)"></label><button onclick="closeM()">닫기</button></div><div class="date" id="dmsg"></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px"><button style="flex:1 1 30%;white-space:nowrap" class="p" onclick="impData()">불러오기(바꾸기)</button><button style="flex:1 1 30%;white-space:nowrap" onclick="impData(1)">합치기</button><button style="flex:1 1 30%;white-space:nowrap" onclick="cpData()">전체 선택</button><button style="flex:1 1 30%;white-space:nowrap" onclick="dlData()">파일로 저장</button><label class="lk" style="border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer">파일 불러오기<input type="file" accept=".json,application/json" style="display:none" onchange="upData(this)"></label><button style="flex:1 1 30%;white-space:nowrap" onclick="closeM()">닫기</button></div><div class="date" id="dmsg"></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:16px 0 4px"><b>옵시디언 연결</b>
   <p class="date">GitHub에 올라간 옵시디언 볼트의 폴더를 읽어 와요. 토큰은 이 브라우저에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
   <label>레포 (계정/이름)</label><input id="ob-r" value="${esc(OB.repo||'leemartino/obsvault')}">
