@@ -198,7 +198,7 @@ function openNote(id,date){
   delArm=false;
   const n=id?D.notes.find(x=>x.id===id):{id:'',title:'',date:'',status:0,tags:[],body:'',links:[]};
   const others=D.notes.filter(x=>x.id!==id);
-  $('#m').innerHTML=`<div class="pop"><b>${id?'노트 수정':'새 노트'}</b>
+  $('#m').innerHTML=`<div class="pop"><b>${id?'노트 수정':'새 노트'}</b>${/^ob/.test(id||'')?'<div class="date">옵시디언 노트예요. 상태·완료는 여기서 바꾸고, 제목·내용·태그는 옵시디언에서 고쳐야 다음 동기화 때 유지돼요.</div>':''}
   <label>제목</label><input id="f-t" value="${esc(n.title)}">
   <label>상태</label><select id="f-s">${ST.slice(0,2).map((s,i)=>`<option value="${i}" ${n.status===i||(n.status===2&&i===1)?'selected':''}>${s}</option>`).join('')}</select>
   <label class="lk" style="margin-top:12px"><input type="checkbox" id="f-c" ${n.status===2?'checked':''}>완료${n.status===2?(n.date?' · '+esc(n.date):''):' (체크하면 오늘 날짜로 캘린더에 등록돼요)'}</label>
@@ -228,7 +228,14 @@ function openData(){
   $('#m').innerHTML=`<div class="pop"><b>데이터 옮기기</b>
   <p class="date">다른 기기로 옮기려면 아래 내용을 복사해서 그 기기의 이 칸에 붙여 넣고 불러오기를 누르세요.</p>
   <textarea id="dx" rows="9">${esc(JSON.stringify(D))}</textarea>
-  <div class="row"><button class="p" onclick="impData()">불러오기(바꾸기)</button><button onclick="impData(1)">합치기</button><button onclick="cpData()">전체 선택</button><button onclick="dlData()">파일로 저장</button><label class="lk" style="border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer">파일 불러오기<input type="file" accept=".json,application/json" style="display:none" onchange="upData(this)"></label><button onclick="closeM()">닫기</button></div><div class="date" id="dmsg"></div></div>`;
+  <div class="row"><button class="p" onclick="impData()">불러오기(바꾸기)</button><button onclick="impData(1)">합치기</button><button onclick="cpData()">전체 선택</button><button onclick="dlData()">파일로 저장</button><label class="lk" style="border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer">파일 불러오기<input type="file" accept=".json,application/json" style="display:none" onchange="upData(this)"></label><button onclick="closeM()">닫기</button></div><div class="date" id="dmsg"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0 4px"><b>옵시디언 연결</b>
+  <p class="date">GitHub에 올라간 옵시디언 볼트의 폴더를 읽어 와요. 토큰은 이 브라우저에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
+  <label>레포 (계정/이름)</label><input id="ob-r" value="${esc(OB.repo||'leemartino/obsvault')}">
+  <label>읽을 폴더</label><input id="ob-f" value="${esc(OB.folder||'vault')}">
+  <label>큰 분류 이름</label><input id="ob-c" value="${esc(OB.cat||'12월면접')}">
+  <label>읽기 전용 토큰 (Contents: Read-only)</label><input id="ob-t" type="password" autocomplete="off" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
+  <div class="row"><button class="p" onclick="obSave()">저장하고 불러오기</button>${OB.token?'<button class="d" onclick="obOff()">연결 끊기</button>':''}</div><div class="date" id="obmsg">${esc(OB.msg||'')}</div></div>`;
   $('#m').classList.add('show');
 }
 function cpData(){const t=$('#dx');t.focus();t.select();try{document.execCommand('copy')}catch(e){}$('#dmsg').textContent='선택됨. 복사해서 사용하세요.'}
@@ -241,6 +248,45 @@ function impData(merge){
 function dlData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='mininote-'+iso(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
 function upData(i){const f=i.files[0];if(!f)return;f.text().then(t=>{$('#dx').value=t;impData(1)})}
 window.addEventListener('storage',e=>{if(e.key==='mininote'&&e.newValue){try{D=mig(JSON.parse(e.newValue));render()}catch(x){}}});
+// --- Obsidian vault sync (read-only, GitHub API). Config lives outside D so exports never carry the token.
+let OB={};try{OB=JSON.parse(localStorage.getItem('mininote-ob')||'{}')}catch(e){}
+const obStore=()=>{try{localStorage.setItem('mininote-ob',JSON.stringify(OB))}catch(e){}};
+function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');OB.cat=$('#ob-c').value.trim();
+  const t=$('#ob-t').value.trim();if(t)OB.token=t;if(!OB.token||!/^[\w.-]+\/[\w.-]+$/.test(OB.repo)){$('#obmsg').textContent='레포와 토큰을 확인해 주세요.';return}
+  obStore();$('#obmsg').textContent='불러오는 중…';obSync(true)}
+function obOff(){OB={};obStore();closeM();render()}
+function obParse(path,raw){
+  const rel=path.slice(OB.folder?OB.folder.length+1:0),parts=rel.split('/'),title=parts.pop().replace(/\.md$/,'');
+  let tags=[];const m=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if(m){raw=raw.slice(m[0].length);const a=m[1].match(/tags:\s*\[(.*?)\]/),b=m[1].match(/tags:\s*\r?\n((?:\s*-\s*.+\r?\n?)+)/);
+    tags=a?a[1].split(','):b?b[1].split('\n').map(x=>x.replace(/^\s*-\s*/,'')):[];tags=tags.map(x=>x.trim().replace(/^["'#]|["']$/g,'')).filter(Boolean)}
+  const links=[...raw.matchAll(/\[\[([^\]|#]+)/g)].map(x=>x[1].trim());
+  let L=raw.trim().split('\n');if(L[0]&&L[0].replace(/^#+\s*/,'').trim()===title)L=L.slice(1);
+  const body=L.map(l=>l.replace(/^>\s?/,'').replace(/^#+\s*/,'')).join('\n').replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(_,a,b,c)=>c||a).replace(/\*\*/g,'').trim();
+  const top=[OB.cat,parts[0]].filter(Boolean).join('/');
+  return{id:'ob'+hsh(path).toString(36),title,tags:top?[top,...tags]:tags,body,links};
+}
+async function obSync(show){
+  if(!OB.token||!OB.repo)return;
+  const H={Authorization:'Bearer '+OB.token,'X-GitHub-Api-Version':'2022-11-28'},api='https://api.github.com/repos/'+OB.repo;
+  try{
+    const tr=await fetch(api+'/git/trees/HEAD?recursive=1',{headers:H});if(!tr.ok)throw tr.status;
+    const files=(await tr.json()).tree.filter(x=>x.type==='blob'&&x.path.endsWith('.md')&&(!OB.folder||x.path.startsWith(OB.folder+'/')));
+    const cache=OB.cache||{},next={};
+    // only download files whose blob sha changed since the last sync
+    await Promise.all(files.map(async f=>{if(cache[f.path]&&cache[f.path].sha===f.sha){next[f.path]=cache[f.path];return}
+      const r=await fetch(api+'/git/blobs/'+f.sha,{headers:Object.assign({Accept:'application/vnd.github.raw'},H)});if(!r.ok)throw r.status;
+      next[f.path]={sha:f.sha,n:obParse(f.path,await r.text())}}));
+    const N=Object.values(next).map(x=>x.n),byT={};N.forEach(n=>byT[n.title]=n.id);
+    const ids=new Set(N.map(n=>n.id)),old={};D.notes.forEach(n=>old[n.id]=n);
+    // carry site-side status/date over, including from the earlier one-off JSON import (iv* ids) of the same titles
+    const iv={};D.notes.forEach(n=>{if(/^iv/.test(n.id))iv[n.title]=n});
+    const merged=N.map(n=>{const o=old[n.id]||iv[n.title];return Object.assign({},n,{links:n.links.map(t=>byT[t]).filter(x=>x&&x!==n.id),status:o?o.status:0,date:o?o.date:''})});
+    const keep=D.notes.filter(n=>!/^ob/.test(n.id)&&!(/^iv/.test(n.id)&&byT[n.title]));
+    D.notes=[...keep,...merged];save();OB.cache=next;OB.at=Date.now();OB.msg=`옵시디언 노트 ${N.length}개 동기화됨 · ${new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`;obStore();
+    if(show)closeM();render();
+  }catch(e){OB.msg='옵시디언 불러오기 실패'+(e===401?': 토큰을 확인해 주세요.':e===404?': 레포 이름이나 토큰 권한을 확인해 주세요.':typeof e==='number'?' ('+e+')':': 네트워크를 확인해 주세요.');obStore();const m=$('#obmsg');if(m)m.textContent=OB.msg}
+}
 function closeM(){$('#m').classList.remove('show');$('#m').innerHTML=''}
 const WC=c=>c===0?['☀️','맑음']:c<=2?['⛅','구름 조금']:c===3?['☁️','흐림']:c<=48?['🌫️','안개']:c<=57?['🌦️','이슬비']:c<=67?['🌧️','비']:c<=77?['❄️','눈']:c<=82?['🌦️','소나기']:c<=86?['❄️','눈']:['⛈️','뇌우'];
 function showWx(){const w=D.wx;$('#wx').textContent=w?`${w.icon} ${w.text} ${w.temp}°${w.place?' · '+w.place:''}`:'🌤️ 날씨 불러오는 중…'}
@@ -478,8 +524,9 @@ function tick(){const n=new Date();$('#dt').textContent=n.toLocaleDateString('ko
 setInterval(tick,15000);
 render();
 loadWx();
+obSync();
 setInterval(loadWx,1800000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!D.wx||Date.now()-D.wx.at>600000))loadWx()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!D.wx||Date.now()-D.wx.at>600000)loadWx();if(!OB.at||Date.now()-OB.at>60000)obSync()});
 </script>
 </body>
 </html>
