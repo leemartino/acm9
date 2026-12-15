@@ -473,12 +473,16 @@ function layout0(L){
   RD.forEach(q=>{if(q.ring)return;const n=Math.ceil(Math.max(q.w,q.h)/4);for(let k=0;k<=n;k++){const x=q.x+q.w*k/n,y=q.y+q.h*k/n;if(!rv||Math.abs(x-rv.x)>6)ZC.push({x,y,r:3.6})}});
   // district raster (1-unit cells, value = distance-to-edge bucket) so placement checks are O(1)
   const ZW=Math.ceil(W)+1,ZM=new Float32Array(ZW*(Math.ceil(H)+1));ZC.forEach(z=>{for(let y=Math.max(0,Math.floor(z.y-z.r));y<=Math.min(H,Math.ceil(z.y+z.r));y++)for(let x=Math.max(0,Math.floor(z.x-z.r));x<=Math.min(W,Math.ceil(z.x+z.r));x++){const d=z.r-Math.hypot(z.x-x,z.y-y);if(d>ZM[y*ZW+x])ZM[y*ZW+x]=d}});
+  // holes: open land fully enclosed by the district circles drew as stray white kites ringed by kerb; fill them
+  {const ZH=Math.ceil(H)+1,out=new Uint8Array(ZW*ZH),st=[];for(let x=0;x<ZW;x++)st.push(x,(ZH-1)*ZW+x);for(let y=0;y<ZH;y++)st.push(y*ZW,y*ZW+ZW-1);
+    while(st.length){const i=st.pop();if(out[i]||ZM[i]>0)continue;out[i]=1;const x=i%ZW;if(x>0)st.push(i-1);if(x<ZW-1)st.push(i+1);if(i>=ZW)st.push(i-ZW);if(i<ZW*(ZH-1))st.push(i+ZW)}
+    for(let i=0;i<ZW*ZH;i++)if(!out[i]&&ZM[i]<=0){const x=i%ZW,y=Math.floor(i/ZW);ZC.push({x,y,r:3.2});for(let v=Math.max(0,y-2);v<=Math.min(ZH-1,y+2);v++)for(let u=Math.max(0,x-2);u<=Math.min(ZW-1,x+2);u++)if(ZM[v*ZW+u]<=0)ZM[v*ZW+u]=1}}
   const inZ=(x,y,m)=>{const i=Math.round(y)*ZW+Math.round(x);return x>=0&&y>=0&&x<=W&&y<=H&&ZM[i]>(m||0)};
   // park: ponds and a fountain plaza in open ground, then trees, benches, grass
   for(let t=0,np=0;t<300&&np<1+Math.floor(bl.length/3);t++){const x=2+R()*(W-4),y=2+R()*(H-4),pr=1.2+R()*1.3;
     if(free(x,y,pr+.6)&&free(x+pr,y,.4)&&free(x-pr,y,.4)&&free(x,y+pr,.4)&&free(x,y-pr,.4)&&!dec.some(d=>Math.hypot(d.x-x,d.y-y)<d.r+pr+2)){dec.push({k:'pond',x,y,r:pr,seed:R()});I.push({k:'boat',gx:x+pr*.2,gy:y,z:GZ});np++}}
   for(let t=0;t<300;t++){const x=2+R()*(W-4),y=2+R()*(H-4);
-    if(free(x,y,2)&&!dec.some(d=>Math.hypot(d.x-x,d.y-y)<d.r+2.5)){dec.push({k:'plaza',x,y,r:1.4});I.push({k:'fountain',gx:x,gy:y,z:GZ});
+    if(free(x,y,2)&&inZ(x,y,3)&&!dec.some(d=>Math.hypot(d.x-x,d.y-y)<d.r+2.5)){dec.push({k:'plaza',x,y,r:1.4});I.push({k:'fountain',gx:x,gy:y,z:GZ});
       [[1.9,0],[-1.9,0],[0,1.9],[0,-1.9]].forEach(o=>I.push({k:'bench',gx:x+o[0]-.2,gy:y+o[1]-.2,dir:o[0]?'y':'x',z:GZ}));break}}
   // open district land gets parcels: parking lots, sports courts, allotment gardens (line-drawing fill like the references)
   for(let t=0,nl=0;t<600&&nl<bl.length*4;t++){const w=2.6+R()*2.4,h=1.9+R()*1.2,x=2+R()*(W-4),y=2+R()*(H-4),m=Math.max(w,h)/2+.4;
@@ -499,9 +503,9 @@ function layout0(L){
     for(let t=1.2;t<q.w-2.2;t+=1.15)if(R()<.3)I.push({k:'car',gx:q.x+t,gy:q.y+q.h-.62,dir:'x',park:1})});
   // landscape: tree-lined streets (allée both sides of every link road and avenue, ring's far sides too) and a riparian tree belt along both river banks
   const st=(x,y)=>{if(!onRoad(x,y,.05)&&!onBlock(x,y,.2))I.push({k:'tree',gx:x,gy:y,r:.15,z:GZ,st:1})};
-  RD.forEach(q=>{const hz=q.w>q.h;if(q.ring){for(let t=.8;t<q.w-.5;t+=1.7)st(q.x+t,q.y-.28);for(let t=.8;t<q.h-.5;t+=1.7)st(q.x-.28,q.y+t);return}
-    for(let t=.6;t<(hz?q.w:q.h)-.3;t+=1.7)hz?(st(q.x+t,q.y-.28),st(q.x+t,q.y+q.h+.28)):(st(q.x-.28,q.y+t),st(q.x+q.w+.28,q.y+t))});
-  if(rv)for(let y=1;y<H-1;y+=1.3){const w=Math.sin(y*.35)*.6+Math.sin(y*.11)*.9;if(Math.abs(y-rv.y)>2.5)[-3,3].forEach(d=>{const x=rv.x+d+w;if(clear(x,y,.3))I.push({k:'tree',gx:x,gy:y,r:R(),z:GZ})})}
+  RD.forEach(q=>{const hz=q.w>q.h;if(q.ring){for(let t=.8;t<q.w-.5;t+=2.4)st(q.x+t,q.y-.28);for(let t=.8;t<q.h-.5;t+=2.4)st(q.x-.28,q.y+t);return}
+    for(let t=.6;t<(hz?q.w:q.h)-.3;t+=2.4)hz?(st(q.x+t,q.y-.28),st(q.x+t,q.y+q.h+.28)):(st(q.x-.28,q.y+t),st(q.x+q.w+.28,q.y+t))});
+  if(rv)for(let y=1;y<H-1;y+=2){const w=Math.sin(y*.35)*.6+Math.sin(y*.11)*.9;if(Math.abs(y-rv.y)>2.5)[-3,3].forEach(d=>{const x=rv.x+d+w;if(clear(x,y,.3))I.push({k:'tree',gx:x,gy:y,r:R(),z:GZ})})}
   for(let k=0;k<W*H*.25;k++){const x=1+R()*(W-2),y=1+R()*(H-2);if(clear(x,y,.1))dec.push({k:'grass',x,y})}
   // traffic
   RD.forEach(r=>{const hz=r.w>r.h,len=hz?r.w:r.h;for(let k=0;k<len/6;k++)if(R()<.7){
@@ -972,11 +976,6 @@ function mass(c,b,done,R){const F=[],K=[];let T=null,ty=1e9;
     if(v.flag&&LOD){const q=PJ(v.x+v.w*.88,v.y+v.d*.12,v.z+v.h),k=PK(v.x,v.y);seg(c,q,[q[0],q[1]-34*k],'#2b2f36',.8);poly(c,[[q[0],q[1]-34*k],[q[0]+11*k,q[1]-30*k],[q[0]+11*k,q[1]-23*k],[q[0],q[1]-27*k]],'!#3a3152','#2b2f36')}
     if(v.spire){const c0=PJ(v.x+v.w/2,v.y+v.d/2,v.z+v.h),k=PK(v.x,v.y);poly(c,[[c0[0]-5*k,c0[1]],[c0[0]+5*k,c0[1]],[c0[0],c0[1]-60*k]],'#e2e5e9','#2b2f36');poly(c,[[c0[0],c0[1]],[c0[0]+5*k,c0[1]],[c0[0],c0[1]-60*k]],'!rgba(28,26,48,.18)',0);seg(c,[c0[0],c0[1]-60*k],[c0[0],c0[1]-78*k],'#2b2f36',.8);ty=Math.min(ty,c0[1]-78*k)}});
   b.topY=ty;return{p:F,k:K,T}}
-function shadow(c,b){if(SUN.el<=.01||!b.V)return;const tn=Math.tan(SUN.el),a=Math.min(.24,.08+SUN.el*.25);c.beginPath();
-  b.V.forEach(v=>{if(v.tree||v.fc==='col')return;const len=Math.min((v.z+v.h)/35.8/tn,28),dx=-SUN.sx*len,dy=-SUN.sy*len,
-    F=v.cyl?[0,1,2,3,4,5,6,7].map(k=>[v.x+v.w/2+Math.cos(k*.785)*v.w/2,v.y+v.d/2+Math.sin(k*.785)*v.d/2]):[[v.x,v.y],[v.x+v.w,v.y],[v.x+v.w,v.y+v.d],[v.x,v.y+v.d]];
-    hull([...F,...F.map(q=>[q[0]+dx,q[1]+dy])].map(q=>PJ(q[0],q[1],0))).forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()});
-  c.fillStyle='!rgba(40,40,48,'+(a*.6)+')';c.fill('nonzero')}
 function building(c,b){
   const{n,gx,gy,f}=b,s=b.w,sd=b.d,H=f*16,st=n.status,x1=gx+s,y1=gy+sd,R=rng(hsh(n.id));
   const Tc=PJ(gx+s/2,gy+sd/2,H);
@@ -1049,7 +1048,6 @@ function paint(c,w,h,dpr,cm){ink(c);
     if(LOD)for(let y=1;y<k.h;y++){seg(c,q(k.w-.35,y,0),q(k.w,y,0),'#ddd',.6);seg(c,q(0,y,0),q(.35,y,0),'#ddd',.6)}
   });
   const key=a=>a.gx+a.gy+(a.s?a.s*.5:0);I.sort((a,b)=>key(a)-key(b));
-  I.forEach(b=>{if(b.n&&vis(b))shadow(c,b)});
   const M={},F={tree,lamp,car,bench,cafe,planter,fountain,boat,bike,pole,bollards,sign,bush,rock,tlight};
   I.forEach(b=>{if(b.k){if(!LOD){if(b.k==='tree'&&!b.st&&vis(b))dot(c,b)}else if(vis(b)){const k=PK(b.gx,b.gy)*(b.big?1.8:1),q=PJ(b.gx,b.gy,b.z||0);c.save();c.translate(q[0],q[1]);c.scale(k,k);c.translate(-q[0],-q[1]);(LOD?F[b.k]:dot)(c,b);c.restore()}}else{M[b.n.id]=b;if(vis(b)){building(c,b);{const h=hits[hits.length-1];if(!h.own){poly(c,hull(h.p.flat()),0,0);c.strokeStyle='!#3a3a3a';c.lineWidth=1.15*LWk;c.lineJoin='round';c.stroke()}}if(gc){const h=hits[hits.length-1];gc.globalCompositeOperation='destination-out';h.p.forEach(q=>poly(gc,q,'#000',0));gc.globalCompositeOperation='source-over';LITQ.forEach(q=>poly(gc,q,'rgba(255,190,90,.7)',0));LITQ=[]}if(b.n.id===hov){const h=hits[hits.length-1];INKOFF=1;c.globalCompositeOperation='multiply';h.p.forEach((q,i)=>poly(c,q,['#a28cf5','#7c63e6','#c9bdfa'][h.k?h.k[i]:i]||'#c9bdfa',0));c.globalCompositeOperation='source-over';h.p.forEach(q=>poly(c,q,0,'#5b3fd1'));INKOFF=0}}else b.top=[PJ(b.gx+b.s/2,b.gy+b.s/2,0)[0],PJ(b.gx+b.s/2,b.gy+b.s/2,b.f*16)[1]-20]}});
   c.lineCap='round';
@@ -1072,7 +1070,7 @@ function paint(c,w,h,dpr,cm){ink(c);
     c.strokeStyle='#fff';c.lineWidth=3;c.strokeText(t,b.top[0],y);c.fillStyle='#111';c.fillText(t,b.top[0],y)});
   const TN={};bl.forEach(k=>{const o=TN[k.grp]=TN[k.grp]||{x:1e9,y:1e9,X:-1e9};o.x=Math.min(o.x,k.ox);o.y=Math.min(o.y,k.oy);o.X=Math.max(o.X,k.ox+k.w)});
   if(Object.keys(TN).length>1)Object.entries(TN).forEach(([g,o])=>{const t=g==='ob'?'옵시디언 마을':'내 마을';gtext(c,(o.x+o.X)/2,o.y-3,GZ,t,Math.min(130,18/Math.min(1,cm.s)),'#2b2f36','rgba(255,255,255,.92)')});
-  c.font='bold 11px "Noto Sans KR",sans-serif';bl.forEach(k=>{const t=k.t==='미분류'?'미분류':'#'+k.t.split('/').join(' › ');gtext(c,k.ox+k.w/2,k.oy+k.h+.75,GZ,t,13,'#fff','#111')});
+  c.font='bold 11px "Noto Sans KR",sans-serif';bl.forEach(k=>{const t=k.t==='미분류'?'미분류':'#'+k.t.split('/').join(' › ');gtext(c,k.ox+k.w/2,k.oy+k.h+.75,GZ,t,Math.min(60,13/Math.min(1,cm.s/1.25)),'#fff','#111')});
 }
 // Full render goes into an offscreen snapshot (with margin); gestures only re-blit it, a full render runs when the gesture settles.
 let snap=null,settleT=0;
