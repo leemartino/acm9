@@ -1070,7 +1070,7 @@ function paint(c,w,h,dpr,cm){ink(c);
     c.strokeStyle='#fff';c.lineWidth=3;c.strokeText(t,b.top[0],y);c.fillStyle='#111';c.fillText(t,b.top[0],y)});
   const TN={};bl.forEach(k=>{const o=TN[k.grp]=TN[k.grp]||{x:1e9,y:1e9,X:-1e9};o.x=Math.min(o.x,k.ox);o.y=Math.min(o.y,k.oy);o.X=Math.max(o.X,k.ox+k.w)});
   if(Object.keys(TN).length>1)Object.entries(TN).forEach(([g,o])=>{const t=g==='ob'?'옵시디언 마을':'내 마을';gtext(c,(o.x+o.X)/2,o.y-3,GZ,t,Math.min(130,18/Math.min(1,cm.s)),'#2b2f36','rgba(255,255,255,.92)')});
-  c.font='bold 11px "Noto Sans KR",sans-serif';bl.forEach(k=>{const t=k.t==='미분류'?'미분류':'#'+k.t.split('/').join(' › ');gtext(c,k.ox+k.w/2,k.oy+k.h+.75,GZ,t,Math.min(60,13/Math.min(1,cm.s/1.25)),'#fff','#111')});
+  c.font='bold 11px "Noto Sans KR",sans-serif';bl.forEach(k=>{const t=k.t==='미분류'?'미분류':'#'+k.t.split('/').join(' › ');gtext(c,k.ox+k.w/2,k.oy+k.h+.75,GZ,t,Math.max(5,Math.min(60,16/cm.s)),'#fff','#111')});
 }
 // Full render goes into an offscreen snapshot (with margin); gestures only re-blit it, a full render runs when the gesture settles.
 let snap=null,settleT=0;
