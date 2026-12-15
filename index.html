@@ -66,7 +66,7 @@ tr.r{cursor:pointer}tr.r:hover{background:#f4f2f8}
 input,select,textarea{font-size:16px}
 button{min-height:40px;touch-action:manipulation}
 .hr{display:flex;gap:8px;flex-wrap:wrap}
-.citybox{height:min(68vh,640px);min-height:360px;overflow:hidden;background:#fff}
+.citybox{position:relative;height:min(68vh,640px);min-height:360px;overflow:hidden;background:#fff}
 .lks{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .lks .lk{padding:7px 0}
 .tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;min-height:44px;cursor:text}
@@ -112,6 +112,63 @@ tr.r td:last-child{display:none}
 .pop{margin:0;width:100%;max-height:92vh;overflow-y:auto;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .row button{flex:1;min-height:46px}
 }
+
+/* ===== game HUD: dark violet glass chrome over the drawing; content stays on light paper ===== */
+:root{--hud:rgba(27,22,38,.86);--hudb:rgba(214,206,236,.16);--hudt:#f1eef8;--huds:#a9a1bf;--glow:0 10px 30px rgba(8,5,16,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+body{background:#16121f radial-gradient(circle at 50% -20%,#2a2340 0,#16121f 60%) fixed;color:var(--hudt)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(214,206,236,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(214,206,236,.04) 1px,transparent 1px);background-size:32px 32px}
+header,.bar,.tags{position:relative;z-index:3}
+header{background:var(--hud);border:1px solid var(--hudb);border-radius:14px;padding:10px 14px;box-shadow:var(--glow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);align-items:center}
+h1{font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h1::before{content:"";width:18px;height:18px;border:2px solid var(--hudt);border-radius:3px;transform:rotate(45deg) scale(.8);box-shadow:inset 0 0 0 3px var(--hud),inset 0 0 0 9px var(--hudt)}
+.date{color:var(--huds)}
+header .hr button,#q,.tabs button,.chip,.zm button,#hud{background:rgba(255,255,255,.06);border:1px solid var(--hudb);color:var(--hudt)}
+header .hr button:hover,.tabs button:hover,.chip:hover,.zm button:hover{background:rgba(255,255,255,.12)}
+#q{border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#q::placeholder{color:var(--huds)}
+.bar:first-of-type{background:var(--hud);border:1px solid var(--hudb);border-radius:14px;padding:6px;box-shadow:var(--glow);width:max-content;max-width:100%}
+.tabs{display:flex;gap:4px}.tabs button{border-color:transparent;background:none}
+.tabs button.on{background:var(--hudt);color:#1b1626;border-color:var(--hudt);font-weight:700}
+button.p{background:var(--hudt);border-color:var(--hudt);color:#1b1626;font-weight:700}
+.chip.on{background:var(--hudt);color:#1b1626;border-color:var(--hudt)}
+.tags>span[style]{color:var(--huds)!important}
+.box,.col,.pop{color:var(--ink)}.box{background:#fbfaf7;border-color:#2c2440;box-shadow:var(--glow)}.col{background:#efedf3}
+.nav{color:var(--hudt)}.nav button{background:rgba(255,255,255,.06);border-color:var(--hudb);color:var(--hudt)}
+.empty{color:var(--sub)}
+.pop{background:#fbfaf7;border:1px solid #2c2440;box-shadow:0 30px 80px rgba(8,5,16,.5)}
+#m{background:rgba(12,9,20,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+:focus-visible{outline:2px solid #cfc6ee;outline-offset:2px}
+/* city: the drawing fills the screen and the chrome floats over it */
+body.gc .citybox{position:fixed;inset:0;height:auto;min-height:0;border:0;border-radius:0;z-index:1;background:#ece4d3}
+body.gc .wrap{max-width:none}
+body.gc header{position:fixed;top:12px;left:12px;right:12px;margin:0}
+body.gc .bar:first-of-type{position:fixed;top:88px;left:12px;flex-direction:column;align-items:stretch;margin:0}
+body.gc .bar:first-of-type .tabs{flex-direction:column}
+body.gc .bar:nth-of-type(2){position:fixed;top:88px;left:50%;transform:translateX(-50%);width:min(380px,42vw);margin:0}
+body.gc #q{background:var(--hud);box-shadow:var(--glow)}
+body.gc .tags{position:fixed;left:12px;right:12px;bottom:12px;margin:0;padding:8px;flex-wrap:nowrap;overflow-x:auto;background:var(--hud);border:1px solid var(--hudb);border-radius:14px;box-shadow:var(--glow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.gc .chip{white-space:nowrap}
+#hud{display:none}
+body.gc #hud{display:grid;position:fixed;top:88px;right:12px;z-index:3;grid-template-columns:auto auto;gap:4px 14px;padding:10px 14px;border-radius:14px;background:var(--hud);box-shadow:var(--glow);font-size:13px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#hud span{color:var(--huds)}#hud b{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+#hud i{grid-column:1/3;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;font-style:normal}#hud i::after{content:"";display:block;height:100%;width:var(--p);background:var(--hudt)}
+.zm{position:absolute;right:12px;bottom:84px;z-index:2;display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:12px;background:var(--hud);box-shadow:var(--glow)}
+.zm button{min-height:38px;width:38px;padding:0;font-size:17px;border-radius:8px}
+.rs{position:absolute;right:12px;bottom:236px;z-index:2;min-height:38px;padding:4px 12px;font-size:13px;border-radius:10px;background:var(--hud);border:1px solid var(--hudb);color:var(--hudt);box-shadow:var(--glow)}
+@media(max-width:640px){
+body.gc header{top:8px;left:8px;right:8px;padding:8px 10px}
+body.gc .bar:first-of-type{position:static;padding:0;border:0;background:none;box-shadow:none;width:auto}
+body.gc .bar:first-of-type .tabs{flex-direction:row}
+.tabs{background:var(--hud)!important;border-top:1px solid var(--hudb)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tabs button{color:var(--hudt)}
+body.gc .bar:nth-of-type(2){top:auto;bottom:calc(126px + env(safe-area-inset-bottom,0px));width:calc(100% - 16px)}
+body.gc .tags{bottom:calc(66px + env(safe-area-inset-bottom,0px));left:8px;right:8px;padding:6px}
+body.gc #hud{top:auto;bottom:calc(178px + env(safe-area-inset-bottom,0px));right:8px;left:8px;grid-template-columns:repeat(4,auto);font-size:12px;padding:8px 10px}
+body.gc #hud i{grid-column:1/9}
+.zm{display:none}.rs{bottom:auto;top:96px;right:8px}
+.fab{box-shadow:0 6px 20px rgba(8,5,16,.45)}
+body.gc .fab{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-transparency:reduce){header,#hud,.tags,.zm{backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -127,6 +184,7 @@ tr.r td:last-child{display:none}
 <div class="bar"><input id="q" placeholder="제목, 내용, 태그 검색" oninput="q=this.value;render()"></div>
 <div class="tags" id="tags"></div>
 <div id="app"></div>
+<div id="hud" aria-label="도시 현황"></div>
 </div>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
@@ -162,9 +220,13 @@ function render(){
   const chip=(t,lab,on)=>`<span class="chip ${on?'on':''}" onclick="tag='${esc(t).replace(/'/g,"\\'")}';cam=null;render()">${lab}</span>`;
   $('#tags').innerHTML=all.length?chip('','전체',!tag)+top.map(t=>chip(t,'#'+esc(t),cur===t)).join('')+(sub.length?'<span style="color:var(--sub);align-self:center">›</span>'+sub.map(t=>chip(t,esc(t.split('/')[1]),tag===t)).join(''):''):'';
   const L=list();
-  $('#app').innerHTML=view==='city'?'<div class="box citybox" style="position:relative"><button onclick="reseed()" style="position:absolute;right:8px;top:8px;z-index:1;min-height:34px;padding:4px 10px;font-size:13px;background:rgba(255,255,255,.9)">🎲 새 배치</button><canvas id="cv" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
+  $('#app').innerHTML=view==='city'?'<div class="box citybox"><button class="rs" onclick="reseed()">🎲 새 배치</button><div class="zm"><button aria-label="확대" onclick="zmB(1.25)">+</button><button aria-label="축소" onclick="zmB(.8)">−</button><button aria-label="전체 보기" onclick="fitCity();drawCity()">⤢</button></div><canvas id="cv" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
+  document.body.classList.toggle('gc',view==='city');
+  {const N=L.length,dn=L.filter(n=>n.status===2).length,wip=L.filter(n=>n.status===1).length,lk=L.reduce((s,n)=>s+n.links.length,0),p=N?Math.round(dn/N*100):0;
+   $('#hud').innerHTML=`<span>건물</span><b>${N}</b><span>완공</span><b>${p}%</b><span>공사 중</span><b>${wip}</b><span>도로 연결</span><b>${lk}</b><i style="--p:${p}%"></i>`}
   if(view==='city')initCity();
 }
+function zmB(f){const cv=$('#cv');if(!cv||!cam)return;const r=cv.getBoundingClientRect(),p=[r.width/2,r.height/2],ns=Math.max(.08,Math.min(4,cam.s*f));cam.x=p[0]-(p[0]-cam.x)*ns/cam.s;cam.y=p[1]-(p[1]-cam.y)*ns/cam.s;cam.s=ns;blit();settle()}
 const stp=s=>`<span class="st s${s}">${ST[s]}</span>`;
 function tbl(L){
   if(!L.length)return'<div class="box empty">노트가 없어요. 새 노트 버튼으로 추가해 보세요.</div>';
@@ -621,8 +683,10 @@ function fitCity(){
   if(!bl.length){cam={x:r.width/2,y:r.height/2,s:1};return}
   let a=1e9,b=-1e9,c=1e9,d=-1e9;
   bl.forEach(k=>[[-2,-2],[k.w+2,-2],[-2,k.h+2],[k.w+2,k.h+2]].forEach(o=>{const p=PJ(k.ox+o[0],k.oy+o[1],0);a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]-360);d=Math.max(d,p[1]+30)}));
-  const s=Math.max(.08,Math.min(1.6,r.width/(b-a+40),r.height/(d-c+40)));
-  cam={x:r.width/2-s*(a+b)/2,y:r.height/2-s*(c+d)/2,s};
+  // full-screen city: fit into the area the floating HUD leaves clear
+  const P=document.body.classList.contains('gc')?(innerWidth<=640?[100,8,330,8]:[140,150,80,130]):[0,0,0,0],w=r.width-P[1]-P[3],h=r.height-P[0]-P[2];
+  const s=Math.max(.08,Math.min(1.6,w/(b-a+40),h/(d-c+40)));
+  cam={x:P[3]+w/2-s*(a+b)/2,y:P[0]+h/2-s*(c+d)/2,s};
 }
 // light/shade on the two visible walls from the current sun (night: both shaded)
 function shadeFaces(c,F,k){k=k||1;const lL=faceLit('L'),lR=faceLit('R'),f=l=>l>.25?.03:l>-.2?.14:.26,A=[f(lL),f(lR)],d=lL<lR?0:1;if(Math.abs(A[0]-A[1])<.14)A[d]=A[1-d]+.14;
@@ -1075,7 +1139,7 @@ function paint(c,w,h,dpr,cm){ink(c);
 let snap=null,settleT=0;
 function drawCity(){
   const cv=$('#cv');if(!cv)return;
-  const dpr=Math.min(window.devicePixelRatio||1,2),r=cv.getBoundingClientRect(),mx=r.width/2,my=r.height/2;
+  const dpr=Math.min(window.devicePixelRatio||1,2),r=cv.getBoundingClientRect(),mx=r.width/4,my=r.height/4;// pan margin; the city is redrawn when a pan/zoom settles
   const oc=document.createElement('canvas');oc.width=(r.width+mx*2)*dpr;oc.height=(r.height+my*2)*dpr;
   const sc={x:cam.x+mx,y:cam.y+my,s:cam.s};paint(oc.getContext('2d'),r.width,r.height,dpr,sc);
   snap={oc,cam:{...cam},mx,my,dpr};blit();
@@ -1085,9 +1149,12 @@ function blit(){
   if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=r.width*dpr;cv.height=r.height*dpr}
   const c=cv.getContext('2d'),k=cam.s/snap.cam.s;c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
   // snapshot pixel (u/dpr - m) maps to world via snap.cam; place it under the current cam
-  c.setTransform(dpr*k,0,0,dpr*k,(cam.x-snap.cam.x*k-snap.mx*k)*dpr,(cam.y-snap.cam.y*k-snap.my*k)*dpr);c.drawImage(snap.oc,0,0,snap.oc.width/dpr,snap.oc.height/dpr);hover();
+  c.setTransform(dpr*k,0,0,dpr*k,(cam.x-snap.cam.x*k-snap.mx*k)*dpr,(cam.y-snap.cam.y*k-snap.my*k)*dpr);c.drawImage(snap.oc,0,0,snap.oc.width/dpr,snap.oc.height/dpr);
+  {c.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height,g=c.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.hypot(W,H)*.62),nt=SUN.el<0;
+   g.addColorStop(0,'rgba(22,18,31,0)');g.addColorStop(1,nt?'rgba(10,8,18,.55)':'rgba(22,18,31,.32)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  hover();
   {c.setTransform(dpr,0,0,dpr,0,0);const d=new Date(),e=SUN.el*180/Math.PI,t=(e<-4?'🌙':e<8?'🌇':'☀️')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+((D.wx&&D.wx.place)||'안산')+' 기준';
-    c.font='12px "IBM Plex Sans KR",sans-serif';c.textAlign='left';const w=c.measureText(t).width+16;c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.roundRect(10,10,w,24,12);c.fill();c.fillStyle='#2b2f36';c.fillText(t,18,26)}
+    c.font='12px "IBM Plex Sans KR",sans-serif';c.textAlign='left';const w=c.measureText(t).width+16;const g=document.body.classList.contains('gc'),X=g?(innerWidth<=640?10:124):10,Y=g?(innerWidth<=640?104:94):10;c.fillStyle=g?'rgba(27,22,38,.86)':'rgba(255,255,255,.9)';c.beginPath();c.roundRect(X,Y,w,24,12);c.fill();c.fillStyle=g?'#f1eef8':'#2b2f36';c.fillText(t,X+8,Y+16)}
 }
 let hov=null,hovF=0;
 function hover(){const cv=$('#cv');if(!hov||!cv)return;const h=hits.find(x=>x.id===hov),n=D.notes.find(x=>x.id===hov);if(!h||!n)return;
@@ -1095,7 +1162,7 @@ function hover(){const cv=$('#cv');if(!hov||!cv)return;const h=hits.find(x=>x.id
   c.setTransform(dpr*cam.s,0,0,dpr*cam.s,cam.x*dpr,cam.y*dpr);const T=h.T||h.p[2]||h.p[0],x=Math.max(...T.map(q=>q[0])),y=Math.min(...T.map(q=>q[1]));c.setTransform(dpr,0,0,dpr,0,0);
   const sx=x*cam.s+cam.x+14,sy=y*cam.s+cam.y-10,t=n.title.length>18?n.title.slice(0,18)+'…':n.title,tg=n.tags[0]?'#'+n.tags[0].split('/').pop():'';
   const sub=tg+(n.status===2?' · 완료':n.status===1?' · 진행 중':' · 할 일');c.font='11px "IBM Plex Sans KR",sans-serif';const ws=c.measureText(sub).width;
-  c.font='bold 13px "IBM Plex Sans KR",sans-serif';const w=Math.max(c.measureText(t).width,ws)+24,X=Math.max(4,Math.min(sx,cv.clientWidth-w-4)),Y=Math.max(84,sy);// below the 새 배치 button row
+  c.font='bold 13px "IBM Plex Sans KR",sans-serif';const w=Math.max(c.measureText(t).width,ws)+24,g=document.body.classList.contains('gc')&&innerWidth>640,X=Math.max(g?124:4,Math.min(sx,cv.clientWidth-w-(g?150:4))),Y=Math.max(g?140:84,sy);// clear of the HUD panels
   c.fillStyle='rgba(255,255,255,.96)';c.strokeStyle='#2c2440';c.lineWidth=1;c.beginPath();c.roundRect(X,Y-34,w,44,6);c.fill();c.stroke();
   c.textAlign='left';c.fillStyle='#2c2440';c.fillText(t,X+12,Y-14);c.font='11px "IBM Plex Sans KR",sans-serif';c.fillStyle='#6b7385';c.fillText(sub,X+12,Y+3)}
 function settle(){clearTimeout(settleT);settleT=setTimeout(drawCity,140)}
