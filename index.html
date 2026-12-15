@@ -68,6 +68,20 @@ button{min-height:40px;touch-action:manipulation}
 .citybox{height:min(68vh,640px);min-height:360px;overflow:hidden;background:#fff}
 .lks{max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .lks .lk{padding:7px 0}
+.tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;min-height:44px;cursor:text}
+.tg .chip,.lkc .chip{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 10px;cursor:default}
+.tg .chip button,.lkc .chip button{border:0;background:none;color:inherit;min-height:0;padding:0 6px;font-size:15px;line-height:1;cursor:pointer}
+.tg input{border:0;flex:1;min-width:130px;padding:4px;outline:0}
+.dd{border:1px solid var(--line);border-radius:10px;max-height:210px;overflow-y:auto;margin-top:4px;background:#fff;box-shadow:0 6px 18px rgba(20,24,35,.08)}
+.dd button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:42px;background:#fff}
+.dd button:last-child{border-bottom:0}
+#f-b{min-height:38vh;resize:vertical;line-height:1.6}
+.sel{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:99px;background:#eef1f5;color:var(--sub);padding:10px 20px;min-height:46px;box-shadow:4px 4px 10px #d3d8e0,-4px -4px 10px #fff;text-align:left}
+.sel:active{box-shadow:inset 3px 3px 7px #d3d8e0,inset -3px -3px 7px #fff}
+.lkp{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:8px;background:#fff}
+.lkp .lks{border:0;padding:0 4px;margin-top:6px}
+.pop .lk{display:flex;align-items:center;gap:10px}.lk input{margin:0;flex-shrink:0}.pop .lk[hidden],.dd[hidden],.lkp[hidden]{display:none}
+.lkc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 .day{margin-top:12px}.day .cd{display:flex;justify-content:space-between;align-items:center}.day>button{width:100%;min-height:46px}
 .cal .sel{outline:2px solid var(--acc);outline-offset:-2px}
@@ -202,19 +216,41 @@ function openNote(id,date){
   <label>제목</label><input id="f-t" value="${esc(n.title)}">
   <label>상태</label><select id="f-s">${ST.slice(0,2).map((s,i)=>`<option value="${i}" ${n.status===i||(n.status===2&&i===1)?'selected':''}>${s}</option>`).join('')}</select>
   <label class="lk" style="margin-top:12px"><input type="checkbox" id="f-c" ${n.status===2?'checked':''}>완료${n.status===2?(n.date?' · '+esc(n.date):''):' (체크하면 오늘 날짜로 캘린더에 등록돼요)'}</label>
-  <label>태그 (쉼표로 구분)</label><input id="f-g" value="${esc(n.tags.join(', '))}">
-  <label>내용</label><textarea id="f-b" rows="5">${esc(n.body)}</textarea>
-  ${others.length?`<label>연결할 노트</label><div class="lks">`+others.map(o=>`<label class="lk"><input type="checkbox" class="f-l" value="${o.id}" ${n.links.includes(o.id)?'checked':''}>${esc(o.title)}</label>`).join('')+'</div>':''}
+  <label>태그</label><div class="tg" id="tg" onclick="$('#tg-in')&&$('#tg-in').focus()"></div><div class="dd" id="tg-dd" hidden></div><input type="hidden" id="f-g">
+  <label>내용</label><textarea id="f-b" rows="12">${esc(n.body)}</textarea>
+  ${others.length?`<label>연결할 노트</label><button type="button" class="sel" onclick="lkOpen()"><span id="lk-n"></span><span aria-hidden="true">⌄</span></button>
+  <div class="lkp" id="lkp" hidden><input id="lk-q" placeholder="노트 제목 검색" oninput="lkFilter()"><div class="lks">`+others.map(o=>`<label class="lk" data-t="${esc(o.title.toLowerCase())}"><input type="checkbox" class="f-l" value="${o.id}" ${n.links.includes(o.id)?'checked':''} onchange="lkSync()"><span>${esc(o.title)}</span></label>`).join('')+'</div></div><div class="lkc" id="lkc"></div>':''}
   ${id&&back(id).length?`<label>이 노트를 연결한 노트</label><div class="bl">`+back(id).map(b=>`<a onclick="openNote('${b.id}')">${esc(b.title)}</a>`).join('')+'</div>':''}
   <div class="row"><button class="p" onclick="saveNote('${id||''}')">저장</button><button onclick="closeM()">닫기</button>${id?'<button class="d" id="del" onclick="delNote(\''+id+'\')">삭제</button>':''}</div></div>`;
   $('#m').classList.add('show');
+  curTags=[...n.tags];tagDraw();if(others.length)lkSync();
 }
+// --- tag picker: existing tags are offered as you type; a new one is added on Enter and kept in D.tagLib for reuse
+let curTags=[];
+const allTags=()=>[...new Set([...(D.tagLib||[]),...D.notes.flatMap(n=>n.tags)])].sort((a,b)=>a.localeCompare(b,'ko'));
+function tagDraw(){
+  $('#tg').innerHTML=curTags.map((t,i)=>`<span class="chip on">#${esc(t)}<button type="button" aria-label="${esc(t)} 빼기" onclick="event.stopPropagation();curTags.splice(${i},1);tagDraw()">×</button></span>`).join('')+
+    `<input id="tg-in" placeholder="${curTags.length?'':'태그 검색 또는 새로 입력'}" autocomplete="off" oninput="tagDD()" onfocus="tagDD()" onblur="setTimeout(()=>{const d=$('#tg-dd');if(d)d.hidden=true},150)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();tagAdd(this.value)}else if(event.key==='Backspace'&&!this.value&&curTags.length){curTags.pop();tagDraw();$('#tg-in').focus()}">`;
+  $('#f-g').value=curTags.join(', ');
+}
+function tagAdd(t){t=String(t).trim().replace(/^#/,'');if(t&&!curTags.includes(t))curTags.push(t);tagDraw();const i=$('#tg-in');i.focus();tagDD()}
+function tagDD(){const q=($('#tg-in').value||'').trim().replace(/^#/,''),d=$('#tg-dd'),k=q.toLowerCase();
+  const o=allTags().filter(t=>!curTags.includes(t)&&(!k||t.toLowerCase().includes(k))).slice(0,40);
+  const add=q&&!allTags().includes(q)?`<button type="button" onmousedown="event.preventDefault()" onclick="tagAdd(${esc(JSON.stringify(q))})">+ 새 태그 "${esc(q)}" 추가</button>`:'';
+  d.innerHTML=add+o.map(t=>`<button type="button" onmousedown="event.preventDefault()" onclick="tagAdd(${esc(JSON.stringify(t))})">#${esc(t)}</button>`).join('');d.hidden=!d.innerHTML}
+// --- link picker
+function lkOpen(){const p=$('#lkp');p.hidden=!p.hidden;if(!p.hidden)$('#lk-q').focus()}
+function lkFilter(){const k=$('#lk-q').value.trim().toLowerCase();document.querySelectorAll('#lkp .lk').forEach(l=>l.hidden=!!k&&!l.dataset.t.includes(k))}
+function lkSync(){const on=[...document.querySelectorAll('.f-l:checked')];
+  $('#lk-n').textContent=on.length?`${on.length}개 연결됨 · 눌러서 선택`:'눌러서 연결할 노트 선택';
+  $('#lkc').innerHTML=on.map(c=>`<span class="chip">${esc(c.nextElementSibling.textContent)}<button type="button" aria-label="연결 해제" onclick="document.querySelector('.f-l[value=&quot;${c.value}&quot;]').checked=false;lkSync()">×</button></span>`).join('')}
 function saveNote(id){
   const t=$('#f-t').value.trim();if(!t){$('#f-t').focus();return}
   const old=D.notes.find(x=>x.id===id),done=$('#f-c').checked;
   const o={id:id||uid(),title:t,date:done?(old&&old.status===2&&old.date?old.date:iso(new Date())):'',status:done?2:+$('#f-s').value,
     tags:$('#f-g').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean),body:$('#f-b').value,
     links:[...document.querySelectorAll('.f-l:checked')].map(c=>c.value)};
+  D.tagLib=[...new Set([...(D.tagLib||[]),...o.tags])];
   const i=D.notes.findIndex(x=>x.id===id);
   if(i>=0)D.notes[i]=o;else D.notes.push(o);
   save();closeM();render();
