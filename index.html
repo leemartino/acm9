@@ -427,6 +427,17 @@ function layout0(L){
     inT.push(best.j);const a=cen(bl[best.i]),c=cen(bl[best.j]),k=R()<.5;
     const mid=k?[c[0],a[1]]:[a[0],c[1]];
     [[a,mid],[mid,c]].forEach(([p,q])=>RD.push({x:Math.min(p[0],q[0])-RW/2,y:Math.min(p[1],q[1])-RW/2,w:Math.abs(p[0]-q[0])+RW,h:Math.abs(p[1]-q[1])+RW}))}
+  // loops: real street networks are not trees; also link each block to its second-nearest neighbour when it is close
+  const lk=new Set();bl.forEach((b,i)=>{const c=cen(b),o=bl.map((x,j)=>[j,Math.abs(cen(x)[0]-c[0])+Math.abs(cen(x)[1]-c[1])]).filter(q=>q[0]!==i&&bl[q[0]].grp===b.grp).sort((p,q)=>p[1]-q[1])[1];
+    if(!o||o[1]>(b.w+b.h)*1.6+10)return;const key=Math.min(i,o[0])+'-'+Math.max(i,o[0]);if(lk.has(key))return;lk.add(key);const a=c,d=cen(bl[o[0]]),mid=R()<.5?[d[0],a[1]]:[a[0],d[1]];
+    [[a,mid],[mid,d]].forEach(([p,q])=>RD.push({x:Math.min(p[0],q[0])-RW/2,y:Math.min(p[1],q[1])-RW/2,w:Math.abs(p[0]-q[0])+RW,h:Math.abs(p[1]-q[1])+RW}))});
+  // arterials: one wide avenue each way per town, on the line that strings together the most blocks; between blocks it is avenue, inside a block's ring the ring carries it
+  const AW=2.6;['ob','me'].forEach(gp=>{const T=bl.filter(b=>b.grp===gp);if(T.length<2)return;
+    const x0=Math.min(...T.map(b=>b.ox))-5,x1=Math.max(...T.map(b=>b.ox+b.w))+5,y0=Math.min(...T.map(b=>b.oy))-5,y1=Math.max(...T.map(b=>b.oy+b.h))+5,mx=(x0+x1)/2,my=(y0+y1)/2;
+    const cut=(v,hz)=>T.filter(b=>hz?v>b.oy-RW-AW/2&&v<b.oy+b.h+RW+AW/2:v>b.ox-RW-AW/2&&v<b.ox+b.w+RW+AW/2);
+    [1,0].forEach(hz=>{let bv=null,bs=1e9;for(let v=Math.ceil(hz?y0+4:x0+4);v<(hz?y1-4:x1-4);v++){const sc=-cut(v,hz).length*100+Math.abs(v-(hz?my:mx));if(sc<bs){bs=sc;bv=v}}if(bv==null)return;
+      const B=cut(bv,hz).map(b=>hz?[b.ox-RW,b.ox+b.w+RW]:[b.oy-RW,b.oy+b.h+RW]).sort((p,q)=>p[0]-q[0]);if(B.length<2)return;let s=B[0][1];
+      B.slice(1).forEach(([u,w])=>{if(u-s>1)RD.push(hz?{x:s,y:bv-AW/2,w:u-s,h:AW,art:1}:{x:bv-AW/2,y:s,w:AW,h:u-s,art:1});s=Math.max(s,w)})})});
   // two towns: a river runs through the gap; one bridge road joins the nearest blocks; poles at both ends carry cross-town wires
   let rv=null;if(g2>0){const A=bl.filter(b=>b.grp===bl[0].grp).reduce((m,b)=>b.ox+b.w>m.ox+m.w?b:m),B=bl.filter(b=>b.grp!==bl[0].grp).reduce((m,b)=>b.ox<m.ox?b:m);
     const a=cen(A),c=cen(B),rx=(A.ox+A.w+B.ox)/2,mid=[c[0],a[1]];
@@ -502,6 +513,8 @@ function roads(c,RD){
   RD.forEach(r=>{[[r.x,r.y,r.x+r.w,r.y],[r.x+r.w,r.y,r.x+r.w,r.y+r.h],[r.x,r.y+r.h,r.x+r.w,r.y+r.h],[r.x,r.y,r.x,r.y+r.h]].forEach(e=>seg(c,PJ(e[0],e[1],GZ),PJ(e[2],e[3],GZ),'#e9e6df',.6))});
   c.setLineDash([5,6]);RD.forEach(r=>{const m=.75;
     if(r.ring){seg(c,PJ(r.x+m,r.y+m,GZ),PJ(r.x+r.w-m,r.y+m,GZ),'#e8c95a',.9);seg(c,PJ(r.x+r.w-m,r.y+m,GZ),PJ(r.x+r.w-m,r.y+r.h-m,GZ),'#e8c95a',.9);seg(c,PJ(r.x+m,r.y+r.h-m,GZ),PJ(r.x+r.w-m,r.y+r.h-m,GZ),'#e8c95a',.9);seg(c,PJ(r.x+m,r.y+m,GZ),PJ(r.x+m,r.y+r.h-m,GZ),'#e8c95a',.9)}
+    else if(r.art){c.setLineDash([]);const hz=r.w>r.h,L=(t,col,w)=>hz?seg(c,PJ(r.x,r.y+t,GZ),PJ(r.x+r.w,r.y+t,GZ),col,w):seg(c,PJ(r.x+t,r.y,GZ),PJ(r.x+t,r.y+r.h,GZ),col,w),m=(hz?r.h:r.w)/2;
+      L(m-.06,'#e8c95a',.8);L(m+.06,'#e8c95a',.8);c.setLineDash([5,6]);L(m/2,'#e9e6df',.6);L(m*1.5,'#e9e6df',.6)}// avenue: double yellow centre line, white lane dashes
     else if(r.w>r.h)seg(c,PJ(r.x,r.y+r.h/2,GZ),PJ(r.x+r.w,r.y+r.h/2,GZ),'#e8c95a',.9);else seg(c,PJ(r.x+r.w/2,r.y,GZ),PJ(r.x+r.w/2,r.y+r.h,GZ),'#e8c95a',.9)});
   c.setLineDash([]);
   if(LOD>1)RD.forEach(r=>{const R=rng(hsh(r.x*7+r.y));for(let k=0;k<(r.w+r.h)/5;k++){const q=PJ(r.x+.3+R()*(r.w-.6),r.y+.3+R()*(r.h-.6),GZ);c.beginPath();c.ellipse(q[0],q[1],2.2,1.1,0,0,7);c.fillStyle='!#3a3152';c.fill();c.strokeStyle='!#1c1629';c.lineWidth=.4;c.stroke()}
