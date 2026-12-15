@@ -367,7 +367,6 @@ function layout(L){
   for(let i=I.length-1;i>=0;i--){const o=I[i];if(o.k!=='car')continue;if(onBlock(o.gx+.45,o.gy+.45,.5))I.splice(i,1);else{o.z=GZ;o.v=R()}}
   return{bl,I,dec,RD,W,H};
 }
-function archOf(key,f){const h=hsh(key)%100;return f<=3&&h<45?'house':h<60?'classic':h<80?'glass':'tower'}
 function roads(c,RD){
   RD.forEach(r=>poly(c,[PJ(r.x,r.y,GZ),PJ(r.x+r.w,r.y,GZ),PJ(r.x+r.w,r.y+r.h,GZ),PJ(r.x,r.y+r.h,GZ)],'#ececec',0));
   // edge lines where road meets park, then dashed centre lines
@@ -513,6 +512,66 @@ function body(c,b,arch,done,R,isNote){
   if(done&&isNote){const T=[PJ(gx+s/2,gy+s/2,0)[0],top+2];seg(c,T,[T[0],T[1]-16]);seg(c,[T[0]-4,T[1]-10],[T[0]+4,T[1]-10]);seg(c,[T[0]-3,T[1]-14],[T[0]+3,T[1]-14]);c.beginPath();c.arc(T[0],T[1]-17,1.8,0,7);c.fillStyle='#e33';c.fill();top=T[1]-18}
   b.topY=top;return fp;
 }
+// ----- extra archetypes: round tower, stepped (setback) tower, gable-roof building, sawtooth workshop
+function faces(gx,gy,s,H,sy){const x1=gx+s,y1=gy+(sy||s);return[[PJ(gx,y1,0),PJ(x1,y1,0),PJ(x1,y1,H),PJ(gx,y1,H)],[PJ(x1,y1,0),PJ(x1,gy,0),PJ(x1,gy,H),PJ(x1,y1,H)],[PJ(gx,gy,H),PJ(x1,gy,H),PJ(x1,y1,H),PJ(gx,y1,H)]]}
+// window grid on both visible faces of an arbitrary box section (z0..z1)
+function grid(c,gx,gy,s,z0,z1,cols,fill,fill2,R,done){
+  for(let z=z0;z+12<=z1+.1;z+=16)for(let j=0;j<cols;j++){const u0=.1+j*(.8/cols),u1=u0+.8/cols*.6;
+    poly(c,[PJ(gx+u0*s,gy+s,z+3),PJ(gx+u1*s,gy+s,z+3),PJ(gx+u1*s,gy+s,z+11),PJ(gx+u0*s,gy+s,z+11)],done&&R()<.25?'#c6d0de':fill,'#444');
+    poly(c,[PJ(gx+s,gy+s-u0*s,z+3),PJ(gx+s,gy+s-u1*s,z+3),PJ(gx+s,gy+s-u1*s,z+11),PJ(gx+s,gy+s-u0*s,z+11)],fill2,'#444')}
+}
+function antenna(c,x,y){seg(c,[x,y],[x,y-16]);seg(c,[x-4,y-10],[x+4,y-10]);c.beginPath();c.arc(x,y-17,1.8,0,7);c.fillStyle='#e33';c.fill();return y-18}
+function body2(c,b,arch,done,R,isNote){
+  const{gx,gy,s,f}=b,H=f*16,x1=gx+s,y1=gy+s,fill=done?'#dfe6f0':'#fff',fill2=done?'#c6d0de':'#fff';let top;
+  if(arch==='round'){
+    const C=PJ(gx+s/2,gy+s/2,0),rx=s*16*1.15,ry=rx/2,T=[C[0],C[1]-H];
+    c.beginPath();c.ellipse(C[0],C[1],rx,ry,0,0,Math.PI);c.lineTo(C[0]-rx,T[1]);c.ellipse(T[0],T[1],rx,ry,0,Math.PI,0,true);c.closePath();
+    const gr=c.createLinearGradient(C[0]-rx,0,C[0]+rx,0);gr.addColorStop(0,'#f1f1f1');gr.addColorStop(.55,'#f1f1f1');gr.addColorStop(.56,'#d6d6d6');gr.addColorStop(1,'#d6d6d6');
+    c.fillStyle=gr;c.fill();c.strokeStyle='#111';c.lineWidth=1.2;c.stroke();
+    for(let i=1;i<f;i++){c.beginPath();c.ellipse(C[0],C[1]-i*16,rx,ry,0,0,Math.PI);c.strokeStyle='#aaa';c.lineWidth=.5;c.stroke()}
+    // ribbon windows that follow the curve
+    for(let i=1;i<f;i++)for(let k=0;k<7;k++){const a0=.12+k*.42,a1=a0+.26,y0=C[1]-i*16-4;if(a1>Math.PI)continue;
+      c.beginPath();c.ellipse(C[0],y0,rx,ry,0,a0,a1);c.ellipse(C[0],y0-7,rx,ry,0,a1,a0,true);c.closePath();c.fillStyle=k>3?fill2:(done&&R()<.25?'#c6d0de':fill);c.fill();c.strokeStyle='#444';c.lineWidth=.8;c.stroke()}
+    c.beginPath();c.ellipse(T[0],T[1],rx,ry,0,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#111';c.lineWidth=1.2;c.stroke();
+    c.beginPath();c.ellipse(T[0],T[1],rx*.8,ry*.8,0,0,7);c.strokeStyle='#777';c.lineWidth=.6;c.stroke();
+    c.beginPath();c.ellipse(C[0],C[1]-5,rx*.3,ry*.3,0,.2,Math.PI-.2);c.strokeStyle='#111';c.stroke(); // entrance canopy
+    top=T[1];if(done){box(c,gx+s*.4,gy+s*.4,s*.2,H,5,G3);top-=6}
+  }else if(arch==='stepped'){
+    const f1=Math.max(2,Math.ceil(f*.55)),H1=f1*16,i=s*.18;
+    box(c,gx,gy,s,0,H1,G3);grid(c,gx,gy,s,16,H1,4,fill,fill2,R,done);
+    poly(c,[PJ(gx+.4*s,y1,0),PJ(gx+.6*s,y1,0),PJ(gx+.6*s,y1,12),PJ(gx+.4*s,y1,12)],fill2,'#111');
+    for(let u=0;u<=1.001;u+=.2)seg(c,PJ(gx+u*s,y1,H1),PJ(gx+u*s,y1,H1+3),'#555',.6);seg(c,PJ(gx,y1,H1+3),PJ(x1,y1,H1+3),'#555',.7); // terrace rail
+    if(done)for(let k=0;k<3;k++){const p=PJ(gx+s*(.2+k*.25),y1-.08,H1);c.beginPath();c.arc(p[0],p[1]-4,3,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#111';c.lineWidth=.8;c.stroke()} // terrace planters
+    box(c,gx+i,gy+i,s-2*i,H1,H-H1,G3);grid(c,gx+i,gy+i,s-2*i,H1,H,3,fill,fill2,R,done);
+    top=PJ(gx+s/2,gy+s/2,H)[1];if(done){box(c,gx+s*.4,gy+s*.4,s*.2,H,6,G3);top-=7}
+  }else if(arch==='gable'){
+    box(c,gx,gy,s,0,H,G3);grid(c,gx,gy,s,0,H,3,fill,fill2,R,done);
+    poly(c,[PJ(gx+.42*s,y1,0),PJ(gx+.58*s,y1,0),PJ(gx+.58*s,y1,11),PJ(gx+.42*s,y1,11)],fill2,'#111');
+    // ridge runs along x: triangle gable on the right face, sloped roof on the front
+    const rh=s*12,e=.1,A=PJ(gx-e,y1+e,H),B=PJ(x1+e,y1+e,H),Rg1=PJ(gx-e,gy+s/2,H+rh),Rg2=PJ(x1+e,gy+s/2,H+rh),G1=PJ(x1+e,gy-e,H);
+    poly(c,[PJ(x1,y1,H),PJ(x1,gy,H),PJ(x1,gy+s/2,H+rh)],'#d6d6d6');
+    const w=PJ(x1,gy+s/2,H+rh*.35);c.beginPath();c.arc(w[0],w[1],3,0,7);c.fillStyle=fill2;c.fill();c.strokeStyle='#444';c.lineWidth=.8;c.stroke(); // round gable window
+    poly(c,[A,B,Rg2,Rg1],'#fff');seg(c,Rg2,G1,'#111',1.2);
+    for(let t=.1;t<1;t+=.1)seg(c,[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],[Rg1[0]+(Rg2[0]-Rg1[0])*t,Rg1[1]+(Rg2[1]-Rg1[1])*t],'#999',.45);
+    for(let t=.2;t<1;t+=.2)seg(c,[A[0]+(Rg1[0]-A[0])*t,A[1]+(Rg1[1]-A[1])*t],[B[0]+(Rg2[0]-B[0])*t,B[1]+(Rg2[1]-B[1])*t],'#bbb',.4);
+    box(c,gx+s*.2,gy+s*.3,.13,H+rh*.5,10,G3,0,.13);top=PJ(gx+s/2,gy+s/2,H+rh)[1];
+  }else{ // sawtooth workshop
+    box(c,gx,gy,s,0,H,G3);
+    for(let z=0;z<H;z+=16){poly(c,[PJ(gx+.08*s,y1,z+3),PJ(gx+.92*s,y1,z+3),PJ(gx+.92*s,y1,z+11),PJ(gx+.08*s,y1,z+11)],fill,'#444');for(let u=.2;u<.92;u+=.12)seg(c,PJ(gx+u*s,y1,z+3),PJ(gx+u*s,y1,z+11),'#666',.5)}
+    poly(c,[PJ(x1,y1-.25*s,0),PJ(x1,y1-.75*s,0),PJ(x1,y1-.75*s,13),PJ(x1,y1-.25*s,13)],fill2,'#111');for(let z=3;z<13;z+=3)seg(c,PJ(x1,y1-.25*s,z),PJ(x1,y1-.75*s,z),'#666',.5); // roller door
+    const n=3,d=s/n;for(let k=0;k<n;k++){const x=gx+k*d,a=PJ(x,y1,H),bb=PJ(x,gy,H),cc=PJ(x+d,gy,H+9),dd=PJ(x+d,y1,H+9),e1=PJ(x+d,y1,H),e2=PJ(x+d,gy,H);
+      poly(c,[a,bb,cc,dd],'#fff');poly(c,[dd,cc,e2,e1],done?'#dfe6f0':'#fff');for(let t=.25;t<1;t+=.25)seg(c,[e1[0]+(e2[0]-e1[0])*t,e1[1]+(e2[1]-e1[1])*t],[dd[0]+(cc[0]-dd[0])*t,dd[1]+(cc[1]-dd[1])*t],'#777',.5);poly(c,[e1,dd,PJ(x+d,y1,H)],'#d6d6d6')}
+    // chimney stack
+    const ch=PJ(gx+s*.15,gy+s*.2,H);c.fillStyle='#fff';c.strokeStyle='#111';c.lineWidth=1;c.fillRect(ch[0]-2,ch[1]-26,4,26);c.strokeRect(ch[0]-2,ch[1]-26,4,26);seg(c,[ch[0]-2,ch[1]-22],[ch[0]+2,ch[1]-22],'#e33',1.2);
+    top=PJ(gx+s/2,gy+s/2,H+9)[1];
+  }
+  if(done&&isNote)top=antenna(c,PJ(gx+s/2,gy+s/2,0)[0],top);
+  b.topY=top;return faces(gx,gy,s,H);
+}
+function archOf(key,f){const h=hsh(key)%100;
+  if(f<=3)return h<28?'house':h<50?'gable':h<70?'sawtooth':h<85?'classic':'glass';
+  if(f<=5&&h<14)return'gable';
+  return h<17?'classic':h<34?'glass':h<51?'tower':h<70?'round':h<88?'stepped':'tower';}
 function building(c,b){
   const{n,gx,gy,s,f}=b,H=f*16,st=n.status,x1=gx+s,y1=gy+s,R=rng(hsh(n.id));
   const Tc=PJ(gx+s/2,gy+s/2,H);
@@ -530,7 +589,7 @@ function building(c,b){
     c.fillStyle='#ff6a00';c.fillRect(Tc[0]-11,Tc[1]-41,5,5);c.fillRect(Tc[0]+19,Tc[1]-24,6,4);
     b.top=[Tc[0],Tc[1]-42];return;
   }
-  hits.push({id:n.id,p:body(c,b,b.arch,st===2,R,true)});
+  hits.push({id:n.id,p:(['round','stepped','gable','sawtooth'].includes(b.arch)?body2:body)(c,b,b.arch,st===2,R,true)});
   b.top=[Tc[0],b.topY];
 }
 function tree(c,b){const p=PJ(b.gx,b.gy,b.z||0),R=rng(hsh(b.gx*31+b.gy)),sz=.8+(b.r||R())*.6,r=8*sz,h=14*sz;
