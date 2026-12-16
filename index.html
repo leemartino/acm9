@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160035">
+<meta name="build" content="202612160037">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,10 +11,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니 노트</title>
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160035" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160037" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160035) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160035) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160037) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160037) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -194,7 +194,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160035';
+const BUILD='202612160037';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -608,7 +608,7 @@ function bld(c,s){const n=s.n,st=n.status,R=rng(s.h),m=.125,x=s.x+m,y=s.y+m,w=s.
   if(st===0){prism(c,x+.08,y+.08,0,w-.16,d-.16,2,'#bdbab2');c.fillStyle=K('#7a7f88');[[x+.1,y+d-.1],[x+w-.1,y+d-.1],[x+w-.1,y+.1]].forEach(([u,v])=>{const p=PJ(u,v,2);c.fillRect(p[0],p[1]-5,1,5)});
     pg(c,vq(s.x+.04,s.y+s.fp-.04,s.x+s.fp-.04,s.y+s.fp-.04,0,5),K('#eceae4',.95));pg(c,vq(s.x+.04,s.y+s.fp-.04,s.x+s.fp-.04,s.y+s.fp-.04,2,3),K('#2d62b5'));
     pg(c,vq(s.x+s.fp-.04,s.y+s.fp-.04,s.x+s.fp-.04,s.y+.04,0,5),K('#eceae4',.75));pg(c,vq(s.x+s.fp-.04,s.y+s.fp-.04,s.x+s.fp-.04,s.y+.04,2,3),K('#2d62b5',.8));
-    const ch=Math.min(140,s.fl*FH*.6+36);if(s.fp>1){crane(c,PJ(x+.2,y+.2,0),ch);ex=ch}z=6}
+    const ch=Math.min(140,s.fl*FH*.6+36);if(s.fp>2){crane(c,PJ(x+.2,y+.2,0),ch);ex=ch}z=6}
   else if(T==='tower'){const pod=Math.min(built,3);faces(c,x,y,w,d,0,pod,'office',wall,gl,s.h);z=pod*FH;roofFlat(c,x,y,w,d,z,'#a9a69e');
     const i=.45;if(built>3){sx=x+i;sw=w-2*i;faces(c,sx,y+i,sw,sw,z,built-3,'glass',wall,gl,s.h);z+=(built-3)*FH;roofFlat(c,sx,y+i,sw,sw,z,'#8d939c');if(st===2)ex=props(c,s,sx,y+i,sw,sw,z,R)}}
   else if(T==='dome'){const b=Math.min(built,5);faces(c,x,y,w,d,0,b,'civic',wall,gl,s.h);z=b*FH;roofFlat(c,x,y,w,d,z,'#b9b4a8');if(st===2){prism(c,x+w*.25,y+d*.25,z,w*.5,d*.5,4,wall);ex=dome(c,cx,cy,z+4,w*.24,['#4a72b8','#5fa58f','#c9a13a'][s.h%3])+4}}
@@ -616,7 +616,7 @@ function bld(c,s){const n=s.n,st=n.status,R=rng(s.h),m=.125,x=s.x+m,y=s.y+m,w=s.
   else if(T==='civic'){faces(c,x,y,w,d,0,built,'civic',wall,gl,s.h);z=built*FH;if(st===2){hip(c,x,y,w,d,z,6,.16,.16,'#4f6a8f');ex=6}}
   else{const tt=T==='brick'||T==='slim'?'apt':T;faces(c,x,y,w,d,0,built,tt,wall,gl,s.h);z=built*FH;roofFlat(c,x,y,w,d,z,T==='glass'?'#8d939c':'#a9a69e');if(st===2)ex=props(c,s,x,y,w,d,z,R)}
   if(st===1){const k=Math.max(1,Math.min(3,s.fl-built)),sy=T==='tower'&&built>3?y+.45:y;faces(c,sx,sy,sw,sw,z,k,'skel',wall,gl,s.h);z+=k*FH;pg(c,quad(sx,sy,sw,sw,z),K('#cdc9c0'));
-    if(s.fp>2||s.fp>1&&s.h%2){crane(c,PJ(sx+.15,sy+.15,z),36);ex=36}}
+    if(s.fp>2){crane(c,PJ(sx+.15,sy+.15,z),36);ex=36}}
   const H=z,hx=[PJ(x,y+d,0),PJ(x+w,y+d,0),PJ(x+w,y,0),PJ(x+w,y,H),PJ(x,y,H),PJ(x,y+d,H)];
   return{hx,top:PJ(cx,cy,H+Math.min(ex,24)),H}}
 // ---------- props ----------
@@ -744,8 +744,8 @@ function overlay(c,Wd,Ht,V,W){c.textBaseline='middle';c.textAlign='left';
     [p,t].forEach(z=>c.fillRect(Math.round(z[0])-2,Math.round(z[1])-2,4,4))}));
   const used=[],free=(x,y,w,h)=>!used.some(u=>x<u[2]&&x+w>u[0]&&y<u[3]&&y+h>u[1]);
   // building name tags (close zoom)
-  if(cam.s>=1.4)V.BS.forEach(s=>{const p=S2(s.top);if(p[0]<-80||p[0]>Wd+80||p[1]<-20||p[1]>Ht+40)return;c.font=(s.hub?'700 ':'')+'12px '+FF;
-    const t=s.n.title.length>10?s.n.title.slice(0,10)+'…':s.n.title,w=Math.ceil(c.measureText(t).width)+10,X=Math.round(p[0]-w/2),Y=Math.round(p[1]-26);if(!free(X,Y,w,18))return;used.push([X-2,Y-2,X+w+2,Y+20]);
+  const all_=cam.s>=3,gap=all_?2:10;if(cam.s>=1.4)V.BS.forEach(s=>{if(!all_&&!s.hub&&s.n.status!==2&&hov!==s.n.id)return;const p=S2(s.top);if(p[0]<-80||p[0]>Wd+80||p[1]<-20||p[1]>Ht+40)return;c.font=(s.hub?'700 ':'')+'12px '+FF;
+    const t=s.n.title.length>10?s.n.title.slice(0,10)+'…':s.n.title,w=Math.ceil(c.measureText(t).width)+10,X=Math.round(p[0]-w/2),Y=Math.round(p[1]-26);if(!free(X-gap,Y-gap,w+gap*2,18+gap*2))return;used.push([X-2,Y-2,X+w+2,Y+20]);
     plate(c,X,Y,w,16,s.n.status===2?'#fbf8ef':s.n.status===1?'#ffe9a0':'#e6d6be');c.fillStyle='#1d2027';c.fillRect(Math.round(p[0])-1,Y+17,2,Math.max(2,Math.round(p[1])-Y-17));c.fillText(t,X+5,Y+8.5)});
   // district signs: tag, building count, completion bar; collapse to a count pin when crowded
   if(cam.s<2.2)[...V.DS].sort((a,b)=>b.a.length-a.a.length).forEach(d=>{const p=S2([...PJ((d.X0+d.X1)/2,d.Y0-.5)].map((v,i)=>v+(i?W.OY:W.OX)));
