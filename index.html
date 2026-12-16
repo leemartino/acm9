@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160203">
+<meta name="build" content="202612160217">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,10 +13,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160203" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160217" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160203) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160203) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160217) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160217) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -205,7 +205,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160203';
+const BUILD='202612160217';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -327,7 +327,7 @@ async function icsPub(force){const C=syC();if(!C.token||!(force||D.gid))return;c
   try{const r=await fetch('https://api.github.com/gists'+(D.gid?'/'+D.gid:''),{method:D.gid?'PATCH':'POST',headers:{Authorization:'Bearer '+C.token,'X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({description:'미니노트 해낸 일 (애플 캘린더 구독용)',public:false,files:{'mininote.ics':{content:t}}})});
     if(!r.ok)throw r.status;const j=await r.json();if(!D.gid){D.gid=j.id;D.gurl=`https://gist.githubusercontent.com/${j.owner.login}/${j.id}/raw/mininote.ics`;save()}SY.gics=t;SY.gmsg=''}
   catch(e){SY.gmsg=e===401||e===403||e===404?'토큰에 Gists(읽기·쓰기) 권한을 추가해 주세요.':'구독 파일을 올리지 못했어요. 다음 동기화 때 다시 시도해요.'}syStore();if(force&&view==='cal')render()}
-function subBox(){const w=D.gurl&&D.gurl.replace(/^https:/,'webcal:');
+function subBox(){const w=D.gurl&&D.gurl.replace(/^https:/,'webcals:');
   return`<div class="win day"><b>애플 캘린더에 해낸 일 자동 등록</b>`+(D.gurl?`<p class="hint">아래를 한 번 구독해 두면, 노트를 완료할 때마다 애플 캘린더 '미니 노트 완료' 캘린더에 자동으로 들어가요.</p><div class="row"><a class="btn p" href="${esc(w)}">애플 캘린더에서 구독</a><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(D.gurl)}').then(()=>toast('주소를 복사했어요','캘린더 앱 → 구독 캘린더 추가에 붙여 넣으세요.',4000))">주소 복사</button></div>`
     :syC().token?`<p class="hint">GitHub 비밀 Gist에 구독용 파일을 만들어요. 주소를 아는 사람만 볼 수 있어요.</p><div class="row"><button class="btn p" onclick="icsPub(true)">구독 주소 만들기</button></div>`:`<p class="hint">'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요.</p>`)+(SY.gmsg?`<div class="hint" style="color:var(--red)">${esc(SY.gmsg)}</div>`:'')+'</div>'}
 // Apple Calendar: completed notes as all-day events in an .ics file (iPhone/iPad Safari opens it straight into "Add to Calendar")
