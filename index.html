@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160056">
+<meta name="build" content="202612160111">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,10 +11,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니 노트</title>
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160056" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160111" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160056) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160056) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160111) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160111) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -155,6 +155,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
   #hud i{width:30px}
   .tr .btn{min-height:32px;padding:2px 8px}
   .srch{flex:1 1 auto}
+  #q{font-size:16px}
   .find{flex-direction:column;align-items:stretch;gap:6px}
   .tags{flex:none}
   .top{flex-wrap:nowrap;align-items:flex-start}.brand{flex:1}.tr{flex-direction:column;align-items:stretch;gap:4px}.tr .btn{min-height:28px;font-size:12px}.dl{display:none}
@@ -194,7 +195,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160056';
+const BUILD='202612160111';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -272,7 +273,7 @@ function cal(L){
 // ---- graph board: fixed-size viewport; pan by drag, zoom by pinch / wheel / buttons (view kept while the graph's size is unchanged)
 let GV=null;
 const gApply=()=>{const g=$('#gv');if(g&&GV)g.setAttribute('transform',`translate(${GV.x} ${GV.y}) scale(${GV.s})`)};
-function gFit(){const b=$('.gwrap');if(!b)return;const r=b.getBoundingClientRect(),W=+b.dataset.w,H=+b.dataset.h,f=Math.min(1,r.width/W,r.height/H),s=Math.max(f,.4);GV={k:W+'x'+H,s,x:f<.4?0:(r.width-W*s)/2,y:f<.4?0:(r.height-H*s)/2};gApply()}
+function gFit(){const b=$('.gwrap');if(!b)return;const r=b.getBoundingClientRect(),W=+b.dataset.w,H=+b.dataset.h,f=Math.min(1,r.width/W,r.height/H),m=innerWidth<=720?.55:.4,s=Math.max(f,m);GV={k:W+'x'+H,s,x:f<m?0:(r.width-W*s)/2,y:f<m?0:(r.height-H*s)/2};gApply()}
 function gZ(f,px,py){const b=$('.gwrap');if(!b||!GV)return;const r=b.getBoundingClientRect();px=px??r.width/2;py=py??r.height/2;const ns=Math.max(.2,Math.min(3,GV.s*f));GV.x=px-(px-GV.x)*ns/GV.s;GV.y=py-(py-GV.y)*ns/GV.s;GV.s=ns;gApply()}
 function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.height=Math.max(300,innerHeight-b.getBoundingClientRect().top-(dk?dk.offsetHeight+28:24))+'px';if(!GV||GV.k!==b.dataset.w+'x'+b.dataset.h)gFit();else gApply();
   const P=new Map();let mv=0,ld=0;const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -746,7 +747,7 @@ function zmB(dir){const cv=$('#cv');if(!cv||!cam)return;const r=cv.getBoundingCl
 function fitCity(){const cv=$('#cv');if(!cv)return;const r=cv.getBoundingClientRect(),V=layout(list());if(V.empty){cam={x:0,y:0,s:1};return}const W=buildWorld(V);
   let a=1e9,b=-1e9,c=1e9,d=-1e9;V.towns.forEach(t=>[[t.x-1,t.y-1],[t.x+t.w+1,t.y-1],[t.x-1,t.y+t.h+1],[t.x+t.w+1,t.y+t.h+1]].forEach(([x,y])=>{const p=PJ(x,y);a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}));
   c-=Math.max(60,...V.BS.map(s=>(s.n.status===2?s.fl:Math.ceil(s.fl*.55)+3)*FH+60));
-  const mob=innerWidth<=720,P=mob?[150,10,90,10]:[118,20,90,20],w=r.width-P[1]-P[3],h=r.height-P[0]-P[2],f=Math.min(4,w/(b-a),h/(d-c)),L=ZL(),fs=L.filter(v=>v<=f*1.08).pop()||L[0];
+  const mob=innerWidth<=720,ch=$('.chrome'),dk=$('.dock'),P=[(ch?ch.getBoundingClientRect().bottom-r.top:118)+30,mob?10:20,(dk?r.bottom-dk.getBoundingClientRect().top:90)+60,mob?10:20],w=r.width-P[1]-P[3],h=r.height-P[0]-P[2],f=Math.min(4,w/(b-a),h/(d-c)),L=ZL(),fs=L.filter(v=>v<=f*1.08).pop()||L[0];
   cam={s:fs,x:P[3]+w/2-fs*((a+b)/2+W.OX),y:P[0]+h/2-fs*((c+d)/2+W.OY)};snapCam()}
 function blit(){const cv=$('#cv');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=DPR(),V=layout(list());
   if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
@@ -810,7 +811,7 @@ function overlay(c,Wd,Ht,V,W){c.textBaseline='middle';c.textAlign='left';
     if(!free(X,Y,w,20))return;used.push([X,Y,X+w,Y+20]);plate(c,X,Y,w,20,t.grp==='ob'?'#7a4fb5':'#3f8a3c');c.fillStyle='#fff';c.fillText(s,X+10,Y+10.5)});
   // time & place chip (lighting follows the real sun there)
   {const d=new Date(),e=SUN.el*180/Math.PI,s=(e<-4?'밤':e<8?'노을':'낮')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+((D.wx&&D.wx.place)||'안산');
-    c.font='12px '+FF;const w=c.measureText(s).width+16|0,mob=innerWidth<=720,X=mob?6:12,Y=Math.round(Ht-(mob?134:152));plate(c,X,Y,w,20,'#1d2027');c.fillStyle='#e9f0d8';c.fillText(s,X+8,Y+10.5)}
+    c.font='12px '+FF;const w=c.measureText(s).width+16|0,mob=innerWidth<=720,X=mob?6:12,rb=$('.rs'),Y=Math.round(rb?rb.getBoundingClientRect().top-$('#cv').getBoundingClientRect().top-26:Ht-152);plate(c,X,Y,w,20,'#1d2027');c.fillStyle='#e9f0d8';c.fillText(s,X+8,Y+10.5)}
   hoverCard(c,Wd,Ht)}
 let hov=null;
 function hoverCard(c,Wd,Ht){if(!hov)return;const h=hits.find(x=>x.id===hov),n=D.notes.find(x=>x.id===hov);if(!h||!n)return;
@@ -842,7 +843,7 @@ function reseed(){D.seed=Math.floor(Math.random()*1e9);save();cam=null;render()}
 function inPoly(p,x,y){let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r}return r}
 function hitAt(px,py){if(!cam)return null;const x=(px-cam.x)/cam.s,y=(py-cam.y)/cam.s;for(let i=hits.length-1;i>=0;i--)if(inPoly(hits[i].p,x,y))return hits[i].id;return null}
 function tapCity(px,py){const id=hitAt(px,py);if(id)openNote(id)}
-window.addEventListener('resize',()=>{if(view==='city')blit()});
+window.addEventListener('resize',()=>{if(view==='city')blit();if(view==='graph')gInit()});
 if(document.fonts)document.fonts.ready.then(()=>{if(view==='city')blit()});
 setInterval(tick,15000);
 render();
