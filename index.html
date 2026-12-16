@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612161031">
+<meta name="build" content="202612161043">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612161031">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612161043">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -276,7 +276,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612161031';
+const BUILD='202612161043';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -744,7 +744,7 @@ function layout0(L){
   // each town: a wobbly ring road, curving boulevards between opposite sides, and side streets that grow inward from them,
   // bending as they go, until they meet another street (T-junction) or end in a cul-de-sac. Landmarks hug the ring;
   // buildings stand along the streets around their district's seed; leftover land becomes parks and green.
-  const LS=2*BK+1,towns=[],RD=[],RP=[],JN=[],CU=[],BL=[],BS=[],O=[],FX=[],BT=new Set();
+  const LS=2*BK+1,towns=[],FP=[],RD=[],RP=[],JN=[],CU=[],BL=[],BS=[],O=[],FX=[],BT=new Set();
   ['me','ob'].forEach(gp=>{const ds=DS.filter(d=>d.grp===gp).sort((a,b)=>b.S.length-a.S.length||a.t.localeCompare(b.t,'ko'));if(!ds.length)return;
     // landmarks: the first at 10 buildings, one more every 15, each a different kind picked by the city seed
     const nb=ds.reduce((s,d)=>s+d.a.length,0),nl=nb<10?0:Math.min(LMK.length,1+Math.floor((nb-10)/15)),LR=rng(seed*31+nl*7+(gp==='ob'?1:0));
@@ -757,7 +757,7 @@ function layout0(L){
   const genTown=(t,P,RR)=>{const{x:X0,y:Y0,w,h}=t,X1=X0+w,Y1=Y0+h,cx=X0+w/2,cy=Y0+h/2,RS=[],JS=[],CS=[],HS=new Map();
     const addP=(x,y,id,i)=>{const k=(x|0)+','+(y|0);(HS.get(k)||HS.set(k,[]).get(k)).push([x,y,id,i])};
     const nearest=(x,y,r,ok)=>{let b=null,bd=r;for(let j=Math.floor(y-r);j<=y+r;j++)for(let i=Math.floor(x-r);i<=x+r;i++){const Lp=HS.get(i+','+j);if(Lp)for(const p of Lp){if(ok&&!ok(p))continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=p}}}return b&&{p:b,d:bd}};
-    const addR=(p,k,hw,cl,ln=2)=>{const r={p,k,hw,cl,ln,id:RS.length};RS.push(r);p.forEach((q,i)=>addP(q[0],q[1],r.id,i));return r};
+    const addR=(p,k,hw,cl,ln=2)=>{const r={p,k,hw,cl,ln,sw:ln===4?.85:k!=='st'?.62:ln===1?.26:hw>=.5?.5:.4,id:RS.length};RS.push(r);p.forEach((q,i)=>addP(q[0],q[1],r.id,i));return r};
     const tg=(r,i)=>{const n=r.p.length,a=r.p[r.cl?(i-2+n)%n:Math.max(0,i-2)],b=r.p[r.cl?(i+2)%n:Math.min(n-1,i+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
     // a junction's arms: the streets leaving it (for crosswalks); the through road gives both directions unless it ends here
     const armsAt=(p)=>{const r=RS[p[2]],T=tg(r,p[3]),A=[];if(r.cl||p[3]<r.p.length-3)A.push(T);if(r.cl||p[3]>2)A.push([-T[0],-T[1]]);return A};
@@ -812,7 +812,7 @@ function layout0(L){
     const DF=new Float32Array(w*h).fill(99),IN=new Uint8Array(w*h),TK=new Uint8Array(w*h),ix=(i,j)=>(i-X0)+(j-Y0)*w;
     for(let j=Y0;j<Y1;j++)for(let i=X0;i<X1;i++)IN[ix(i,j)]=inR(i+.5,j+.5)?1:0;
     const stamp=(x,y,hw)=>{for(let j=Math.max(Y0,Math.floor(y-4));j<Math.min(Y1,y+4);j++)for(let i=Math.max(X0,Math.floor(x-4));i<Math.min(X1,x+4);i++){const k=ix(i,j),d=Math.hypot(i+.5-x,j+.5-y)-hw;if(d<DF[k])DF[k]=d}};
-    RS.forEach(r=>r.p.forEach(q=>stamp(q[0],q[1],r.hw)));CS.forEach(c=>stamp(c.x,c.y,c.hw+.4));
+    RS.forEach(r=>r.p.forEach(q=>stamp(q[0],q[1],r.hw+r.sw-.39)));CS.forEach(c=>stamp(c.x,c.y,c.hw+.4));
     const mark=(i,j,f,m)=>{for(let b=j-m;b<j+f+m;b++)for(let a=i-m;a<i+f+m;a++)if(a>=X0&&b>=Y0&&a<X1&&b<Y1)TK[ix(a,b)]=1};
     LM.forEach(l=>mark(l.x,l.y,LS,1));
     const fits=(i,j,f,lim)=>{let m=99;for(let b=j;b<j+f;b++)for(let a=i;a<i+f;a++){if(a<X0||b<Y0||a>=X1||b>=Y1)return 0;const k=ix(a,b);if(!IN[k]||TK[k]||DF[k]<1.05)return 0;m=Math.min(m,DF[k])}return m<lim};
@@ -825,7 +825,7 @@ function layout0(L){
     const PK=[],sh=cells.slice();for(let i=sh.length-1;i>0;i--){const j=RR()*(i+1)|0;[sh[i],sh[j]]=[sh[j],sh[i]]}
     const pf=(i,j)=>{for(let b=j;b<j+BK;b++)for(let a=i;a<i+BK;a++){if(a>=X1||b>=Y1)return 0;const k=ix(a,b);if(!IN[k]||TK[k]||DF[k]<.75)return 0}return 1};
     for(const[i,j]of sh){if(PK.length>=Math.ceil(w*h/260))break;if(pf(i,j)){PK.push([i,j]);mark(i,j,BK,1)}}
-    return{RS,JS,CS,LM,placed,PK,DF,IN,TK,ix,X0,Y0,X1,Y1}};
+    return{RS,JS,CS,LM,placed,PK,DF,IN,TK,ix,X0,Y0,X1,Y1,near:nearest}};
   let X=M;towns.forEach((t,ti)=>{t.x=X;t.y=M;const RR=rng(seed*131+ti*977);
     for(let k=0;k<24;k++){const P=[];if(ti===0){P.push({e:'t',u:t.w>>1},{e:'b',u:t.w>>1},{e:'l',u:t.h>>1});if(two)BY.forEach(u=>P.push({e:'r',u}))}
       if(ti===towns.length-1){if(two)BY.forEach(u=>P.push({e:'l',u}));P.push({e:'r',u:t.h>>1})}
@@ -846,8 +846,21 @@ function layout0(L){
     g.placed.forEach(s=>{BS.push(s);for(let j=s.y;j<s.y+s.fp;j++)for(let i=s.x;i<s.x+s.fp;i++)BT.add(i+','+j)});
     t.ds.forEach(d=>{d.X0=Math.min(...d.S.map(s=>s.x));d.X1=Math.max(...d.S.map(s=>s.x+s.fp));d.Y0=Math.min(...d.S.map(s=>s.y));d.Y1=Math.max(...d.S.map(s=>s.y+s.fp))});
     g.LM.forEach(l=>BL.push({x:l.x,y:l.y,k:'lm',t:l.t,S:LS}));g.PK.forEach(([x,y])=>BL.push({x,y,k:'park',pond:R()<.4}));
+    // pedestrian lanes (보행자 전용길) cutting through the blocks from one street's sidewalk to another's, gently bent,
+    // kept clear of buildings and landmarks and apart from each other; small lamps, benches and walkers along them
+    const FT=new Set(),fpOK=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<g.X0||j<g.Y0||i>=g.X1||j>=g.Y1)return 0;return g.IN[g.ix(i,j)]&&!BT.has(i+','+j)&&!BT.has(Math.floor(x+.25)+','+Math.floor(y+.25))&&!BT.has(Math.floor(x-.25)+','+Math.floor(y-.25))&&!g.LM.some(l=>x>l.x-.3&&x<l.x+LS+.3&&y>l.y-.3&&y<l.y+LS+.3)};
+    for(let k=0,nT=t.w*t.h/4|0,cnt=0;k<nT&&cnt<t.w*t.h/22;k++){const r=g.RS[R()*g.RS.length|0];if(r.p.length<12)continue;const i=3+(R()*(r.p.length-6)|0),p=r.p[i],a=r.p[i-1],b=r.p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,sd=R()<.5?1:-1,nx=-(b[1]-a[1])/l*sd,ny=(b[0]-a[0])/l*sd;
+      if(g.JS.some(j=>Math.hypot(j.x-p[0],j.y-p[1])<2.5))continue;let L=r.hw+r.sw-.05,hit=null,ok=1;
+      for(let st=0;st<44;st++){L+=.25;const x=p[0]+nx*L,y=p[1]+ny*L;const h=g.near(x,y,1.8,q=>q[2]!==r.id);if(h&&h.d<g.RS[h.p[2]].hw+g.RS[h.p[2]].sw-.05){hit=h;break}if(!fpOK(x,y)){ok=0;break}}
+      if(!ok||!hit||L<2.6)continue;const A=[p[0]+nx*(r.hw+r.sw-.1),p[1]+ny*(r.hw+r.sw-.1)],B=[p[0]+nx*L,p[1]+ny*L],bend=(R()-.5)*Math.min(1.4,L*.2),M=[(A[0]+B[0])/2-ny*bend,(A[1]+B[1])/2+nx*bend],pts=[];
+      for(let u=0;u<=1.0001;u+=.25/L){const v=1-u;pts.push([v*v*A[0]+2*v*u*M[0]+u*u*B[0],v*v*A[1]+2*v*u*M[1]+u*u*B[1]])}
+      if(!pts.every(q=>fpOK(...q))||FP.some(f=>f.some(q=>Math.hypot(q[0]-M[0],q[1]-M[1])<1.7)))continue;
+      FP.push(pts);cnt++;pts.forEach(q=>FT.add(Math.floor(q[0])+','+Math.floor(q[1])));
+      pts.forEach((q,n)=>{if(n%11===5){const s2=(n/11|0)%2?1:-1,a2=pts[Math.max(0,n-1)],b2=pts[Math.min(pts.length-1,n+1)],l2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1])||1,ox=-(b2[1]-a2[1])/l2*s2*.36,oy=(b2[0]-a2[0])/l2*s2*.36;
+          O.push(R()<.55?{k:'lamp',x:q[0]+ox,y:q[1]+oy}:{k:'bench',x:q[0]+ox,y:q[1]+oy,d:Math.abs(b2[0]-a2[0])>Math.abs(b2[1]-a2[1])?0:1})}
+        if(R()<.09)FX.push({k:'man',x:q[0]+(R()-.5)*.25,y:q[1]+(R()-.5)*.25,c:R()*6|0})})}
     // leftover land: street-side parking, shrubs and trees, flower beds, wildflowers
-    for(let j=g.Y0;j<g.Y1;j++)for(let i=g.X0;i<g.X1;i++){const k=g.ix(i,j);if(!g.IN[k]||g.DF[k]<.8||BT.has(i+','+j)||g.PK.some(([a,b])=>i>=a-1&&i<a+BK+1&&j>=b-1&&j<b+BK+1)||g.LM.some(l=>i>=l.x-1&&i<l.x+LS+1&&j>=l.y-1&&j<l.y+LS+1))continue;
+    for(let j=g.Y0;j<g.Y1;j++)for(let i=g.X0;i<g.X1;i++){const k=g.ix(i,j);if(!g.IN[k]||g.DF[k]<.8||BT.has(i+','+j)||FT.has(i+','+j)||g.PK.some(([a,b])=>i>=a-1&&i<a+BK+1&&j>=b-1&&j<b+BK+1)||g.LM.some(l=>i>=l.x-1&&i<l.x+LS+1&&j>=l.y-1&&j<l.y+LS+1))continue;
       const r=R(),nb=g.TK[k];
       if(nb&&r<.12&&g.DF[k]<2.2){FX.push({k:'lot',x:i,y:j});if(R()<.7)O.push({k:'car',x:i+.3+R()*.4,y:j+.5,dir:R()<.5?0:1,ci:R()*9|0})}
       else if(nb&&r<.24)FX.push({k:'bed',x:i+.2,y:j+.2,c:R()*4|0});
@@ -879,14 +892,14 @@ function layout0(L){
   const rdNear=(x,y,rad,f)=>{for(let j=Math.floor(y-rad);j<=y+rad;j++)for(let i=Math.floor(x-rad);i<=x+rad;i++){const L=RH.get(i+','+j);if(L)for(const q of L)if(f(q))return q}return null};
   const nearJ=(x,y,d)=>JN.some(j=>Math.abs(j.x-x)<d&&Math.abs(j.y-y)<d&&Math.hypot(j.x-x,j.y-y)<d),onRd=(x,y,m)=>!!rdNear(x,y,1.2,q=>Math.hypot(q[0]-x,q[1]-y)<q[2]+m),
     clear=(x,y)=>!BT.has(Math.floor(x)+','+Math.floor(y))&&!BT.has(Math.floor(x+.22)+','+Math.floor(y+.22))&&!BT.has(Math.floor(x-.22)+','+Math.floor(y-.22))&&!inLM(x,y);
-  RP.forEach((r,ri)=>{const p=r.p,n=p.length,sp=ST_[hsh(ri+':'+seed)%ST_.length],o=r.hw+.42;
+  RP.forEach((r,ri)=>{const p=r.p,n=p.length,sp=ST_[hsh(ri+':'+seed)%ST_.length],wide=r.sw>=.6,o=wide?r.hw+.24:r.hw+r.sw+.04,ot=wide?r.hw+.24:r.hw+r.sw+.24;
     for(let i=2;i<n-2;i++){const[x,y]=p[i],a=p[i-1],b=p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/l,ty=(b[1]-a[1])/l,nx=-ty,ny=tx,dd=Math.abs(tx)>Math.abs(ty)?0:1;
       if(nearJ(x,y,1.4))continue;const S=(s,d)=>[x+nx*s*d,y+ny*s*d];if(r.ln===4&&R()<.03)O.push({k:'bin',x,y});
-      if(i%14===0){const[lx,ly]=S((i/14)%2?1:-1,o);if(clear(lx,ly)&&!onRd(lx,ly,.1))O.push({k:'lamp',x:lx,y:ly})}
-      if(i%6===3)[1,-1].forEach(s=>{const[qx,qy]=S(s,r.hw+.64);if(R()<.8&&clear(qx,qy)&&!onRd(qx,qy,.15))O.push({k:'tree',x:qx,y:qy,v:sp})});
-      if(i%11===5&&R()<.5){const[qx,qy]=S(R()<.5?1:-1,o),rr=R();if(clear(qx,qy)&&!onRd(qx,qy,.1))O.push(r.k==='art'&&rr<.25?{k:'bus',x:qx,y:qy,d:dd}:rr<.6?{k:'bench',x:qx,y:qy,d:dd}:rr<.8?{k:'bin',x:qx,y:qy}:{k:'hyd',x:qx,y:qy})}
+      if(i%14===0){const[lx,ly]=S((i/14)%2?1:-1,o);if(clear(lx,ly)&&!onRd(lx,ly,wide?-.15:.1))O.push({k:'lamp',x:lx,y:ly})}
+      if(i%6===3)[1,-1].forEach(s=>{const[qx,qy]=S(s,ot);if(R()<.8&&clear(qx,qy)&&!onRd(qx,qy,wide?-.15:.15)){O.push({k:'tree',x:qx,y:qy,v:sp});if(wide)FX.push({k:'pit',x:qx,y:qy})}});
+      if(i%11===5&&R()<.5){const[qx,qy]=S(R()<.5?1:-1,wide?r.hw+r.sw*.7:o),rr=R();if(clear(qx,qy)&&!onRd(qx,qy,wide?-.3:.1))O.push(r.k==='art'&&rr<.25?{k:'bus',x:qx,y:qy,d:dd}:rr<.6?{k:'bench',x:qx,y:qy,d:dd}:rr<.8?{k:'bin',x:qx,y:qy}:{k:'hyd',x:qx,y:qy})}
       if(R()<.025*r.ln){const[qx,qy]=S(R()<.5?1:-1,r.ln===4?(R()<.5?.36:.74):r.ln===1?0:r.hw*.45);O.push({k:'car',x:qx,y:qy,dir:dd,ci:R()*9|0})}
-      if(R()<.07){const[qx,qy]=S(R()<.5?1:-1,r.hw+.3);if(clear(qx,qy))FX.push({k:'man',x:qx,y:qy,c:R()*6|0})}
+      if(R()<.04+r.sw*.08){const[qx,qy]=S(R()<.5?1:-1,r.hw+r.sw*(.35+R()*.5));if(clear(qx,qy))FX.push({k:'man',x:qx,y:qy,c:R()*6|0})}
       if(R()<.015)FX.push({k:'mh',x:x+nx*(R()-.5)*r.hw,y:y+ny*(R()-.5)*r.hw})}});
   const hwAt=(x,y)=>{let b=null,bd=1.2;rdNear(x,y,1.2,q=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=q}return 0});return b?b[2]:.4};
   JN.forEach(j=>{j.aw=j.arms.map(([a,b])=>hwAt(j.x+a*1.4,j.y+b*1.4));j.r=Math.max(...j.aw,hwAt(j.x,j.y))+.06});
@@ -931,7 +944,7 @@ function layout0(L){
   // nothing may stand where a footbridge's stairs and deck are
   const near=(x,y,f)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const v=RT.get(Math.floor(x+a*.6)+','+Math.floor(y+b*.6));if(v&&f(v))return 1}return 0};
   const O2=O.filter(o=>!(/tree|car|lamp|mill|barn/.test(o.k)&&nearFB(o.x,o.y))&&!(o.k==='bus'&&!near(o.x,o.y,v=>v>0)));O2.push(...FB);
-  return{towns,DS,BS,BL,O:O2,FX,FD,RD,RT,RP,JN,CU,rv,sy,WW,WH,nl:L.reduce((s,n)=>s+n.links.length,0)};
+  return{towns,DS,BS,BL,O:O2,FX,FD,RD,RT,RP,JN,CU,FP,rv,sy,WW,WH,nl:L.reduce((s,n)=>s+n.links.length,0)};
 }
 // ---------- sprites ----------
 // a small, consistent set of tree species common in Korean cities: [name, shape, crown rx, ry (cone: height), crown centre y, palette dark→light, trunk, blossom]
@@ -1336,9 +1349,12 @@ function buildWorld(V){
     else if(f.k==='bed'){c.fillStyle=K('#4f7f2e');c.fillRect(f.x,f.y,.6,.6);c.fillStyle=K(['#e24a6b','#f0c02a','#ffffff','#b06ad8'][f.c]);for(let i=0;i<6;i++)c.fillRect(f.x+.08+(i%3)*.18,f.y+.1+(i/3|0)*.25,.1,.1)}});
   // streets: town roads are curving strokes (kerb, sidewalk with joints, kerb, asphalt, lane lines), cul-de-sacs as turning circles with a planted island
   {const tr=r=>{c.beginPath();r.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));if(r.cl)c.closePath()},
-      road=(ex,st)=>{c.strokeStyle=st;c.fillStyle=st;V.RP.forEach(r=>{c.lineWidth=2*r.hw+ex;tr(r);c.stroke()});V.CU.forEach(u=>{c.beginPath();c.arc(u.x,u.y,u.hw+.36+ex/2,0,7);c.fill()})};
-    c.lineCap='round';c.lineJoin='round';road(.86,K('#a39e90'));road(.78,K('#d3cfc4'));
-    c.save();c.setLineDash([.03,.47]);c.strokeStyle=K('#bdb8ab');V.RP.forEach(r=>{c.lineWidth=2*r.hw+.7;tr(r);c.stroke()});c.restore();
+      road=(ex,st)=>{c.strokeStyle=st;c.fillStyle=st;V.RP.forEach(r=>{c.lineWidth=2*r.hw+(typeof ex==='function'?ex(r):ex);tr(r);c.stroke()});V.CU.forEach(u=>{c.beginPath();c.arc(u.x,u.y,u.hw+.36+(typeof ex==='function'?.78:ex)/2,0,7);c.fill()})};
+    c.lineCap='round';c.lineJoin='round';// footpaths first, so the sidewalks they join run over their ends
+    V.FP.forEach(P=>{const f=w=>{c.lineWidth=w;c.beginPath();P.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};c.strokeStyle=K('#aca697');f(.66);c.strokeStyle=K('#e2dbcc');f(.58);
+      c.save();c.setLineDash([.025,.22]);c.strokeStyle=K('#cdc6b6');f(.58);c.restore();c.strokeStyle=K('#d4ccba');f(.08)});
+    road(r=>2*r.sw+.08,K('#a39e90'));road(r=>2*r.sw,K('#d3cfc4'));c.save();c.setLineDash([.03,.47]);c.strokeStyle=K('#bdb8ab');V.RP.forEach(r=>{c.lineWidth=2*(r.hw+r.sw)-.08;tr(r);c.stroke()});c.restore();
+    c.strokeStyle=K('#c4bdae');V.RP.forEach(r=>{if(r.sw<.6)return;c.lineWidth=2*r.hw+.52;tr(r);c.stroke()});
     road(.12,K('#8f8a7e'));road(0,pat(c,'asph'));
     // markings by class: 1-lane alleys bare, narrow streets a white dashed centre, wider ones a yellow centre line,
     // 4-lane boulevards a kerbed planted median with dashed lane lines each side; white edge lines on the ring and boulevards
@@ -1348,6 +1364,8 @@ function buildWorld(V){
     c.strokeStyle=K('#f2f0ea');V.RP.forEach(r=>{if(r.ln===4){c.lineWidth=.035;c.setLineDash([.3,.32]);[-1,1].forEach(sd=>off(r,sd*.56));c.setLineDash([]);c.lineWidth=.03;[-1,1].forEach(sd=>off(r,sd*(r.hw-.06)))}
       else if(r.k!=='st'){c.lineWidth=.03;[-1,1].forEach(sd=>off(r,sd*(r.hw-.06)))}});
     c.fillStyle=pat(c,'asph');V.JN.forEach(j=>{c.beginPath();c.arc(j.x,j.y,j.r||.62,0,7);c.fill()});
+    V.FX.forEach(f=>{if(f.k!=='pit')return;c.fillStyle=K('#8a8478');c.fillRect(f.x-.17,f.y-.17,.34,.34);c.fillStyle=K('#5c4a36');c.fillRect(f.x-.14,f.y-.14,.28,.28);c.fillStyle=K('#7a7468');for(let u=-.1;u<.12;u+=.07)c.fillRect(f.x+u,f.y-.14,.02,.28)});
+    c.fillStyle=K('#f2f0ea');V.RP.forEach(r=>{if(r.ln!==4)return;for(let i=18;i<r.p.length-18;i+=36){const[x,y]=r.p[i];if(V.JN.some(j=>Math.hypot(j.x-x,j.y-y)<3))continue;const a=r.p[i-1],b=r.p[i+1];c.save();c.translate(x,y);c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));for(let k=-r.hw+.05;k<r.hw-.08;k+=.14)c.fillRect(-.16,k,.32,.075);c.restore()}});
     V.CU.forEach(u=>{c.fillStyle=K('#a39e90');c.beginPath();c.arc(u.x,u.y,.3,0,7);c.fill();c.fillStyle=pat(c,'lawn');c.beginPath();c.arc(u.x,u.y,.25,0,7);c.fill()});
     c.fillStyle=K('#f2f0ea');V.JN.forEach(j=>{if(j.arms.length<3)return;j.arms.forEach(([ax,ay],n)=>{const hw=(j.aw||[])[n]||.4,o=(j.r||.62)+.4;c.save();c.translate(j.x+ax*o,j.y+ay*o);c.rotate(Math.atan2(ay,ax));for(let k=-hw+.05;k<hw-.08;k+=.14)c.fillRect(-.15,k,.3,.075);c.restore()})})}
   // highways and bridges
