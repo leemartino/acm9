@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160816">
+<meta name="build" content="202612160833">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160816">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160833">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -276,7 +276,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160816';
+const BUILD='202612160833';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -552,20 +552,17 @@ function openData(){
   <p class="hint">다른 기기로 옮기려면 아래 내용을 복사해서 그 기기의 이 칸에 붙여 넣고 불러오기를 누르세요.</p>
   <textarea id="dx" rows="9" aria-label="노트 데이터">${esc(JSON.stringify(D))}</textarea>
   <div class="row"><button class="btn p" onclick="impData()">불러오기(바꾸기)</button><button class="btn" onclick="impData(1)">합치기</button><button class="btn" onclick="cpData()">전체 선택</button><button class="btn" onclick="dlData()">파일로 저장</button><label class="btn upl">파일 불러오기<input type="file" accept=".json,application/json" hidden onchange="upData(this)"></label></div><div class="hint" id="dmsg"></div>
-  <hr><b>기기 간 자동 동기화 (GitHub)</b>
-  <p class="hint">노트를 비공개 레포의 mininote.json 하나에 자동 저장하고, 다른 기기에서 열면 받아 와요. 비워 두면 아래 옵시디언 레포와 토큰을 그대로 써요(그 토큰 권한을 Contents: Read and write로 바꿔 주세요). 토큰은 이 브라우저에만 저장돼요.</p>
-  <label for="sy-r">비공개 레포 (계정/이름)</label><input id="sy-r" value="${esc(SY.repo||'')}" placeholder="${esc(OB.repo||'계정/레포')} (옵시디언과 같이)">
-  <label for="sy-t">쓰기 토큰 (비우면 옵시디언 토큰 사용)</label><input id="sy-t" type="password" autocomplete="off" placeholder="${SY.token?'저장됨 · 바꾸려면 새로 입력':OB.token?'옵시디언 토큰 사용 중':'github_pat_...'}">
-  <div class="row"><button class="btn p" onclick="sySave()">저장하고 동기화</button>${syC().token?'<button class="btn d" onclick="syOff()">동기화 끄기</button>':''}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
+  <hr><b>GitHub 연결 (동기화 · 옵시디언)</b>
+  <p class="hint">토큰 하나로 노트 동기화(mininote.json)와 옵시디언 볼트 불러오기를 함께 해요. 토큰 권한은 Contents: Read and write. 저장할 때 아이폰이 암호 저장을 물으면 저장해 두세요. 다음부터는 토큰 칸을 누르면 키보드 위에 떠요. 토큰은 이 기기에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
+  <form onsubmit="event.preventDefault();obSave()">
+  <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" name="username" autocomplete="username" autocapitalize="off" value="${esc(OB.repo||'leemartino/obsvault')}">
+  <label for="ob-t">토큰</label><input id="ob-t" name="password" type="password" autocomplete="current-password" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
+  <label for="ob-f">옵시디언 폴더</label><input id="ob-f" value="${esc(OB.folder||'vault')}">
+  <label for="ob-c">큰 분류 이름</label><input id="ob-c" value="${esc(OB.cat||'12월면접')}">
+  <div class="row"><button class="btn p" type="submit">저장하고 동기화</button>${OB.token?'<button class="btn d" type="button" onclick="obOff()">연결 끊기</button>':''}</div></form><div class="hint" id="obmsg">${esc(OB.msg||'')}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
   <hr><b>애플 캘린더 직접 연결</b>
   <p class="hint">한 번만 해 두면 양방향으로 계속 맞춰져요. ① appleid.apple.com → 로그인 및 보안 → 앱 암호 → 새로 만들기 (이름: 미니노트)<br>② GitHub ${esc(syC().repo||'동기화 레포')} → Settings → Secrets and variables → Actions → New repository secret 두 개: <code>ICLOUD_USER</code> = Apple ID 이메일, <code>ICLOUD_APP_PASSWORD</code> = ①의 앱 암호<br>③ 레포의 Actions → apple-calendar → Run workflow 한 번. 이후 30분마다, 그리고 노트를 완료해 동기화될 때마다 자동으로 돌아요. 암호는 GitHub 비밀값에만 있고 이 사이트에는 저장되지 않아요.</p>
-  <hr><b>옵시디언 연결</b>
-  <p class="hint">GitHub에 올라간 옵시디언 볼트의 폴더를 읽어 와요. 토큰은 이 브라우저에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
-  <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" value="${esc(OB.repo||'leemartino/obsvault')}">
-  <label for="ob-f">읽을 폴더</label><input id="ob-f" value="${esc(OB.folder||'vault')}">
-  <label for="ob-c">큰 분류 이름</label><input id="ob-c" value="${esc(OB.cat||'12월면접')}">
-  <label for="ob-t">토큰 (동기화도 쓰려면 Contents: Read and write)</label><input id="ob-t" type="password" autocomplete="off" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
-  <div class="row"><button class="btn p" onclick="obSave()">저장하고 불러오기</button>${OB.token?'<button class="btn d" onclick="obOff()">연결 끊기</button>':''}</div><div class="hint" id="obmsg">${esc(OB.msg||'')}</div></div></div>`;
+</div></div>`;
   $('#m').classList.add('show');
 }
 function cpData(){const t=$('#dx');t.focus();t.select();try{document.execCommand('copy')}catch(e){}$('#dmsg').textContent='선택됨. 복사해서 사용하세요.'}
@@ -583,7 +580,7 @@ let OB={};try{OB=JSON.parse(localStorage.getItem('mininote-ob')||'{}')}catch(e){
 const obStore=()=>{try{localStorage.setItem('mininote-ob',JSON.stringify(OB))}catch(e){}};
 function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');OB.cat=$('#ob-c').value.trim();
   const t=$('#ob-t').value.trim();if(t)OB.token=t;if(!OB.token||!/^[\w.-]+\/[\w.-]+$/.test(OB.repo)){$('#obmsg').textContent='레포와 토큰을 확인해 주세요.';return}
-  obStore();$('#obmsg').textContent='불러오는 중…';obSync(true);sySync()}
+  obStore();if(SY.off||!SY.token){SY={};syStore()}$('#obmsg').textContent='불러오는 중…';obSync(true);sySync()}
 // ---- cross-device sync: own notes live in <repo>/mininote.json; merge per note by edit time (n.u), deletions by tombstone (D.del)
 let SY={};try{SY=JSON.parse(localStorage.getItem('mininote-sync')||'{}')}catch(e){}
 const syStore=()=>{try{localStorage.setItem('mininote-sync',JSON.stringify(SY))}catch(e){}},SYF='mininote.json';
@@ -609,10 +606,7 @@ async function sySync(){const C=syC();if(!C.token||!C.repo)return;if(syBusy)retu
     SY.at=Date.now();syMsg('동기화됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}
   catch(e){syMsg(e===401||e===403?'토큰 권한을 확인해 주세요 (Contents: Read and write).':e===404?'레포를 찾을 수 없어요.':'동기화 실패 · 다음에 다시 시도해요.')}
   finally{syBusy=null}})();return syBusy}
-function sySave(){const r=$('#sy-r').value.trim(),t=$('#sy-t').value.trim();if(t)SY.token=t;if(r)SY.repo=r;if(SY.token&&!SY.repo)SY.repo=OB.repo;SY.off=0;SY.sha=SY.last='';const C=syC();
-  if(!C.token||!/^[\w.-]+\/[\w.-]+$/.test(C.repo||'')){syMsg('레포와 토큰을 확인해 주세요.');return}syStore();syMsg('동기화 중…');sySync()}
-function syOff(){SY={off:1};syStore();closeM()}
-function obOff(){OB={};obStore();closeM();render()}
+function obOff(){OB={};obStore();SY={};syStore();closeM();render()}
 function obParse(path,raw){
   const rel=path.slice(OB.folder?OB.folder.length+1:0),parts=rel.split('/'),title=parts.pop().replace(/\.md$/,'');
   let tags=[],up='';const m=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
