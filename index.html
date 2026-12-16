@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160949">
+<meta name="build" content="202612161031">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160949">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612161031">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -276,7 +276,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160949';
+const BUILD='202612161031';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -757,7 +757,7 @@ function layout0(L){
   const genTown=(t,P,RR)=>{const{x:X0,y:Y0,w,h}=t,X1=X0+w,Y1=Y0+h,cx=X0+w/2,cy=Y0+h/2,RS=[],JS=[],CS=[],HS=new Map();
     const addP=(x,y,id,i)=>{const k=(x|0)+','+(y|0);(HS.get(k)||HS.set(k,[]).get(k)).push([x,y,id,i])};
     const nearest=(x,y,r,ok)=>{let b=null,bd=r;for(let j=Math.floor(y-r);j<=y+r;j++)for(let i=Math.floor(x-r);i<=x+r;i++){const Lp=HS.get(i+','+j);if(Lp)for(const p of Lp){if(ok&&!ok(p))continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=p}}}return b&&{p:b,d:bd}};
-    const addR=(p,k,hw,cl)=>{const r={p,k,hw,cl,id:RS.length};RS.push(r);p.forEach((q,i)=>addP(q[0],q[1],r.id,i));return r};
+    const addR=(p,k,hw,cl,ln=2)=>{const r={p,k,hw,cl,ln,id:RS.length};RS.push(r);p.forEach((q,i)=>addP(q[0],q[1],r.id,i));return r};
     const tg=(r,i)=>{const n=r.p.length,a=r.p[r.cl?(i-2+n)%n:Math.max(0,i-2)],b=r.p[r.cl?(i+2)%n:Math.min(n-1,i+2)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
     // a junction's arms: the streets leaving it (for crosswalks); the through road gives both directions unless it ends here
     const armsAt=(p)=>{const r=RS[p[2]],T=tg(r,p[3]),A=[];if(r.cl||p[3]<r.p.length-3)A.push(T);if(r.cl||p[3]>2)A.push([-T[0],-T[1]]);return A};
@@ -765,26 +765,17 @@ function layout0(L){
     // ring road: a superellipse with a slow wobble
     const ra=w/2-.75,rb=h/2-.75,p1=RR()*7,p2=RR()*7,ring=[];
     for(let k=0;k<=900;k++){const th=k/900*Math.PI*2,c=Math.cos(th),s=Math.sin(th),wo=1-(.05+.03*Math.sin(3*th+p1)+.02*Math.sin(5*th+p2));ring.push([cx+ra*Math.sign(c)*Math.abs(c)**.4*wo,cy+rb*Math.sign(s)*Math.abs(s)**.4*wo])}
-    const RG=rs(ring);RG.pop();addR(RG,'ring',.55,1);const SP=[];for(let r=0;r<h*4;r++){const yy=Y0+(r+.5)/4;let a=1e9,b=-1e9;for(let k=0;k<RG.length;k++){const p=RG[k],q=RG[(k+1)%RG.length];if((p[1]>yy)!==(q[1]>yy)){const xx=p[0]+(yy-p[1])/(q[1]-p[1])*(q[0]-p[0]);a=Math.min(a,xx);b=Math.max(b,xx)}}SP.push([a,b])}
+    const RG=rs(ring);RG.pop();addR(RG,'ring',.62,1);const SP=[];for(let r=0;r<h*4;r++){const yy=Y0+(r+.5)/4;let a=1e9,b=-1e9;for(let k=0;k<RG.length;k++){const p=RG[k],q=RG[(k+1)%RG.length];if((p[1]>yy)!==(q[1]>yy)){const xx=p[0]+(yy-p[1])/(q[1]-p[1])*(q[0]-p[0]);a=Math.min(a,xx);b=Math.max(b,xx)}}SP.push([a,b])}
     const inR=(x,y)=>{const s=SP[Math.floor((y-Y0)*4)];return!!s&&x>s[0]&&x<s[1]};
     // highway / bridge ports: a straight connector from the town edge to the ring
     P.forEach(({e,u})=>{const E=e==='t'?[X0+u+.5,Y0]:e==='b'?[X0+u+.5,Y1]:e==='l'?[X0,Y0+u+.5]:[X1,Y0+u+.5],dv=e==='t'?[0,1]:e==='b'?[0,-1]:e==='l'?[1,0]:[-1,0];
       const pts=[E.slice()];let q=E.slice(),n=null;for(let k=0;k<60&&!n;k++){q=[q[0]+dv[0]*.25,q[1]+dv[1]*.25];pts.push(q);n=nearest(q[0],q[1],.2,p=>p[2]===0)}
-      if(!n)return;addR(pts,'art',.5);jn(q[0],q[1],[[-dv[0],-dv[1]],...armsAt(n.p)])});
-    // landmarks hug the inside of the ring, apart from each other
+      if(!n)return;addR(pts,'art',.62);jn(q[0],q[1],[[-dv[0],-dv[1]],...armsAt(n.p)])});
     const LM=[],inLMr=(x,y,m)=>LM.some(l=>x>l.x-m&&x<l.x+LS+m&&y>l.y-m&&y<l.y+LS+m);
-    const DR=new Float32Array(w*h).fill(9);RS.forEach(r=>r.p.forEach(q=>{for(let j=Math.max(Y0,Math.floor(q[1]-3));j<Math.min(Y1,q[1]+3);j++)for(let i=Math.max(X0,Math.floor(q[0]-3));i<Math.min(X1,q[0]+3);i++){const k=(i-X0)+(j-Y0)*w,d=Math.hypot(i+.5-q[0],j+.5-q[1]);if(d<DR[k])DR[k]=d}}));
-    const dr=(a,b)=>{const i=Math.min(X1-1,Math.max(X0,Math.floor(a))),j=Math.min(Y1-1,Math.max(Y0,Math.floor(b)));return DR[(i-X0)+(j-Y0)*w]};
-    for(const kd of t.kinds){let best=null;
-      for(let j=Y0+1;j+LS<Y1;j+=2)for(let i=X0+1;i+LS<X1;i+=2){if(LM.some(l=>i<l.x+LS+5&&i+LS+5>l.x&&j<l.y+LS+5&&j+LS+5>l.y))continue;
-        if(![[i,j],[i+LS,j],[i,j+LS],[i+LS,j+LS]].every(([a,b])=>inR(a,b)))continue;let md=9;
-        for(let u=0;u<=LS&&md>=1.5;u+=1.5)for(const[a,b]of[[i+u,j],[i+u,j+LS],[i,j+u],[i+LS,j+u]])md=Math.min(md,dr(a,b)+.5)
-        if(md<1.5)continue;const sc=-md+RR()*.8+LM.reduce((s,l)=>s+Math.hypot(l.x-i,l.y-j)*.02,0);if(!best||sc>best[2])best=[i,j,sc]}
-      if(!best)return null;LM.push({x:best[0],y:best[1],t:kd})}
     // boulevards: cubic curves between opposite sides, clipped to the ring
     const bz=(A,B,C,D,n)=>{const o=[];for(let k=0;k<=n;k++){const s=k/n,u=1-s;o.push([u*u*u*A[0]+3*u*u*s*B[0]+3*u*s*s*C[0]+s*s*s*D[0],u*u*u*A[1]+3*u*u*s*B[1]+3*u*s*s*C[1]+s*s*s*D[1]])}return o};
     const AX=[];if(w>=22)AX.push(1);if(h>=22)AX.push(0);if(w*h>1700)AX.push(w>=h?1:0);
-    for(const hor of AX)for(let tr=0;tr<20;tr++){const f=()=>.28+RR()*.44,g=()=>.18+RR()*.64;
+    for(const[ai,hor]of AX.entries())for(let tr=0;tr<20;tr++){const f=()=>.28+RR()*.44,g=()=>.18+RR()*.64;
       const C=hor?bz([X0-1,Y0+h*f()],[X0+w*.33,Y0+h*g()],[X0+w*.66,Y0+h*g()],[X1+1,Y0+h*f()],w*6):bz([X0+w*f(),Y0-1],[X0+w*g(),Y0+h*.33],[X0+w*g(),Y0+h*.66],[X0+w*f(),Y1+1],h*6);
       let run=[],cur=[];C.forEach(p=>{if(inR(p[0],p[1]))cur.push(p);else{if(cur.length>run.length)run=cur;cur=[]}});if(cur.length>run.length)run=cur;if(run.length<20)continue;
       const pts=rs(run);if(pts.some(p=>inLMr(p[0],p[1],1.6)))continue;
@@ -794,8 +785,17 @@ function layout0(L){
       const a0=nearest(pts[0][0],pts[0][1],.6,q=>q[2]===0),a1=nearest(pts.at(-1)[0],pts.at(-1)[1],.6,q=>q[2]===0);if(!a0||!a1)continue;
       pts.unshift(a0.p.slice(0,2));pts.push(a1.p.slice(0,2));
       const X=[];pts.forEach((p,i)=>{if(i<3||i>pts.length-4)return;const n=nearest(p[0],p[1],.2,q=>RS[q[2]].k==='art');if(n)X.push([p,i,n])});
-      const r=addR(pts,'art',.55);r.hor=hor;jn(pts[0][0],pts[0][1],[tg(r,0),...armsAt(a0.p)]);const e=tg(r,pts.length-1);jn(pts.at(-1)[0],pts.at(-1)[1],[[-e[0],-e[1]],...armsAt(a1.p)]);
+      const r=ai===0?addR(pts,'art',.98,0,4):addR(pts,'art',.62);r.hor=hor;jn(pts[0][0],pts[0][1],[tg(r,0),...armsAt(a0.p)]);const e=tg(r,pts.length-1);jn(pts.at(-1)[0],pts.at(-1)[1],[[-e[0],-e[1]],...armsAt(a1.p)]);
       X.forEach(([p,i,n])=>{const T=tg(r,i);jn(p[0],p[1],[T,[-T[0],-T[1]],...armsAt(n.p)])});break}
+    // landmarks hug the inside of the ring, apart from each other
+    const DR=new Float32Array(w*h).fill(9);RS.forEach(r=>r.p.forEach(q=>{for(let j=Math.max(Y0,Math.floor(q[1]-3));j<Math.min(Y1,q[1]+3);j++)for(let i=Math.max(X0,Math.floor(q[0]-3));i<Math.min(X1,q[0]+3);i++){const k=(i-X0)+(j-Y0)*w,d=Math.hypot(i+.5-q[0],j+.5-q[1]);if(d<DR[k])DR[k]=d}}));
+    const dr=(a,b)=>{const i=Math.min(X1-1,Math.max(X0,Math.floor(a))),j=Math.min(Y1-1,Math.max(Y0,Math.floor(b)));return DR[(i-X0)+(j-Y0)*w]};
+    for(const kd of t.kinds){let best=null;
+      for(let j=Y0+1;j+LS<Y1;j+=2)for(let i=X0+1;i+LS<X1;i+=2){if(LM.some(l=>i<l.x+LS+5&&i+LS+5>l.x&&j<l.y+LS+5&&j+LS+5>l.y))continue;
+        if(![[i,j],[i+LS,j],[i,j+LS],[i+LS,j+LS]].every(([a,b])=>inR(a,b)))continue;let md=9;
+        for(let u=0;u<=LS&&md>=1.5;u+=1.5)for(const[a,b]of[[i+u,j],[i+u,j+LS],[i,j+u],[i+LS,j+u]])md=Math.min(md,dr(a,b)+.5)
+        if(md<1.5)continue;const sc=-md+RR()*.8+LM.reduce((s,l)=>s+Math.hypot(l.x-i,l.y-j)*.02,0);if(!best||sc>best[2])best=[i,j,sc]}
+      if(!best)return null;LM.push({x:best[0],y:best[1],t:kd})}
     // side streets grow from existing roads, wandering until they meet a road or end in a turning circle
     for(let k=0,nT=w*h/7|0;k<nT;k++){const r=RS[RR()*RS.length|0];if(r.p.length<16)continue;const i=4+(RR()*(r.p.length-8)|0),p=r.p[i],T=tg(r,i),sd=RR()<.5?1:-1;
       if(JS.some(j=>Math.hypot(j.x-p[0],j.y-p[1])<3.2))continue;const h0=Math.atan2(T[0]*sd,-T[1]*sd);let hd=h0;
@@ -805,8 +805,8 @@ function layout0(L){
         if(inLMr(q[0],q[1],1.4)||!inR(q[0],q[1])){end=L>=3?'cul':null;break}
         if(L>1.5){const n=nearest(q[0],q[1],3,far);if(n){if(L+n.d<3.6)break;pts.push(...rs([q,n.p.slice(0,2)]));hit=n;end='j';break}}
         pts.push(q);L+=.25;if(L>=Lm){end='cul';break}}
-      if(!end)continue;const sr=addR(rs(pts),'st',.4);jn(p[0],p[1],[[Math.cos(h0),Math.sin(h0)],T,[-T[0],-T[1]]]);
-      if(end==='cul'){const e=tg(sr,sr.p.length-1);CS.push({x:sr.p.at(-1)[0],y:sr.p.at(-1)[1],hw:.4,e})}
+      if(!end)continue;const wq=RR(),sr=addR(rs(pts),'st',wq<.3?.3:wq<.75?.4:.5,0,wq<.3?1:2);jn(p[0],p[1],[[Math.cos(h0),Math.sin(h0)],T,[-T[0],-T[1]]]);
+      if(end==='cul'){const e=tg(sr,sr.p.length-1);CS.push({x:sr.p.at(-1)[0],y:sr.p.at(-1)[1],hw:sr.hw,e})}
       else{const q=sr.p.at(-1),e=tg(sr,sr.p.length-1);const ci=CS.findIndex(c=>Math.hypot(c.x-q[0],c.y-q[1])<1);if(ci>=0)CS.splice(ci,1);jn(q[0],q[1],[[-e[0],-e[1]],...armsAt(hit.p)])}}
     // distance from each tile centre to the nearest road edge
     const DF=new Float32Array(w*h).fill(99),IN=new Uint8Array(w*h),TK=new Uint8Array(w*h),ix=(i,j)=>(i-X0)+(j-Y0)*w;
@@ -881,14 +881,17 @@ function layout0(L){
     clear=(x,y)=>!BT.has(Math.floor(x)+','+Math.floor(y))&&!BT.has(Math.floor(x+.22)+','+Math.floor(y+.22))&&!BT.has(Math.floor(x-.22)+','+Math.floor(y-.22))&&!inLM(x,y);
   RP.forEach((r,ri)=>{const p=r.p,n=p.length,sp=ST_[hsh(ri+':'+seed)%ST_.length],o=r.hw+.42;
     for(let i=2;i<n-2;i++){const[x,y]=p[i],a=p[i-1],b=p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/l,ty=(b[1]-a[1])/l,nx=-ty,ny=tx,dd=Math.abs(tx)>Math.abs(ty)?0:1;
-      if(nearJ(x,y,1.4))continue;const S=(s,d)=>[x+nx*s*d,y+ny*s*d];
+      if(nearJ(x,y,1.4))continue;const S=(s,d)=>[x+nx*s*d,y+ny*s*d];if(r.ln===4&&R()<.03)O.push({k:'bin',x,y});
       if(i%14===0){const[lx,ly]=S((i/14)%2?1:-1,o);if(clear(lx,ly)&&!onRd(lx,ly,.1))O.push({k:'lamp',x:lx,y:ly})}
       if(i%6===3)[1,-1].forEach(s=>{const[qx,qy]=S(s,r.hw+.64);if(R()<.8&&clear(qx,qy)&&!onRd(qx,qy,.15))O.push({k:'tree',x:qx,y:qy,v:sp})});
       if(i%11===5&&R()<.5){const[qx,qy]=S(R()<.5?1:-1,o),rr=R();if(clear(qx,qy)&&!onRd(qx,qy,.1))O.push(r.k==='art'&&rr<.25?{k:'bus',x:qx,y:qy,d:dd}:rr<.6?{k:'bench',x:qx,y:qy,d:dd}:rr<.8?{k:'bin',x:qx,y:qy}:{k:'hyd',x:qx,y:qy})}
-      if(R()<.05){const[qx,qy]=S(R()<.5?1:-1,r.hw*.45);O.push({k:'car',x:qx,y:qy,dir:dd,ci:R()*9|0})}
+      if(R()<.025*r.ln){const[qx,qy]=S(R()<.5?1:-1,r.ln===4?(R()<.5?.36:.74):r.ln===1?0:r.hw*.45);O.push({k:'car',x:qx,y:qy,dir:dd,ci:R()*9|0})}
       if(R()<.07){const[qx,qy]=S(R()<.5?1:-1,r.hw+.3);if(clear(qx,qy))FX.push({k:'man',x:qx,y:qy,c:R()*6|0})}
       if(R()<.015)FX.push({k:'mh',x:x+nx*(R()-.5)*r.hw,y:y+ny*(R()-.5)*r.hw})}});
-  JN.forEach(j=>{if(j.arms.length<3||R()<.3)return;[[-1,-1],[1,1]].forEach(([a,b])=>{const x=j.x+a*.92,y=j.y+b*.92;if(clear(x,y)&&!onRd(x,y,.08))O.push({k:'sig',x,y,v:R()*3|0})})});
+  const hwAt=(x,y)=>{let b=null,bd=1.2;rdNear(x,y,1.2,q=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=q}return 0});return b?b[2]:.4};
+  JN.forEach(j=>{j.aw=j.arms.map(([a,b])=>hwAt(j.x+a*1.4,j.y+b*1.4));j.r=Math.max(...j.aw,hwAt(j.x,j.y))+.06});
+  RP.forEach(r=>{if(r.ln!==4)return;for(let i=6;i<r.p.length-6;i+=5){const[x,y]=r.p[i];if(!nearJ(x,y,1.9))O.push({k:'tree',x,y,v:ST_[1]})}});
+  JN.forEach(j=>{if(j.arms.length<3||R()<.3)return;[[-1,-1],[1,1]].forEach(([a,b])=>{const x=j.x+a*(j.r*.8+.42),y=j.y+b*(j.r*.8+.42);if(clear(x,y)&&!onRd(x,y,.08))O.push({k:'sig',x,y,v:R()*3|0})})});
   // each building's front path to its nearest street
   BS.forEach(s=>{const cx=s.x+s.fp/2,cy=s.y+s.fp/2;let b=null,bd=64;rdNear(cx,cy,8,q=>{const d=(q[0]-cx)**2+(q[1]-cy)**2;if(d<bd){bd=d;b=q}return 0});if(b)s.wk=[cx,cy,b[0],b[1]]});
   // traffic: cars in their lane on straight road tiles
@@ -1337,11 +1340,16 @@ function buildWorld(V){
     c.lineCap='round';c.lineJoin='round';road(.86,K('#a39e90'));road(.78,K('#d3cfc4'));
     c.save();c.setLineDash([.03,.47]);c.strokeStyle=K('#bdb8ab');V.RP.forEach(r=>{c.lineWidth=2*r.hw+.7;tr(r);c.stroke()});c.restore();
     road(.12,K('#8f8a7e'));road(0,pat(c,'asph'));
-    c.strokeStyle=K('#e2b33a');c.lineWidth=.05;V.RP.forEach(r=>{if(r.k==='st')return;tr(r);c.stroke()});
-    c.save();c.setLineDash([.28,.34]);c.strokeStyle=K('#f2f0ea');c.lineWidth=.035;V.RP.forEach(r=>{if(r.k==='st')return;[-1,1].forEach(sd=>{c.beginPath();r.p.forEach((q,i)=>{const a=r.p[Math.max(0,i-1)],b=r.p[Math.min(r.p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=q[0]-(b[1]-a[1])/l*sd*.28,y=q[1]+(b[0]-a[0])/l*sd*.28;i?c.lineTo(x,y):c.moveTo(x,y)});if(r.cl)c.closePath();c.stroke()})});c.restore();
-    c.fillStyle=pat(c,'asph');V.JN.forEach(j=>{c.beginPath();c.arc(j.x,j.y,.62,0,7);c.fill()});
+    // markings by class: 1-lane alleys bare, narrow streets a white dashed centre, wider ones a yellow centre line,
+    // 4-lane boulevards a kerbed planted median with dashed lane lines each side; white edge lines on the ring and boulevards
+    const off=(r,o)=>{c.beginPath();r.p.forEach((q,i)=>{const a=r.p[Math.max(0,i-1)],b=r.p[Math.min(r.p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=q[0]-(b[1]-a[1])/l*o,y=q[1]+(b[0]-a[0])/l*o;i?c.lineTo(x,y):c.moveTo(x,y)});if(r.cl)c.closePath();c.stroke()};
+    V.RP.forEach(r=>{if(r.ln===4){c.strokeStyle=K('#a39e90');c.lineWidth=.36;tr(r);c.stroke();c.strokeStyle=pat(c,'lawn');c.lineWidth=.28;tr(r);c.stroke()}
+      else if(r.ln===2){c.strokeStyle=K(r.hw>=.5?'#e2b33a':'#f2f0ea');c.lineWidth=r.hw>=.5?.05:.04;if(r.hw<.5)c.setLineDash([.25,.3]);tr(r);c.stroke();c.setLineDash([])}});
+    c.strokeStyle=K('#f2f0ea');V.RP.forEach(r=>{if(r.ln===4){c.lineWidth=.035;c.setLineDash([.3,.32]);[-1,1].forEach(sd=>off(r,sd*.56));c.setLineDash([]);c.lineWidth=.03;[-1,1].forEach(sd=>off(r,sd*(r.hw-.06)))}
+      else if(r.k!=='st'){c.lineWidth=.03;[-1,1].forEach(sd=>off(r,sd*(r.hw-.06)))}});
+    c.fillStyle=pat(c,'asph');V.JN.forEach(j=>{c.beginPath();c.arc(j.x,j.y,j.r||.62,0,7);c.fill()});
     V.CU.forEach(u=>{c.fillStyle=K('#a39e90');c.beginPath();c.arc(u.x,u.y,.3,0,7);c.fill();c.fillStyle=pat(c,'lawn');c.beginPath();c.arc(u.x,u.y,.25,0,7);c.fill()});
-    c.fillStyle=K('#f2f0ea');V.JN.forEach(j=>{if(j.arms.length<3)return;j.arms.forEach(([ax,ay])=>{c.save();c.translate(j.x+ax*1.02,j.y+ay*1.02);c.rotate(Math.atan2(ay,ax));for(let k=-.36;k<.34;k+=.14)c.fillRect(-.15,k,.3,.075);c.restore()})})}
+    c.fillStyle=K('#f2f0ea');V.JN.forEach(j=>{if(j.arms.length<3)return;j.arms.forEach(([ax,ay],n)=>{const hw=(j.aw||[])[n]||.4,o=(j.r||.62)+.4;c.save();c.translate(j.x+ax*o,j.y+ay*o);c.rotate(Math.atan2(ay,ax));for(let k=-hw+.05;k<hw-.08;k+=.14)c.fillRect(-.15,k,.3,.075);c.restore()})})}
   // highways and bridges
   {const ap=pat(c,'asph');V.RD.forEach(r=>{c.fillStyle=ap;c.fillRect(r.x,r.y,r.w,r.h)})}
   V.RD.forEach(r=>{if(!r.br)return;c.fillStyle=K('#cfcabe');c.fillRect(r.x,r.y,r.w,.15);c.fillRect(r.x,r.y+.85,r.w,.15);c.fillStyle=K('#a7a294');c.fillRect(r.x,r.y+.15,r.w,.025);c.fillRect(r.x,r.y+.825,r.w,.025)});
