@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160111">
+<meta name="build" content="202612160151">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,10 +11,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니 노트</title>
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160111" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160151" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160111) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160111) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160151) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160151) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -105,8 +105,11 @@ td.t{font-weight:700}
 .ev{display:block;background:var(--grn);color:#fff;padding:0 4px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:1px solid var(--ink)}
 .day{margin-top:12px;padding:10px 12px}
 .day .cd{margin-top:8px}
-.gwrap{position:relative;height:clamp(340px,calc(100vh - 260px),760px);height:clamp(340px,calc(100dvh - 260px),760px);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:#ece7d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23d6cfbd' d='M0 0h1v1H0z'/%3E%3C/svg%3E") 0 0/16px 16px}
-.gn{cursor:pointer}.gzm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;padding:4px}.gzm button{width:36px;height:36px;padding:0;font-size:14px;font-weight:700}.gn:hover .gb{fill:#fffbea}
+.gwrap{position:relative;height:clamp(340px,calc(100dvh - 260px),760px);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#f5f3ee radial-gradient(#cfc9bb 1.2px,transparent 1.5px) 0 0/18px 18px}
+.gn{cursor:grab}.gn:hover .gb{stroke:#7a5cf0;stroke-width:1.5}.gpo{cursor:crosshair}.gh,.gx{cursor:pointer}
+.gzm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;padding:4px}.gzm button{width:36px;height:36px;padding:0;font-size:14px;font-weight:700}
+.heat{padding:10px 12px 12px;background:#fff}.hy{margin-bottom:12px}.hyh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.hyh b{font-size:16px}.hyh span{color:#8a8476;font-size:12px}
+.hsc{overflow-x:auto;-webkit-overflow-scrolling:touch}.hc{cursor:pointer}.hlg{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;color:#8a8476}.hlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
 
 /* modal window */
 #m{display:none;position:fixed;inset:0;z-index:20;background:rgba(14,22,10,.55);overflow-y:auto;padding:16px}
@@ -195,7 +198,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160111';
+const BUILD='202612160151';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -240,7 +243,8 @@ function render(){
   $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="노트 도시 지도. 건물을 누르면 노트가 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
   {const N=L.length,dn=L.filter(n=>n.status===2).length,wip=L.filter(n=>n.status===1).length,lk=L.reduce((s,n)=>s+n.links.length,0),p=N?Math.round(dn/N*100):0;
    $('#hud').innerHTML=`<span>건물 <b>${N}</b></span><span>완공 <b>${p}%</b><i style="--p:${p}%"></i></span><span>공사 중 <b>${wip}</b></span><span>도로 연결 <b>${lk}</b></span>`}
-  if(view==='city')initCity();if(view==='graph')gInit();
+  if(view==='city')initCity();if(view==='graph')gInit();else{GV=null;GSEL=null}
+  if(view==='cal')document.querySelectorAll('.hsc').forEach(e=>e.scrollLeft=e.scrollWidth);
 }
 const stp=s=>`<span class="st s${s}">${ST[s]}</span>`;
 const tgs=n=>n.tags.map(t=>'#'+esc(t)).join(' ');
@@ -258,56 +262,85 @@ function brd(L){
 function setSt(n,s){n.u=Date.now();if(s===2&&n.status!==2){n.date=iso(new Date());n.prev=n.status}if(s!==2)n.date='';n.status=s}
 function drop(e,i){e.preventDefault();const n=D.notes.find(x=>x.id===e.dataTransfer.getData('text'));if(n){setSt(n,i);save();render()}}
 function mv(id,s){const n=D.notes.find(x=>x.id===id);setSt(n,Math.max(0,Math.min(2,n.status+s)));save();render()}
+// ---- calendar: one contribution-style heatmap per year (columns = weeks Mon→Sun); colour goes yellow → deep purple with the number of notes completed that day
+const HC=['#ece8de','#f6d84a','#f3a33a','#e2577c','#9a36b0','#4b168f'];
+function heat(Y,cnt){const P=15,LX=34,TY=18,j1=new Date(Y,0,1),off=(j1.getDay()+6)%7,td=iso(new Date()),MN=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];let c='',m='',tot=0;
+  for(let d=new Date(j1);d.getFullYear()===Y;d.setDate(d.getDate()+1)){const s=iso(d),i=Math.round((d-j1)/864e5)+off,x=LX+Math.floor(i/7)*P,y=TY+(i%7)*P,k=cnt[s]||0;tot+=k;
+    if(d.getDate()===1)m+=`<text x="${x}" y="11" fill="#4a463c">${MN[d.getMonth()]}</text>`;
+    c+=`<rect class="hc" data-d="${s}" x="${x}" y="${y}" width="12" height="12" rx="3" fill="${s>td?'#f6f3ec':HC[Math.min(5,k)]}"${s===sel?' stroke="#2d62b5" stroke-width="2.5"':s===td?' stroke="#1d2027" stroke-width="1.5"':''}><title>${s} · 완료 ${k}개</title></rect>`}
+  const dw=['월','','수','','금','','일'].map((t,i)=>t?`<text x="0" y="${TY+i*P+10}" fill="#8a8476">${t}</text>`:'').join('');
+  return`<div class="hy"><div class="hyh"><b>${Y}</b><span>완료 ${tot}개</span></div><div class="hsc"><svg width="${LX+54*P}" height="${TY+7*P}" style="display:block;font:11px Galmuri11,monospace" onclick="const r=event.target.closest('.hc');if(r){sel=r.dataset.d;render()}">${m}${dw}${c}</svg></div></div>`}
 function cal(L){
-  const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),td=iso(new Date());
-  let h=`<div class="win"><div class="tb"><button aria-label="이전 달" onclick="cm.setMonth(cm.getMonth()-1);render()">◀</button>${y}년 ${m+1}월<button aria-label="다음 달" onclick="cm.setMonth(cm.getMonth()+1);render()">▶</button><span class="sp"></span>완공 기록</div><div class="scroll"><div class="cal">`+
-  ['일','월','화','수','목','금','토'].map(d=>`<div class="h">${d}</div>`).join('');
-  for(let i=0;i<first;i++)h+='<div></div>';
-  for(let d=1;d<=days;d++){
-    const s=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    h+=`<div class="${s===td?'td':''} ${s===sel?'sel':''}" onclick="sel='${s}';render()"><b>${d}</b>`+L.filter(n=>n.date===s).map(n=>`<span class="ev" onclick="event.stopPropagation();openNote('${n.id}')">${esc(n.title)}</span>`).join('')+'</div>';
-  }
+  const cnt={};L.forEach(n=>{if(n.status===2&&n.date)cnt[n.date]=(cnt[n.date]||0)+1});const now=new Date().getFullYear(),y0=Math.min(now,...Object.keys(cnt).map(d=>+d.slice(0,4)));
+  let h=`<div class="win"><div class="tb">완공 기록<span class="sp"></span><button onclick="icsOut()">애플 캘린더로 내보내기</button></div><div class="heat">`;
+  for(let Y=now;Y>=y0;Y--)h+=heat(Y,cnt);
+  h+=`<div class="hlg">적음 ${HC.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')} 많음</div></div></div>`;
   const dl=L.filter(n=>n.date===sel);
-  return h+'</div></div></div><div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')">${esc(n.title)} ${stp(n.status)}</div>`).join(''):'<div class="hint">이 날짜에 완료한 노트가 없어요.</div>')+'<div class="hint" style="margin-top:8px">할 일을 완료하면 완료한 날짜의 캘린더에 등록돼요.</div></div>';
+  return h+'<div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')">${esc(n.title)} ${stp(n.status)}</div>`).join(''):'<div class="hint">이 날짜에 완료한 노트가 없어요.</div>')+'<div class="hint" style="margin-top:8px">할 일을 완료하면 완료한 날짜 칸이 노란색에서 보라색으로 진해져요.</div></div>';
 }
-// ---- graph board: fixed-size viewport; pan by drag, zoom by pinch / wheel / buttons (view kept while the graph's size is unchanged)
-let GV=null;
-const gApply=()=>{const g=$('#gv');if(g&&GV)g.setAttribute('transform',`translate(${GV.x} ${GV.y}) scale(${GV.s})`)};
-function gFit(){const b=$('.gwrap');if(!b)return;const r=b.getBoundingClientRect(),W=+b.dataset.w,H=+b.dataset.h,f=Math.min(1,r.width/W,r.height/H),m=innerWidth<=720?.55:.4,s=Math.max(f,m);GV={k:W+'x'+H,s,x:f<m?0:(r.width-W*s)/2,y:f<m?0:(r.height-H*s)/2};gApply()}
-function gZ(f,px,py){const b=$('.gwrap');if(!b||!GV)return;const r=b.getBoundingClientRect();px=px??r.width/2;py=py??r.height/2;const ns=Math.max(.2,Math.min(3,GV.s*f));GV.x=px-(px-GV.x)*ns/GV.s;GV.y=py-(py-GV.y)*ns/GV.s;GV.s=ns;gApply()}
-function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.height=Math.max(300,innerHeight-b.getBoundingClientRect().top-(dk?dk.offsetHeight+28:24))+'px';if(!GV||GV.k!==b.dataset.w+'x'+b.dataset.h)gFit();else gApply();
-  const P=new Map();let mv=0,ld=0;const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  b.onpointerdown=e=>{if(e.target.closest('.gzm'))return;P.set(e.pointerId,xy(e));if(P.size===1)mv=0;ld=0};
-  b.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);P.set(e.pointerId,n);
-    if(P.size===1){GV.x+=n[0]-o[0];GV.y+=n[1]-o[1];mv+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);if(mv>6&&!b.hasPointerCapture(e.pointerId))b.setPointerCapture(e.pointerId)}
-    else{const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(ld)gZ(d/ld,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);ld=d;mv=99}
-    gApply()};
-  const up=e=>{P.delete(e.pointerId);ld=0};b.onpointerup=up;b.onpointercancel=up;
-  // a drag must not also open the card it started on
-  b.addEventListener('click',e=>{if(mv>6){e.stopPropagation();mv=0}},true);
-  b.onwheel=e=>{e.preventDefault();const p=xy(e);gZ(e.deltaY<0?1.15:1/1.15,p[0],p[1])}}
+// Apple Calendar: completed notes as all-day events in an .ics file (iPhone/iPad Safari opens it straight into "Add to Calendar")
+function icsText(){const e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'),f=d=>d.replace(/-/g,''),nx=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+1);return f(iso(x))},st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mininote//KO','CALSCALE:GREGORIAN','X-WR-CALNAME:미니 노트 완료',
+    ...D.notes.filter(n=>n.status===2&&n.date).flatMap(n=>['BEGIN:VEVENT','UID:'+n.id+'@mininote','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+f(n.date),'DTEND;VALUE=DATE:'+nx(n.date),'SUMMARY:'+e('✓ '+n.title),'DESCRIPTION:'+e((n.tags.map(t=>'#'+t).join(' ')+'\n'+(n.body||'')).slice(0,400)),'END:VEVENT']),'END:VCALENDAR'].join('\r\n')}
+function icsOut(){const u=URL.createObjectURL(new Blob([icsText()],{type:'text/calendar;charset=utf-8'}));
+  if(/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))location.href=u;
+  else{const a=document.createElement('a');a.href=u;a.download='mininote.ics';a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
+// ---- graph: node canvas. Drag a card to move it (position kept per device in D.gp), drag a card's right port onto another card to link,
+// tap a line then its × to unlink. A link a→b means note b lists a in b.links (b builds on a). Pan: drag empty space; zoom: pinch / wheel / buttons.
+let GV=null,GSEL=null;const GW=210,GH=72;
+function gPos(L){const ix={},lv={},seen={};L.forEach(n=>ix[n.id]=n);
+  const lev=n=>{if(lv[n.id]!=null)return lv[n.id];if(seen[n.id])return 0;seen[n.id]=1;let v=0;n.links.forEach(l=>{if(ix[l]&&l!==n.id)v=Math.max(v,lev(ix[l])+1)});return lv[n.id]=Math.min(v,7)};
+  L.forEach(lev);const cols=[],row={},pos={};L.forEach(n=>(cols[lv[n.id]]=cols[lv[n.id]]||[]).push(n));
+  const RW=Math.max(6,Math.ceil(Math.sqrt(L.length*1.1)));let cx=40;
+  cols.forEach((cl,i)=>{cl=cl||[];cl.forEach(n=>{const ys=n.links.filter(l=>row[l]!=null).map(l=>row[l]);n._k=ys.length?ys.reduce((a,b)=>a+b)/ys.length:-1});
+    cl.sort((a,b)=>a._k-b._k||(a.tags[0]||'').localeCompare(b.tags[0]||'','ko')||a.title.localeCompare(b.title,'ko'));cl.forEach((n,j)=>{row[n.id]=j;pos[n.id]=[cx+Math.floor(j/RW)*(GW+40),40+(j%RW)*(GH+28)];delete n._k});cx+=Math.ceil(cl.length/RW)*(GW+40)+60});
+  const gp=D.gp||{};L.forEach(n=>{if(gp[n.id])pos[n.id]=gp[n.id]});return pos}
+const gTint=c=>c+'1f';
+function gEdges(L,pos){const ix={};L.forEach(n=>ix[n.id]=n);let E='',X='';
+  L.forEach(n=>n.links.forEach(l=>{if(!ix[l]||l===n.id)return;const a=pos[l],b=pos[n.id],x1=a[0]+GW,y1=a[1]+GH/2,x2=b[0],y2=b[1]+GH/2,dx=Math.max(50,Math.abs(x2-x1)/2),k=l+'>'+n.id,c=TC(ix[l].tags[0]),on=GSEL===k;
+    const bd=x2<x1+20?Math.max(70,Math.abs(y2-y1)/2+50):0,d=`M${x1} ${y1}C${x1+dx} ${y1+bd} ${x2-dx} ${y2+bd} ${x2} ${y2}`;E+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${on?3.5:2}" stroke-opacity="${on?1:.75}"/><path class="gh" data-k="${k}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/>`;
+    if(on){const mx=(x1+3*(x1+dx)+3*(x2-dx)+x2)/8,my=(y1+y2)/2+.75*bd;X=`<g class="gx" data-k="${k}" transform="translate(${mx} ${my})"><circle r="13" fill="#fff" stroke="#b8402e" stroke-width="2"/><path d="M-5 -5L5 5M5 -5L-5 5" stroke="#b8402e" stroke-width="2.5"/><text y="30" text-anchor="middle" fill="#b8402e" font-weight="700">연결 끊기</text></g>`}}));
+  return E+X}
 function graph(L){
   if(!L.length)return'<div class="win"><div class="tb">연결 지도</div><div class="empty">노트가 없어요.</div></div>';
-  // tech-tree layout: a note sits one column right of the notes it links to (cycles cut, depth capped)
-  const ix={},lv={},seen={};L.forEach(n=>ix[n.id]=n);
-  const lev=n=>{if(lv[n.id]!=null)return lv[n.id];if(seen[n.id])return 0;seen[n.id]=1;let v=0;n.links.forEach(l=>{if(ix[l]&&l!==n.id)v=Math.max(v,lev(ix[l])+1)});return lv[n.id]=Math.min(v,7)};
-  L.forEach(lev);const cols=[];L.forEach(n=>(cols[lv[n.id]]=cols[lv[n.id]]||[]).push(n));
-  const CW=200,CH=52,GX=64,GY=16,P=28,pos={},row={};
-  cols.forEach((cl,i)=>{cl=cl||[];cl.forEach(n=>{const ys=n.links.filter(l=>row[l]!=null).map(l=>row[l]);n._k=ys.length?ys.reduce((a,b)=>a+b)/ys.length:-1});
-    cl.sort((a,b)=>a._k-b._k||(a.tags[0]||'').localeCompare(b.tags[0]||'','ko')||a.title.localeCompare(b.title,'ko'));cl.forEach((n,j)=>{row[n.id]=j;pos[n.id]=[P+i*(CW+GX),P+j*(CH+GY)];delete n._k})});
-  const W=P*2+cols.length*(CW+GX)-GX,H=P*2+Math.max(...cols.map(c=>(c||[]).length))*(CH+GY)-GY;let E='';
-  L.forEach(n=>n.links.forEach(l=>{if(!ix[l]||l===n.id)return;const a=pos[l],b=pos[n.id],y1=a[1]+CH/2,y2=b[1]+CH/2;
-    if(lv[l]<lv[n.id]){const x1=a[0]+CW,x2=b[0],mx=x2-GX/2;E+=`<path d="M${x1} ${y1}H${mx}V${y2}H${x2}" stroke="${TC(ix[l].tags[0])}"/>`}
-    else E+=`<path d="M${a[0]+CW} ${y1}H${a[0]+CW+24}V${y2}H${b[0]+CW}" stroke="#8d8676" stroke-dasharray="4 4"/>`}));
-  const SC=['#9b7b55','#f0c02a','#6fcf4f'];
-  const N=L.map(n=>{const[x,y]=pos[n.id],t=n.title.length>11?n.title.slice(0,11)+'…':n.title,tg=n.tags[0]?n.tags[0].split('/').pop():'',c=TC(n.tags[0]);
-    return`<g class="gn" transform="translate(${x} ${y})" onclick="openNote('${n.id}')"><rect x="4" y="4" width="${CW}" height="${CH}" fill="rgba(0,0,0,.25)"/><rect class="gb" width="${CW}" height="${CH}" fill="#fff" stroke="#1d2027" stroke-width="2"/>
-      <rect x="1" y="1" width="8" height="${CH-2}" fill="${c}"/><rect x="${CW-62}" y="1" width="61" height="18" fill="${c}"/><text x="${CW-31}" y="14" text-anchor="middle" fill="#fff">${esc(tg.length>5?tg.slice(0,5):tg)||'—'}</text>
-      <text x="16" y="34" fill="#1d2027" font-weight="700">${esc(t)}</text><rect x="16" y="40" width="8" height="8" fill="${SC[n.status]}" stroke="#1d2027" stroke-width="2"/><text x="30" y="48" fill="#6d6759">${ST[n.status]}</text></g>`}).join('');
-  return`<div class="win"><div class="tb">연결 지도<span class="sp"></span>${L.length}개</div><div class="gwrap" data-w="${W}" data-h="${H}"><svg width="100%" height="100%" shape-rendering="crispEdges" style="display:block;font:12px Galmuri11,monospace"><g id="gv"><g fill="none" stroke-width="2">${E}</g>${N}</g></svg>
-    <div class="gzm pn"><button class="btn" aria-label="확대" onclick="gZ(1.25)">+</button><button class="btn" aria-label="축소" onclick="gZ(.8)">−</button><button class="btn" aria-label="전체 보기" onclick="gFit()">□</button></div></div></div>
-    <p class="note">끌어서 이동, 두 손가락이나 휠로 확대·축소해요. 노트를 연결하면 연결한 노트가 오른쪽 칸에 이어져요. 왼쪽 띠 색은 분류, 네모는 상태예요. 점선은 서로 이어진 노트예요.</p>`;
+  const pos=gPos(L),SC=['#9b7b55','#d9a20f','#3f8a3c'];
+  const N=L.map(n=>{const[x,y]=pos[n.id],t=n.title.length>14?n.title.slice(0,14)+'…':n.title,tg=n.tags[0]?n.tags[0].split('/').pop():'미분류',c=TC(n.tags[0]),tw=Math.min(118,tg.length*12+30);
+    return`<g class="gn" data-id="${n.id}" transform="translate(${x} ${y})"><rect x="0" y="3" width="${GW}" height="${GH}" rx="12" fill="#000" opacity=".06"/><rect class="gb" width="${GW}" height="${GH}" rx="12" fill="#fff" stroke="#ddd8cc"/>
+      <rect x="10" y="10" width="${tw}" height="22" rx="7" fill="${gTint(c)}"/><circle cx="21" cy="21" r="4" fill="${c}"/><text x="31" y="25.5" fill="${c}" font-weight="700">${esc(tg.length>7?tg.slice(0,7)+'…':tg)}</text>
+      <circle cx="${GW-18}" cy="21" r="5" fill="${SC[n.status]}"/><text x="${GW-28}" y="25.5" text-anchor="end" fill="#8a8476">${ST[n.status]}</text>
+      <text x="12" y="54" fill="#1d2027" font-weight="700" font-size="13">${esc(t)}</text>
+      <circle cx="0" cy="${GH/2}" r="5" fill="#fff" stroke="#b9b3a5" stroke-width="2"/><g class="gpo" data-id="${n.id}"><circle cx="${GW}" cy="${GH/2}" r="16" fill="transparent"/><circle cx="${GW}" cy="${GH/2}" r="6" fill="${c}" stroke="#fff" stroke-width="2"/></g></g>`}).join('');
+  return`<div class="win"><div class="tb">연결 지도<span class="sp"></span>${L.length}개</div><div class="gwrap"><svg width="100%" height="100%" style="display:block;font:12px Galmuri11,monospace"><g id="gv"><g id="ge">${gEdges(L,pos)}</g><path id="gtmp" fill="none" stroke="#5b3fd6" stroke-width="2.5" stroke-dasharray="6 5"/><g id="gns">${N}</g></g></svg>
+    <div class="gzm pn"><button class="btn" aria-label="확대" onclick="gZ(1.25)">+</button><button class="btn" aria-label="축소" onclick="gZ(.8)">−</button><button class="btn" aria-label="전체 보기" onclick="gFit()">□</button><button class="btn" aria-label="자동 정렬" title="자동 정렬" onclick="D.gp={};save();render();gFit()">↺</button></div></div></div>
+    <p class="note">카드 오른쪽 점을 다른 카드로 끌어다 놓으면 연결, 선을 누르고 ×를 누르면 연결이 끊어져요. 카드는 끌어서 옮기고, 빈 곳을 끌면 화면 이동, 두 손가락·휠로 확대해요. ↺는 자동 정렬.</p>`;
 }
+const gApply=()=>{const g=$('#gv'),b=$('.gwrap');if(!g||!GV)return;g.setAttribute('transform',`translate(${GV.x} ${GV.y}) scale(${GV.s})`);b.style.backgroundSize=`${18*GV.s*(GV.s<.7?2:1)}px ${18*GV.s*(GV.s<.7?2:1)}px`;b.style.backgroundPosition=`${GV.x}px ${GV.y}px`};
+function gFit(){const b=$('.gwrap');if(!b)return;const r=b.getBoundingClientRect(),P=Object.values(gPos(list()));if(!P.length)return;
+  const x0=Math.min(...P.map(p=>p[0]))-30,y0=Math.min(...P.map(p=>p[1]))-30,W=Math.max(...P.map(p=>p[0]))+GW+30-x0,H=Math.max(...P.map(p=>p[1]))+GH+30-y0;
+  const f=Math.min(1,r.width/W,r.height/H),m=innerWidth<=720?.55:.4,s=Math.max(f,m);GV={s,x:f<m?-x0*s:(r.width-W*s)/2-x0*s,y:f<m?-y0*s:(r.height-H*s)/2-y0*s};gApply()}
+function gZ(f,px,py){const b=$('.gwrap');if(!b||!GV)return;const r=b.getBoundingClientRect();px=px??r.width/2;py=py??r.height/2;const ns=Math.max(.2,Math.min(3,GV.s*f));GV.x=px-(px-GV.x)*ns/GV.s;GV.y=py-(py-GV.y)*ns/GV.s;GV.s=ns;gApply()}
+function gLink(a,b){const n=D.notes.find(x=>x.id===b);if(!n||a===b)return;if(n.links.includes(a)){GSEL=a+'>'+b}else{n.links.push(a);n.u=Date.now();GSEL=null;save()}render()}
+function gUnlink(k){const[a,b]=k.split('>'),n=D.notes.find(x=>x.id===b);if(n){n.links=n.links.filter(l=>l!==a);n.u=Date.now();save()}GSEL=null;render()}
+function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.height=Math.max(300,innerHeight-b.getBoundingClientRect().top-(dk?dk.offsetHeight+28:24))+'px';if(!GV)gFit();else gApply();
+  const P=new Map(),L=list();let mode=null,mv=0,ld=0,dn=null,src=null,start=null;
+  const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},w=p=>[(p[0]-GV.x)/GV.s,(p[1]-GV.y)/GV.s];
+  b.onpointerdown=e=>{if(e.target.closest('.gzm'))return;const p=xy(e);P.set(e.pointerId,p);if(P.size>1){mode='pinch';ld=0;return}mv=0;start=p;
+    const x=e.target.closest('.gx'),po=e.target.closest('.gpo'),h=e.target.closest('.gh'),g=e.target.closest('.gn');
+    if(x){mode='x';dn=x.dataset.k}else if(po){mode='link';src=po.dataset.id}else if(g){mode='node';dn=g;const t=g.getAttribute('transform').match(/[-\d.]+/g);dn._o=[+t[0],+t[1]]}else if(h){mode='edge';dn=h.dataset.k}else mode='pan';
+    b.setPointerCapture(e.pointerId)};
+  b.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);P.set(e.pointerId,n);mv+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);
+    if(mode==='pinch'&&P.size>1){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(ld)gZ(d/ld,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);ld=d;return}
+    if(mode==='pan'){GV.x+=n[0]-o[0];GV.y+=n[1]-o[1];gApply()}
+    else if(mode==='node'&&mv>4){const q=[dn._o[0]+(n[0]-start[0])/GV.s,dn._o[1]+(n[1]-start[1])/GV.s];dn.setAttribute('transform',`translate(${q[0]} ${q[1]})`);(D.gp=D.gp||{})[dn.dataset.id]=[Math.round(q[0]),Math.round(q[1])];$('#ge').innerHTML=gEdges(L,gPos(L))}
+    else if(mode==='link'){const a=gPos(L)[src],q=w(n),x1=a[0]+GW,y1=a[1]+GH/2,dx=Math.max(50,Math.abs(q[0]-x1)/2);$('#gtmp').setAttribute('d',`M${x1} ${y1}C${x1+dx} ${y1} ${q[0]-dx} ${q[1]} ${q[0]} ${q[1]}`)}};
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size)return;const m=mode;mode=null;if(m==='pinch')return;
+    if(m==='node'){if(mv<=4)openNote(dn.dataset.id);else save()}
+    else if(m==='link'){$('#gtmp').setAttribute('d','');const t=document.elementFromPoint(e.clientX,e.clientY),g=t&&t.closest('.gn');if(g)gLink(src,g.dataset.id)}
+    else if(m==='edge'&&mv<=6){GSEL=GSEL===dn?null:dn;$('#ge').innerHTML=gEdges(L,gPos(L))}
+    else if(m==='x'&&mv<=6)gUnlink(dn);
+    else if(m==='pan'&&mv<=6&&GSEL){GSEL=null;$('#ge').innerHTML=gEdges(L,gPos(L))}};
+  b.onpointerup=up;b.onpointercancel=e=>{P.delete(e.pointerId);if(!P.size){mode=null;$('#gtmp')&&$('#gtmp').setAttribute('d','')}};
+  b.onwheel=e=>{e.preventDefault();const p=xy(e);gZ(e.deltaY<0?1.15:1/1.15,p[0],p[1])}}
 function openNote(id){
   delArm=false;
   const n=id?D.notes.find(x=>x.id===id):{id:'',title:'',date:'',status:0,tags:[],body:'',links:[]};
