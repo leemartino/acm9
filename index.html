@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160043">
+<meta name="build" content="202612160050">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,10 +11,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니 노트</title>
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160043" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160050" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160043) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160043) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160050) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160050) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -194,7 +194,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160043';
+const BUILD='202612160050';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -348,16 +348,16 @@ function openData(){
   <textarea id="dx" rows="9" aria-label="노트 데이터">${esc(JSON.stringify(D))}</textarea>
   <div class="row"><button class="btn p" onclick="impData()">불러오기(바꾸기)</button><button class="btn" onclick="impData(1)">합치기</button><button class="btn" onclick="cpData()">전체 선택</button><button class="btn" onclick="dlData()">파일로 저장</button><label class="btn upl">파일 불러오기<input type="file" accept=".json,application/json" hidden onchange="upData(this)"></label></div><div class="hint" id="dmsg"></div>
   <hr><b>기기 간 자동 동기화 (GitHub)</b>
-  <p class="hint">노트를 비공개 GitHub 레포의 파일 하나에 자동으로 저장하고, 다른 기기에서 열면 받아 와요. 새 기기에서는 여기에 한 번만 입력하면 돼요. 토큰은 이 브라우저에만 저장돼요.</p>
-  <label for="sy-r">비공개 레포 (계정/이름)</label><input id="sy-r" value="${esc(SY.repo||OB.repo||'')}" placeholder="계정/레포">
-  <label for="sy-t">쓰기 토큰 (Contents: Read and write)</label><input id="sy-t" type="password" autocomplete="off" placeholder="${SY.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
-  <div class="row"><button class="btn p" onclick="sySave()">저장하고 동기화</button>${SY.token?'<button class="btn d" onclick="syOff()">동기화 끄기</button>':''}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
+  <p class="hint">노트를 비공개 레포의 mininote.json 하나에 자동 저장하고, 다른 기기에서 열면 받아 와요. 비워 두면 아래 옵시디언 레포와 토큰을 그대로 써요(그 토큰 권한을 Contents: Read and write로 바꿔 주세요). 토큰은 이 브라우저에만 저장돼요.</p>
+  <label for="sy-r">비공개 레포 (계정/이름)</label><input id="sy-r" value="${esc(SY.repo||'')}" placeholder="${esc(OB.repo||'계정/레포')} (옵시디언과 같이)">
+  <label for="sy-t">쓰기 토큰 (비우면 옵시디언 토큰 사용)</label><input id="sy-t" type="password" autocomplete="off" placeholder="${SY.token?'저장됨 · 바꾸려면 새로 입력':OB.token?'옵시디언 토큰 사용 중':'github_pat_...'}">
+  <div class="row"><button class="btn p" onclick="sySave()">저장하고 동기화</button>${syC().token?'<button class="btn d" onclick="syOff()">동기화 끄기</button>':''}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
   <hr><b>옵시디언 연결</b>
   <p class="hint">GitHub에 올라간 옵시디언 볼트의 폴더를 읽어 와요. 토큰은 이 브라우저에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
   <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" value="${esc(OB.repo||'leemartino/obsvault')}">
   <label for="ob-f">읽을 폴더</label><input id="ob-f" value="${esc(OB.folder||'vault')}">
   <label for="ob-c">큰 분류 이름</label><input id="ob-c" value="${esc(OB.cat||'12월면접')}">
-  <label for="ob-t">읽기 전용 토큰 (Contents: Read-only)</label><input id="ob-t" type="password" autocomplete="off" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
+  <label for="ob-t">토큰 (동기화도 쓰려면 Contents: Read and write)</label><input id="ob-t" type="password" autocomplete="off" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
   <div class="row"><button class="btn p" onclick="obSave()">저장하고 불러오기</button>${OB.token?'<button class="btn d" onclick="obOff()">연결 끊기</button>':''}</div><div class="hint" id="obmsg">${esc(OB.msg||'')}</div></div></div>`;
   $('#m').classList.add('show');
 }
@@ -376,11 +376,11 @@ let OB={};try{OB=JSON.parse(localStorage.getItem('mininote-ob')||'{}')}catch(e){
 const obStore=()=>{try{localStorage.setItem('mininote-ob',JSON.stringify(OB))}catch(e){}};
 function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');OB.cat=$('#ob-c').value.trim();
   const t=$('#ob-t').value.trim();if(t)OB.token=t;if(!OB.token||!/^[\w.-]+\/[\w.-]+$/.test(OB.repo)){$('#obmsg').textContent='레포와 토큰을 확인해 주세요.';return}
-  obStore();$('#obmsg').textContent='불러오는 중…';obSync(true)}
+  obStore();$('#obmsg').textContent='불러오는 중…';obSync(true);sySync()}
 // ---- cross-device sync: own notes live in <repo>/mininote.json; merge per note by edit time (n.u), deletions by tombstone (D.del)
 let SY={};try{SY=JSON.parse(localStorage.getItem('mininote-sync')||'{}')}catch(e){}
 const syStore=()=>{try{localStorage.setItem('mininote-sync',JSON.stringify(SY))}catch(e){}},SYF='mininote.json';
-const syMsg=t=>{SY.msg=t;syStore();const m=$('#symsg');if(m)m.textContent=t};
+const syC=()=>SY.off?{}:SY.token?SY:{repo:OB.repo,token:OB.token},syMsg=t=>{SY.msg=t;syStore();const m=$('#symsg');if(m)m.textContent=t};
 const syBody=()=>JSON.stringify({notes:D.notes.filter(n=>!/^ob/.test(n.id)),del:D.del||{},tagLib:D.tagLib||[],seed:D.seed,city:D.city});
 function syMerge(r){const del=Object.assign({},r.del||{},D.del||{});for(const k in r.del||{})del[k]=Math.max(del[k],r.del[k]);
   const by=new Map();[...(r.notes||[]),...D.notes.filter(n=>n.u||!/^a[123]$/.test(n.id))].forEach(n=>{const o=by.get(n.id);if(!o||(n.u||0)>(o.u||0))by.set(n.id,n)});
@@ -388,9 +388,9 @@ function syMerge(r){const del=Object.assign({},r.del||{},D.del||{});for(const k 
   if(r.seed!=null&&D.seed==null)D.seed=r.seed;if(r.city!=null&&D.city==null)D.city=r.city;D=mig(D)}
 const b64e=t=>{let s='';new TextEncoder().encode(t).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 let syT=0,syBusy=null;
-function syPush(){if(!SY.token||!SY.repo)return;clearTimeout(syT);syT=setTimeout(()=>sySync(),1500)}
-async function sySync(){if(!SY.token||!SY.repo)return;if(syBusy)return syBusy;
-  syBusy=(async()=>{const H={Authorization:'Bearer '+SY.token,'X-GitHub-Api-Version':'2022-11-28'},url='https://api.github.com/repos/'+SY.repo+'/contents/'+SYF;
+function syPush(){if(!syC().token||!syC().repo)return;clearTimeout(syT);syT=setTimeout(()=>sySync(),1500)}
+async function sySync(){const C=syC();if(!C.token||!C.repo)return;if(syBusy)return syBusy;
+  syBusy=(async()=>{const H={Authorization:'Bearer '+C.token,'X-GitHub-Api-Version':'2022-11-28'},url='https://api.github.com/repos/'+C.repo+'/contents/'+SYF;
   try{for(let k=0;k<2;k++){
       const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});let sha;
       if(g.ok){const j=await g.json();sha=j.sha;if(sha!==SY.sha){const before=JSON.stringify(D.notes);syMerge(JSON.parse(b64d(j.content)));if(JSON.stringify(D.notes)!==before){try{localStorage.setItem('mininote',JSON.stringify(D))}catch(e){}render()}}}
@@ -402,9 +402,9 @@ async function sySync(){if(!SY.token||!SY.repo)return;if(syBusy)return syBusy;
     SY.at=Date.now();syMsg('동기화됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}
   catch(e){syMsg(e===401||e===403?'토큰 권한을 확인해 주세요 (Contents: Read and write).':e===404?'레포를 찾을 수 없어요.':'동기화 실패 · 다음에 다시 시도해요.')}
   finally{syBusy=null}})();return syBusy}
-function sySave(){const r=$('#sy-r').value.trim(),t=$('#sy-t').value.trim();if(t)SY.token=t;SY.repo=r;SY.sha=SY.last='';
-  if(!SY.token||!/^[\w.-]+\/[\w.-]+$/.test(r)){syMsg('레포와 토큰을 확인해 주세요.');return}syStore();syMsg('동기화 중…');sySync()}
-function syOff(){SY={};syStore();closeM()}
+function sySave(){const r=$('#sy-r').value.trim(),t=$('#sy-t').value.trim();if(t)SY.token=t;if(r)SY.repo=r;if(SY.token&&!SY.repo)SY.repo=OB.repo;SY.off=0;SY.sha=SY.last='';const C=syC();
+  if(!C.token||!/^[\w.-]+\/[\w.-]+$/.test(C.repo||'')){syMsg('레포와 토큰을 확인해 주세요.');return}syStore();syMsg('동기화 중…');sySync()}
+function syOff(){SY={off:1};syStore();closeM()}
 function obOff(){OB={};obStore();closeM();render()}
 function obParse(path,raw){
   const rel=path.slice(OB.folder?OB.folder.length+1:0),parts=rel.split('/'),title=parts.pop().replace(/\.md$/,'');
