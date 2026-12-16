@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160715">
+<meta name="build" content="202612160716">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160715">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160716">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -274,7 +274,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160715';
+const BUILD='202612160716';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -851,13 +851,20 @@ const TS=[['느티나무','vase',10,7,21,['#25471f','#33632a','#4b8237','#6fa44c
 function treeSpr(v){return spr('t'+v,32,46,x=>{const R=rng(v*31+7),[,sh,rx,ry,cy,P,tk,fl]=TS[v]||TS[0],G=44,X=16;
   const trunk=(x0,y0,w)=>{x.fillStyle=K(tk);x.fillRect(x0,y0,w,G-y0);x.fillStyle=K(tk,.7);x.fillRect(x0+w-1,y0,1,G-y0)};
   // layered pixel crown inside an ellipse: dark underside, mid, lit upper-left, speckles, blossoms
-  // crown: ragged-edged ellipse silhouette, then leaf clumps lit from the upper left with dark undersides, highlights and speckles
-  const ell=(cx,cy,rx,ry,col,j)=>{x.fillStyle=col;for(let dy=-ry;dy<=ry;dy+=PX){const w=rx*Math.sqrt(Math.max(0,1-(dy/ry)**2))+(j?(R()-.5)*1.2:0);if(w>0)x.fillRect(Math.round((cx-w)*RES)/RES,cy+dy,Math.round(w*2*RES)/RES,PX)}};
-  const crown=(cx,cy,rx,ry)=>{ell(cx+.8,cy+1,rx,ry,K(P[0]),1);ell(cx,cy,rx-.4,ry-.4,K(P[1]),1);
-    const n=Math.max(5,rx*ry/5|0),C=[];for(let i=0;i<n;i++){const a=R()*6.28,q=Math.sqrt(R())*.8;C.push([cx+Math.cos(a)*q*(rx-1.5),cy+Math.sin(a)*q*(ry-1.5),1.6+R()*Math.min(2.2,Math.min(rx,ry)*.35)])}
-    C.sort((p,q)=>p[1]-q[1]);C.forEach(([a,b,r])=>{disk(x,a+.5,b+.8,r,K(P[0]));disk(x,a,b,r-.3,K((a-cx)/rx+(b-cy)/ry<.2?P[2]:P[1]))});
-    C.forEach(([a,b,r])=>{if((a-cx)/rx+(b-cy)/ry<-.3)disk(x,a-.6,b-.7,Math.max(.6,r-1.4),K(P[3]))});
-    for(let i=0;i<rx*ry/2;i++){const a=R()*6.28,q=Math.sqrt(R());x.fillStyle=K(P[R()<.5?0:2]);x.fillRect(Math.round((cx+Math.cos(a)*q*rx*.9)*RES)/RES,Math.round((cy+Math.sin(a)*q*ry*.88)*RES)/RES,PX,PX)}
+  // crown: not one blob but leaf clumps; each clump is dozens of 1–3-texel leaves lit from the upper left (clump-local + whole-crown light),
+  // drawn back to front so near clumps overlap far ones; ragged outline and gaps where branches show through
+  const LEAF=[[[0,0]],[[0,0],[1,0]],[[0,0],[1,1]],[[0,0],[0,1]],[[0,0],[1,0],[0,1]],[[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,1]]],
+    snap=v=>Math.round(v*RES)/RES,leaf=(px,py,col)=>{x.fillStyle=col;LEAF[R()*LEAF.length|0].forEach(([u,v])=>x.fillRect(snap(px)+u*PX,snap(py)+v*PX,PX,PX))};
+  // one clump: shaded underside, then leaves sorted dark→light (flat squashes it vertically, g = light from its place in the crown)
+  const clump=(qx,qy,rc,flat,g)=>{for(let i=0;i<rc*rc*7;i++){const a=R()*6.28,d=Math.sqrt(R())*rc*1.05;leaf(qx+Math.cos(a)*d+.4,qy+Math.sin(a)*d*flat+.5,K(P[0]))}
+    const Lv=[];for(let i=0;i<rc*rc*10;i++){const a=R()*6.28,d=Math.pow(R(),.7)*rc,ox=Math.cos(a)*d,oy=Math.sin(a)*d*flat;Lv.push([qx+ox,qy+oy,g-(ox/rc)*.5-(oy/rc/flat)*.7+(R()-.5)*.55+(d>rc*.85?-.2:0)])}
+    Lv.sort((p,q)=>p[2]-q[2]).forEach(([px,py,l])=>leaf(px,py,K(P[l<-.55?0:l<-.05?1:l<.45?2:3])))};
+  const crown=(cx,cy,rx,ry)=>{const ph=R()*6.28,wob=a=>.86+.14*Math.sin(a*3+ph)+.06*Math.sin(a*7+ph*2);
+    x.fillStyle=K(tk||'#4a3220',.85);for(let i=0;i<5;i++){const a=-Math.PI/2+(R()-.5)*2.4,ex=cx+Math.cos(a)*rx*.7,ey=cy+Math.sin(a)*ry*.6;for(let t=0;t<=1;t+=.06)x.fillRect(snap(cx+(ex-cx)*t),snap(cy+ry*.6+(ey-cy-ry*.6)*t),PX,PX)}
+    const M=Math.max(7,rx*ry/3.5|0),Cl=[];for(let i=0;i<M;i++){const a=R()*6.28,q=Math.sqrt(R())*.78*wob(a),rc=1.6+R()*Math.min(2.4,Math.min(rx,ry)*.4);Cl.push([cx+Math.cos(a)*q*(rx-rc*.6),cy+Math.sin(a)*q*(ry-rc*.6),rc])}
+    Cl.sort((p,q)=>p[1]-q[1]).forEach(([qx,qy,rc])=>clump(qx,qy,rc,.85,-(qx-cx)/rx*.45-(qy-cy)/ry*.55));
+    // stray leaves past the edge break the silhouette
+    for(let i=0;i<rx*2;i++){const a=R()*6.28,q=.92+R()*.18;leaf(cx+Math.cos(a)*rx*q*wob(a),cy+Math.sin(a)*ry*q*wob(a),K(P[a>3.3&&a<5.8?2:1]))}
     if(fl)for(let i=0;i<rx*ry/4;i++){const a=R()*6.28,q=Math.sqrt(R()),px=Math.round((cx+Math.cos(a)*q*rx*.85)*RES)/RES,py=Math.round((cy+Math.sin(a)*q*ry*.8)*RES)/RES;x.fillStyle=K(fl,.97);x.fillRect(px,py,PX,v===19?1:PX);if(R()<.4){x.fillStyle=K(fl,.82);x.fillRect(px+PX,py+PX,PX,PX)}}
     if(SNOW){x.fillStyle=K(SNC);for(let i=0;i<rx*3;i++){const a=R()*Math.PI,q=R()*(rx-1);x.fillRect(cx-2+Math.cos(a)*q|0,cy-2-Math.sin(a)*q*ry/rx*.9|0,2,1)}}};
   if(sh==='palm'){x.translate(4,15);x.fillStyle=K('#8a6a44');for(let i=0;i<16;i++)x.fillRect(11+(i>10?1:0),12+i,2,1);
@@ -866,8 +873,8 @@ function treeSpr(v){return spr('t'+v,32,46,x=>{const R=rng(v*31+7),[,sh,rx,ry,cy
       x.fillStyle=K(P[1]);x.fillRect(X-w,y,w,1);x.fillStyle=K(P[0]);x.fillRect(X,y,w,1);if(w>2){x.fillStyle=K(P[2]);x.fillRect(X-w,y,Math.ceil(w*.4),1)}if(w>4&&R()<.3){x.fillStyle=K(P[3]);x.fillRect(X-w+1,y,1,1)}if(SNOW&&y%4===1){x.fillStyle=K(SNC);x.fillRect(X-w,y,w+1,1)}}}
   else if(sh==='pine'){let tx=X;for(let y=G;y>15;y--){if(y%6===0)tx+=R()<.5?-1:1;x.fillStyle=K(tk);x.fillRect(tx-1,y,2,1);x.fillStyle=K(tk,.7);x.fillRect(tx,y,1,1)}
     const pads=[[X+(R()*6-3|0),15,rx*.8],[X-5,21,rx*.62],[X+5,25,rx*.66],[X-3,30,rx*.5]];
-    // each pad: a row of small overlapping discs (dark under, lit top-left), like the cloud-shaped foliage of Korean pines
-    pads.forEach(([a,b,w])=>{const D=[];for(let u=-w+2;u<=w-2;u+=2.2)D.push([a+u|0,b+(R()*2-1|0),2+R()*1.4|0]);D.forEach(([p,q,r])=>disk(x,p+1,q+1,r,K(P[0])));D.forEach(([p,q,r])=>disk(x,p,q,r-.5,K(P[1])));D.forEach(([p,q,r])=>disk(x,p-1,q-1,Math.max(1,r-1.5),K(P[2])));D.forEach(([p,q,r])=>R()<.6&&x.fillRect&&(x.fillStyle=K(P[3]),x.fillRect(p-1,q-2,1,PX)))});
+    // each pad: a flat row of leaf clumps, like the cloud-shaped foliage of Korean pines
+    pads.forEach(([a,b,w])=>{for(let u=-w+2.5;u<=w-2.5;u+=2.4)clump(a+u,b+(R()*2-1),2.4+R(),.55,-u/w*.3+.1)});
     if(SNOW){x.fillStyle=K(SNC);pads.forEach(([a,b,w])=>x.fillRect(a-w*.6|0,b-4,w*1.2|0,1))}}
   else if(sh==='weep'){trunk(X-1,cy+2,2);crown(X,cy,rx,ry);
     for(let i=0;i<rx*4;i++){const sx=X-rx+R()*rx*2|0,sy=cy+(R()*ry*.5|0),L=8+R()*14|0;for(let k=0;k<L;k++){x.fillStyle=K(P[k<L*.4?2:k<L*.8?1:0]);x.fillRect(sx+(sx<X?-k/6:k/6)|0,sy+k,1,1)}}}
