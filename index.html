@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160552">
+<meta name="build" content="202612160604">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160552">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160604">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -99,7 +99,7 @@ table{border-collapse:collapse;width:100%;min-width:600px;font-size:13px}
 th,td{text-align:left;padding:7px 16px;vertical-align:middle}
 th{font-weight:500;font-size:11px;color:var(--sub);border-bottom:1px solid var(--sep)}
 tr.r{cursor:pointer}tr.r:nth-child(odd) td{background:rgba(120,120,128,.045)}tr.r:hover td{background:var(--accs)}
-td.t{font-weight:500;padding-left:calc(16px + var(--d,0) * 22px)}
+td.t{font-weight:500;padding-left:calc(16px + var(--d,0) * 28px)}
 .tw{display:inline-block;width:9px;height:9px;margin:0 7px 3px -14px;border-left:1.5px solid var(--ter);border-bottom:1.5px solid var(--ter);border-bottom-left-radius:3px;vertical-align:middle}
 .kc{display:inline-block;margin-left:8px;padding:0 7px;border-radius:999px;background:var(--fill);color:var(--sub);font-size:11px;font-weight:600;line-height:18px}
 .st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -130,7 +130,7 @@ td.t{font-weight:500;padding-left:calc(16px + var(--d,0) * 22px)}
 .day{margin-top:12px;padding:14px 16px}
 .day>b{font-size:15px;font-weight:600}
 .day .cd{margin-top:8px;box-shadow:none;background:var(--col)}
-.gwrap{position:relative;height:clamp(340px,calc(100dvh - 260px),760px);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bg) radial-gradient(var(--ter) .9px,transparent 1.2px) 0 0/20px 20px;border-top:1px solid var(--sep)}
+.gwrap{position:relative;height:clamp(340px,calc(100dvh - 260px),760px);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--bg) radial-gradient(var(--ter) .9px,transparent 1.2px) 0 0/20px 20px;border-top:1px solid var(--sep)}
 .gn{cursor:grab}.gb{fill:var(--panel);stroke:var(--sep)}.gsh{fill:rgba(0,0,0,.07)}.gn:hover .gb{stroke:var(--acc);stroke-width:1.5}
 .gt{fill:var(--ink);font-weight:600;font-size:14px}.gs,.gk{fill:var(--sub)}.gk{font-size:11px}.gin{fill:var(--panel);stroke:var(--ter);stroke-width:1.5}.gout{stroke:var(--panel);stroke-width:2.5}.gxb{fill:var(--panel);stroke:var(--red);stroke-width:1.5}
 .gtree{fill:none;stroke:var(--ter);stroke-width:2}.gtd{fill:var(--ter)}
@@ -238,7 +238,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
   main{padding-bottom:calc(90px + var(--sab))}
   .board{grid-template-columns:repeat(3,86%);scroll-snap-type:x mandatory}.col{scroll-snap-align:center}
   table{min-width:0}.hd{display:none}
-  tr.r{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:10px 16px 10px calc(16px + var(--d,0) * 18px);border-top:1px solid var(--sep);position:relative}
+  tr.r{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:10px 16px 10px calc(16px + var(--d,0) * 26px);border-top:1px solid var(--sep);position:relative}
   tr.r:nth-child(odd) td{background:none}
   tr.r::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:2px solid var(--ter);border-top:2px solid var(--ter);transform:translateY(-50%) rotate(45deg)}
   tr.r td{border:0;padding:0;color:var(--sub);font-size:13px}tr.r td.t{flex-basis:100%;color:var(--ink);font-size:16px;padding:0 20px 0 0}tr.r td:last-child{display:none}
@@ -274,7 +274,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160552';
+const BUILD='202612160604';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -339,7 +339,7 @@ const tgs=n=>n.tags.map(t=>'#'+esc(t)).join(' ');
 function tbl(L){
   if(!L.length)return'<div class="win"><div class="tb">노트 목록</div><div class="empty">노트가 없어요. 아래 + 새 노트로 첫 건물을 지어 보세요.</div></div>';
   return`<div class="win"><div class="tb">노트 목록<span class="sp"></span>${L.length}개</div><div class="scroll"><table><tr class="hd"><th>제목</th><th>구분</th><th>완료일</th><th>상태</th><th>태그</th><th>연결</th></tr>`+
-  tree(vis(L)).map(([n,d])=>`<tr class="r${d?' sub':''}" onclick="openNote('${n.id}')"><td class="t" style="--d:${d}">${togB(n,L)}${esc(n.title)}${kids(n.id).length?`<span class="kc" aria-label="하위 노트">${kids(n.id).length}</span>`:''}</td><td><span class="kd${n.parent?' ch':''}">${n.parent?'하위':'상위'}</span></td><td>${n.date?esc(n.date):'-'}</td><td>${stp(n.status)}</td><td>${tgs(n)}</td><td>${n.links.length+back(n.id).length}</td></tr>`).join('')+'</table></div></div>';
+  tree(vis(L)).map(([n,d])=>`<tr class="r${d?' sub':''}" style="--d:${d}" onclick="openNote('${n.id}')"><td class="t">${togB(n,L)}${esc(n.title)}${kids(n.id).length?`<span class="kc" aria-label="하위 노트">${kids(n.id).length}</span>`:''}</td><td><span class="kd${n.parent?' ch':''}">${n.parent?'하위':'상위'}</span></td><td>${n.date?esc(n.date):'-'}</td><td>${stp(n.status)}</td><td>${tgs(n)}</td><td>${n.links.length+back(n.id).length}</td></tr>`).join('')+'</table></div></div>';
 }
 function brd(L){
   const C=['#8e8e93','#ff9500','#34c759'];
@@ -453,7 +453,7 @@ function gZ(f,px,py){const b=$('.gwrap');if(!b||!GV)return;const r=b.getBounding
 function gLink(a,b){const n=D.notes.find(x=>x.id===b);if(!n||a===b)return;if(n.links.includes(a)){GSEL=a+'>'+b}else{n.links.push(a);n.u=Date.now();GSEL=null;save()}render()}
 function gUnlink(k){const[a,b]=k.split('>'),n=D.notes.find(x=>x.id===b);if(n){n.links=n.links.filter(l=>l!==a);n.u=Date.now();save()}GSEL=null;render()}
 function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.height=Math.max(300,innerHeight-b.getBoundingClientRect().top-(dk?dk.offsetHeight+28:24))+'px';if(!GV)gFit();else gApply();
-  const P=new Map(),L=list();let mode=null,mv=0,ld=0,dn=null,src=null,start=null;
+  const P=new Map(),L=vis(list());// same visible set graph() drew, or positions won't match the cardslet mode=null,mv=0,ld=0,dn=null,src=null,start=null;
   const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},w=p=>[(p[0]-GV.x)/GV.s,(p[1]-GV.y)/GV.s];
   b.onpointerdown=e=>{if(e.target.closest('.gzm'))return;const p=xy(e);P.set(e.pointerId,p);if(P.size>1){mode='pinch';ld=0;return}mv=0;start=p;
     const tg=e.target.closest('.gtg');if(tg){P.delete(e.pointerId);tog(tg.dataset.id);return}const x=e.target.closest('.gx'),po=e.target.closest('.gpo'),h=e.target.closest('.gh'),g=e.target.closest('.gn');
