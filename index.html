@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160542">
+<meta name="build" content="202612160552">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160542">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160552">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -274,7 +274,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160542';
+const BUILD='202612160552';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -613,14 +613,14 @@ function syOff(){SY={off:1};syStore();closeM()}
 function obOff(){OB={};obStore();closeM();render()}
 function obParse(path,raw){
   const rel=path.slice(OB.folder?OB.folder.length+1:0),parts=rel.split('/'),title=parts.pop().replace(/\.md$/,'');
-  let tags=[];const m=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if(m){raw=raw.slice(m[0].length);const a=m[1].match(/tags:\s*\[(.*?)\]/),b=m[1].match(/tags:\s*\r?\n((?:\s*-\s*.+\r?\n?)+)/);
+  let tags=[],up='';const m=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if(m){raw=raw.slice(m[0].length);const u=m[1].match(/^parent:\s*["']?\[\[([^\]|#]+)/m);if(u)up=u[1].trim();const a=m[1].match(/tags:\s*\[(.*?)\]/),b=m[1].match(/tags:\s*\r?\n((?:\s*-\s*.+\r?\n?)+)/);
     tags=a?a[1].split(','):b?b[1].split('\n').map(x=>x.replace(/^\s*-\s*/,'')):[];tags=tags.map(x=>x.trim().replace(/^["'#]|["']$/g,'')).filter(Boolean)}
   const links=[...raw.matchAll(/\[\[([^\]|#]+)/g)].map(x=>x[1].trim());
   let L=raw.trim().split('\n');if(L[0]&&L[0].replace(/^#+\s*/,'').trim()===title)L=L.slice(1);
   const body=L.map(l=>l.replace(/^>\s?/,'').replace(/^#+\s*/,'')).join('\n').replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(_,a,b,c)=>c||a).replace(/\*\*/g,'').trim();
   const top=[OB.cat,parts[0]].filter(Boolean).join('/');
-  return{id:'ob'+hsh(path).toString(36),title,tags:top?[top,...tags]:tags,body,links};
+  return{id:'ob'+hsh(path).toString(36),title,tags:top?[top,...tags]:tags,body,links,up};
 }
 async function obSync(show){
   if(!OB.token||!OB.repo)return;
@@ -637,7 +637,8 @@ async function obSync(show){
     const old={};D.notes.forEach(n=>old[n.id]=n);
     // carry site-side status/date over, including from the earlier one-off JSON import (iv* ids) of the same titles
     const iv={};D.notes.forEach(n=>{if(/^iv/.test(n.id))iv[n.title]=n});
-    const merged=N.map(n=>{const o=old[n.id]||iv[n.title];return Object.assign({},n,{links:n.links.map(t=>byT[t]).filter(x=>x&&x!==n.id),status:o?o.status:0,date:o?o.date:'',parent:o?o.parent||'':''})});
+    // frontmatter `parent: "[[제목]]"` wins; otherwise keep the parent set on the site
+    const merged=N.map(({up,...n})=>{const o=old[n.id]||iv[n.title];return Object.assign(n,{links:n.links.map(t=>byT[t]).filter(x=>x&&x!==n.id),status:o?o.status:0,date:o?o.date:'',parent:up&&byT[up]!==n.id?byT[up]||'':o?o.parent||'':''})});
     const keep=D.notes.filter(n=>!/^ob/.test(n.id)&&!(/^iv/.test(n.id)&&byT[n.title]));
     D.notes=[...keep,...merged];save();OB.cache=next;OB.at=Date.now();OB.msg=`옵시디언 노트 ${N.length}개 동기화됨 · ${new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`;obStore();
     if(show)closeM();render();
