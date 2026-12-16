@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160217">
+<meta name="build" content="202612160219">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,10 +13,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160217" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160219" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160217) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160217) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160219) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160219) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -205,7 +205,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160217';
+const BUILD='202612160219';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -332,8 +332,9 @@ function subBox(){const w=D.gurl&&D.gurl.replace(/^https:/,'webcals:');
     :syC().token?`<p class="hint">GitHub 비밀 Gist에 구독용 파일을 만들어요. 주소를 아는 사람만 볼 수 있어요.</p><div class="row"><button class="btn p" onclick="icsPub(true)">구독 주소 만들기</button></div>`:`<p class="hint">'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요.</p>`)+(SY.gmsg?`<div class="hint" style="color:var(--red)">${esc(SY.gmsg)}</div>`:'')+'</div>'}
 // Apple Calendar: completed notes as all-day events in an .ics file (iPhone/iPad Safari opens it straight into "Add to Calendar")
 function icsText(){const e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'),f=d=>d.replace(/-/g,''),nx=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+1);return f(iso(x))},st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
-  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mininote//KO','CALSCALE:GREGORIAN','X-WR-CALNAME:미니 노트 완료',
-    ...D.notes.filter(n=>n.status===2&&n.date).flatMap(n=>['BEGIN:VEVENT','UID:'+n.id+'@mininote','DTSTAMP:'+f(n.date)+'T000000Z','DTSTART;VALUE=DATE:'+f(n.date),'DTEND;VALUE=DATE:'+nx(n.date),'SUMMARY:'+e('✓ '+n.title),'DESCRIPTION:'+e((n.tags.map(t=>'#'+t).join(' ')+'\n'+(n.body||'')).slice(0,400)),'END:VEVENT']),'END:VCALENDAR'].join('\r\n')}
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mininote//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:미니 노트 완료','X-WR-TIMEZONE:Asia/Seoul','REFRESH-INTERVAL;VALUE=DURATION:PT15M','X-PUBLISHED-TTL:PT15M',
+    ...D.notes.filter(n=>n.status===2&&n.date).flatMap(n=>['BEGIN:VEVENT','UID:'+n.id+'@mininote','DTSTAMP:'+f(n.date)+'T000000Z','DTSTART;VALUE=DATE:'+f(n.date),'DTEND;VALUE=DATE:'+nx(n.date),'SUMMARY:'+e('✓ '+n.title),'DESCRIPTION:'+e((n.tags.map(t=>'#'+t).join(' ')+'\n'+(n.body||'')).slice(0,400)),'END:VEVENT']),'END:VCALENDAR'].map(icsFold).join('\r\n')+'\r\n'}
+function icsFold(l){const out=[];let cur='',n=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(n+b>(out.length?74:75)){out.push(cur);cur='';n=0}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}
 function icsOut(){const u=URL.createObjectURL(new Blob([icsText()],{type:'text/calendar;charset=utf-8'}));
   if(/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))location.href=u;
   else{const a=document.createElement('a');a.href=u;a.download='mininote.ics';a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
