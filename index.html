@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160050">
+<meta name="build" content="202612160056">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,10 +11,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니 노트</title>
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160050" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160056" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160050) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160050) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160056) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160056) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -105,8 +105,8 @@ td.t{font-weight:700}
 .ev{display:block;background:var(--grn);color:#fff;padding:0 4px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:1px solid var(--ink)}
 .day{margin-top:12px;padding:10px 12px}
 .day .cd{margin-top:8px}
-.gwrap{overflow:auto;background:#ece7d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23d6cfbd' d='M0 0h1v1H0z'/%3E%3C/svg%3E") 0 0/16px 16px}
-.gn{cursor:pointer}.gn:hover .gb{fill:#fffbea}
+.gwrap{position:relative;height:clamp(340px,calc(100vh - 260px),760px);height:clamp(340px,calc(100dvh - 260px),760px);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:#ece7d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23d6cfbd' d='M0 0h1v1H0z'/%3E%3C/svg%3E") 0 0/16px 16px}
+.gn{cursor:pointer}.gzm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;padding:4px}.gzm button{width:36px;height:36px;padding:0;font-size:14px;font-weight:700}.gn:hover .gb{fill:#fffbea}
 
 /* modal window */
 #m{display:none;position:fixed;inset:0;z-index:20;background:rgba(14,22,10,.55);overflow-y:auto;padding:16px}
@@ -194,7 +194,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160050';
+const BUILD='202612160056';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -239,7 +239,7 @@ function render(){
   $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="노트 도시 지도. 건물을 누르면 노트가 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
   {const N=L.length,dn=L.filter(n=>n.status===2).length,wip=L.filter(n=>n.status===1).length,lk=L.reduce((s,n)=>s+n.links.length,0),p=N?Math.round(dn/N*100):0;
    $('#hud').innerHTML=`<span>건물 <b>${N}</b></span><span>완공 <b>${p}%</b><i style="--p:${p}%"></i></span><span>공사 중 <b>${wip}</b></span><span>도로 연결 <b>${lk}</b></span>`}
-  if(view==='city')initCity();
+  if(view==='city')initCity();if(view==='graph')gInit();
 }
 const stp=s=>`<span class="st s${s}">${ST[s]}</span>`;
 const tgs=n=>n.tags.map(t=>'#'+esc(t)).join(' ');
@@ -269,6 +269,22 @@ function cal(L){
   const dl=L.filter(n=>n.date===sel);
   return h+'</div></div></div><div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')">${esc(n.title)} ${stp(n.status)}</div>`).join(''):'<div class="hint">이 날짜에 완료한 노트가 없어요.</div>')+'<div class="hint" style="margin-top:8px">할 일을 완료하면 완료한 날짜의 캘린더에 등록돼요.</div></div>';
 }
+// ---- graph board: fixed-size viewport; pan by drag, zoom by pinch / wheel / buttons (view kept while the graph's size is unchanged)
+let GV=null;
+const gApply=()=>{const g=$('#gv');if(g&&GV)g.setAttribute('transform',`translate(${GV.x} ${GV.y}) scale(${GV.s})`)};
+function gFit(){const b=$('.gwrap');if(!b)return;const r=b.getBoundingClientRect(),W=+b.dataset.w,H=+b.dataset.h,f=Math.min(1,r.width/W,r.height/H),s=Math.max(f,.4);GV={k:W+'x'+H,s,x:f<.4?0:(r.width-W*s)/2,y:f<.4?0:(r.height-H*s)/2};gApply()}
+function gZ(f,px,py){const b=$('.gwrap');if(!b||!GV)return;const r=b.getBoundingClientRect();px=px??r.width/2;py=py??r.height/2;const ns=Math.max(.2,Math.min(3,GV.s*f));GV.x=px-(px-GV.x)*ns/GV.s;GV.y=py-(py-GV.y)*ns/GV.s;GV.s=ns;gApply()}
+function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.height=Math.max(300,innerHeight-b.getBoundingClientRect().top-(dk?dk.offsetHeight+28:24))+'px';if(!GV||GV.k!==b.dataset.w+'x'+b.dataset.h)gFit();else gApply();
+  const P=new Map();let mv=0,ld=0;const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  b.onpointerdown=e=>{if(e.target.closest('.gzm'))return;P.set(e.pointerId,xy(e));if(P.size===1)mv=0;ld=0};
+  b.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);P.set(e.pointerId,n);
+    if(P.size===1){GV.x+=n[0]-o[0];GV.y+=n[1]-o[1];mv+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);if(mv>6&&!b.hasPointerCapture(e.pointerId))b.setPointerCapture(e.pointerId)}
+    else{const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(ld)gZ(d/ld,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);ld=d;mv=99}
+    gApply()};
+  const up=e=>{P.delete(e.pointerId);ld=0};b.onpointerup=up;b.onpointercancel=up;
+  // a drag must not also open the card it started on
+  b.addEventListener('click',e=>{if(mv>6){e.stopPropagation();mv=0}},true);
+  b.onwheel=e=>{e.preventDefault();const p=xy(e);gZ(e.deltaY<0?1.15:1/1.15,p[0],p[1])}}
 function graph(L){
   if(!L.length)return'<div class="win"><div class="tb">연결 지도</div><div class="empty">노트가 없어요.</div></div>';
   // tech-tree layout: a note sits one column right of the notes it links to (cycles cut, depth capped)
@@ -287,8 +303,9 @@ function graph(L){
     return`<g class="gn" transform="translate(${x} ${y})" onclick="openNote('${n.id}')"><rect x="4" y="4" width="${CW}" height="${CH}" fill="rgba(0,0,0,.25)"/><rect class="gb" width="${CW}" height="${CH}" fill="#fff" stroke="#1d2027" stroke-width="2"/>
       <rect x="1" y="1" width="8" height="${CH-2}" fill="${c}"/><rect x="${CW-62}" y="1" width="61" height="18" fill="${c}"/><text x="${CW-31}" y="14" text-anchor="middle" fill="#fff">${esc(tg.length>5?tg.slice(0,5):tg)||'—'}</text>
       <text x="16" y="34" fill="#1d2027" font-weight="700">${esc(t)}</text><rect x="16" y="40" width="8" height="8" fill="${SC[n.status]}" stroke="#1d2027" stroke-width="2"/><text x="30" y="48" fill="#6d6759">${ST[n.status]}</text></g>`}).join('');
-  return`<div class="win"><div class="tb">연결 지도<span class="sp"></span>${L.length}개</div><div class="gwrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" style="display:block;font:12px Galmuri11,monospace"><g fill="none" stroke-width="2">${E}</g>${N}</svg></div></div>
-    <p class="note">노트를 연결하면 연결한 노트가 오른쪽 칸에 이어져요. 왼쪽 띠 색은 분류, 네모는 상태예요. 점선은 서로 이어진 노트예요.</p>`;
+  return`<div class="win"><div class="tb">연결 지도<span class="sp"></span>${L.length}개</div><div class="gwrap" data-w="${W}" data-h="${H}"><svg width="100%" height="100%" shape-rendering="crispEdges" style="display:block;font:12px Galmuri11,monospace"><g id="gv"><g fill="none" stroke-width="2">${E}</g>${N}</g></svg>
+    <div class="gzm pn"><button class="btn" aria-label="확대" onclick="gZ(1.25)">+</button><button class="btn" aria-label="축소" onclick="gZ(.8)">−</button><button class="btn" aria-label="전체 보기" onclick="gFit()">□</button></div></div></div>
+    <p class="note">끌어서 이동, 두 손가락이나 휠로 확대·축소해요. 노트를 연결하면 연결한 노트가 오른쪽 칸에 이어져요. 왼쪽 띠 색은 분류, 네모는 상태예요. 점선은 서로 이어진 노트예요.</p>`;
 }
 function openNote(id){
   delArm=false;
