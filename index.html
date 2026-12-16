@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160226">
+<meta name="build" content="202612160234">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,10 +13,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160226" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160234" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160226) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160226) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160234) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160234) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -205,7 +205,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160226';
+const BUILD='202612160234';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -323,13 +323,8 @@ function evTick(){if(!EV.events)return;const now=Date.now(),td=iso(new Date()),k
     if(s-now>0&&s-now<=10*6e4&&!keep['p'+k]){keep['p'+k]=1;notify('10분 뒤 · '+e.title,evT(e)+(e.loc?' · '+e.loc:''))}
     if(s<=now&&now-s<5*6e4&&!keep['s'+k]){keep['s'+k]=1;notify('지금 시작 · '+e.title,e.loc||evT(e))}});
   NT=keep;try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(e){}}
-async function icsPub(force){const C=syC();if(!C.token||!(force||D.gid))return;const t=icsText();if(!force&&t===SY.gics)return;
-  try{const r=await fetch('https://api.github.com/gists'+(D.gid?'/'+D.gid:''),{method:D.gid?'PATCH':'POST',headers:{Authorization:'Bearer '+C.token,'X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({description:'미니노트 해낸 일 (애플 캘린더 구독용)',public:false,files:{'mininote.ics':{content:t}}})});
-    if(!r.ok)throw r.status;const j=await r.json();if(!D.gid){D.gid=j.id;D.gurl=`https://gist.githubusercontent.com/${j.owner.login}/${j.id}/raw/mininote.ics`;save()}SY.gics=t;SY.gmsg=''}
-  catch(e){SY.gmsg=e===401||e===403||e===404?'토큰에 Gists(읽기·쓰기) 권한을 추가해 주세요.':'구독 파일을 올리지 못했어요. 다음 동기화 때 다시 시도해요.'}syStore();if(force&&view==='cal')render()}
-function subBox(){const w=D.gurl&&D.gurl.replace(/^https:/,'webcal:');
-  return`<div class="win day"><b>애플 캘린더에 해낸 일 자동 등록</b>`+(D.gurl?`<p class="hint">아래를 한 번 구독해 두면, 노트를 완료할 때마다 애플 캘린더 '미니 노트 완료' 캘린더에 자동으로 들어가요.</p><div class="row"><a class="btn p" href="${esc(w)}">애플 캘린더에서 구독</a><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(D.gurl)}').then(()=>toast('주소를 복사했어요','캘린더 앱 → 구독 캘린더 추가에 붙여 넣으세요.',4000))">주소 복사</button></div>`
-    :syC().token?`<p class="hint">GitHub 비밀 Gist에 구독용 파일을 만들어요. 주소를 아는 사람만 볼 수 있어요.</p><div class="row"><button class="btn p" onclick="icsPub(true)">구독 주소 만들기</button></div>`:`<p class="hint">'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요.</p>`)+(SY.gmsg?`<div class="hint" style="color:var(--red)">${esc(SY.gmsg)}</div>`:'')+'</div>'}
+function subBox(){const n=D.notes.filter(n=>n.status===2&&n.date).length;
+  return`<div class="win day"><b>애플 캘린더에 해낸 일 자동 등록</b><p class="hint">${syC().token?`완료한 노트 ${n}개가 GitHub 동기화와 함께 올라가고, 1~2분 안에 아이폰 캘린더의 '미니 노트 완료' 캘린더에 들어가요. (처음 한 번: '데이터 옮기기' → 애플 캘린더 직접 연결)`:"'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요."}</p></div>`}
 // Apple Calendar: completed notes as all-day events in an .ics file (iPhone/iPad Safari opens it straight into "Add to Calendar")
 function icsText(){const e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'),f=d=>d.replace(/-/g,''),nx=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+1);return f(iso(x))},st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mininote//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:미니 노트 완료','X-WR-TIMEZONE:Asia/Seoul','REFRESH-INTERVAL;VALUE=DURATION:PT15M','X-PUBLISHED-TTL:PT15M',
@@ -456,8 +451,8 @@ function openData(){
   <label for="sy-r">비공개 레포 (계정/이름)</label><input id="sy-r" value="${esc(SY.repo||'')}" placeholder="${esc(OB.repo||'계정/레포')} (옵시디언과 같이)">
   <label for="sy-t">쓰기 토큰 (비우면 옵시디언 토큰 사용)</label><input id="sy-t" type="password" autocomplete="off" placeholder="${SY.token?'저장됨 · 바꾸려면 새로 입력':OB.token?'옵시디언 토큰 사용 중':'github_pat_...'}">
   <div class="row"><button class="btn p" onclick="sySave()">저장하고 동기화</button>${syC().token?'<button class="btn d" onclick="syOff()">동기화 끄기</button>':''}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
-  <hr><b>애플 캘린더 일정 불러오기</b>
-  <p class="hint">① 아이폰 캘린더 앱 → 아래 '캘린더' → 불러올 캘린더의 ⓘ → '공개 캘린더' 켜기 → '링크 공유'로 주소 복사<br>② GitHub ${esc(syC().repo||'동기화 레포')} → Settings → Secrets and variables → Actions → New repository secret: 이름 <code>ICLOUD_ICS_URL</code>, 값에 그 주소 (여러 캘린더는 줄바꿈)<br>③ 30분마다 자동으로 불러와요. 바로 확인하려면 레포의 Actions → apple-calendar → Run workflow.</p>
+  <hr><b>애플 캘린더 직접 연결</b>
+  <p class="hint">한 번만 해 두면 양방향으로 계속 맞춰져요. ① appleid.apple.com → 로그인 및 보안 → 앱 암호 → 새로 만들기 (이름: 미니노트)<br>② GitHub ${esc(syC().repo||'동기화 레포')} → Settings → Secrets and variables → Actions → New repository secret 두 개: <code>ICLOUD_USER</code> = Apple ID 이메일, <code>ICLOUD_APP_PASSWORD</code> = ①의 앱 암호<br>③ 레포의 Actions → apple-calendar → Run workflow 한 번. 이후 30분마다, 그리고 노트를 완료해 동기화될 때마다 자동으로 돌아요. 암호는 GitHub 비밀값에만 있고 이 사이트에는 저장되지 않아요.</p>
   <hr><b>옵시디언 연결</b>
   <p class="hint">GitHub에 올라간 옵시디언 볼트의 폴더를 읽어 와요. 토큰은 이 브라우저에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
   <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" value="${esc(OB.repo||'leemartino/obsvault')}">
@@ -487,11 +482,11 @@ function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.tri
 let SY={};try{SY=JSON.parse(localStorage.getItem('mininote-sync')||'{}')}catch(e){}
 const syStore=()=>{try{localStorage.setItem('mininote-sync',JSON.stringify(SY))}catch(e){}},SYF='mininote.json';
 const syC=()=>SY.off?{}:SY.token?SY:{repo:OB.repo,token:OB.token},syMsg=t=>{SY.msg=t;syStore();const m=$('#symsg');if(m)m.textContent=t};
-const syBody=()=>JSON.stringify({notes:D.notes.filter(n=>!/^ob/.test(n.id)),del:D.del||{},tagLib:D.tagLib||[],seed:D.seed,city:D.city,gid:D.gid,gurl:D.gurl});
+const syBody=()=>JSON.stringify({notes:D.notes.filter(n=>!/^ob/.test(n.id)),del:D.del||{},tagLib:D.tagLib||[],seed:D.seed,city:D.city,done:D.notes.filter(n=>n.status===2&&n.date).map(n=>({id:n.id,title:n.title,date:n.date,tags:n.tags}))});
 function syMerge(r){const del=Object.assign({},r.del||{},D.del||{});for(const k in r.del||{})del[k]=Math.max(del[k],r.del[k]);
   const by=new Map();[...(r.notes||[]),...D.notes.filter(n=>n.u||!/^a[123]$/.test(n.id))].forEach(n=>{const o=by.get(n.id);if(!o||(n.u||0)>(o.u||0))by.set(n.id,n)});
   D.notes=[...by.values()].filter(n=>!(del[n.id]>=(n.u||0)));D.del=del;D.tagLib=[...new Set([...(D.tagLib||[]),...(r.tagLib||[])])];
-  if(r.seed!=null&&D.seed==null)D.seed=r.seed;if(r.city!=null&&D.city==null)D.city=r.city;if(r.gid&&!D.gid){D.gid=r.gid;D.gurl=r.gurl}D=mig(D)}
+  if(r.seed!=null&&D.seed==null)D.seed=r.seed;if(r.city!=null&&D.city==null)D.city=r.city;D=mig(D)}
 const b64e=t=>{let s='';new TextEncoder().encode(t).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 let syT=0,syBusy=null;
 function syPush(){if(!syC().token||!syC().repo)return;clearTimeout(syT);syT=setTimeout(()=>sySync(),1500)}
@@ -505,7 +500,7 @@ async function sySync(){const C=syC();if(!C.token||!C.repo)return;if(syBusy)retu
       const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'미니노트 동기화',content:b64e(body),...(sha?{sha}:{})})});
       if(p.ok){SY.sha=(await p.json()).content.sha;SY.last=body;break}
       if(p.status!==409&&p.status!==422)throw p.status}  // 409/422: someone else wrote in between → pull, merge, retry once
-    SY.at=Date.now();icsPub();syMsg('동기화됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}
+    SY.at=Date.now();syMsg('동기화됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}
   catch(e){syMsg(e===401||e===403?'토큰 권한을 확인해 주세요 (Contents: Read and write).':e===404?'레포를 찾을 수 없어요.':'동기화 실패 · 다음에 다시 시도해요.')}
   finally{syBusy=null}})();return syBusy}
 function sySave(){const r=$('#sy-r').value.trim(),t=$('#sy-t').value.trim();if(t)SY.token=t;if(r)SY.repo=r;if(SY.token&&!SY.repo)SY.repo=OB.repo;SY.off=0;SY.sha=SY.last='';const C=syC();
