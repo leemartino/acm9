@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160151">
+<meta name="build" content="202612160203">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#5d9a3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,11 +10,13 @@
 <meta name="apple-mobile-web-app-title" content="미니 노트">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>미니 노트</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160151" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri11.woff2?v=202612160203" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160151) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160151) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2?v=202612160203) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2?v=202612160203) format("woff2");font-weight:700;font-display:swap}
 /* Pixel city-builder chrome: concrete panels with a 2px ink outline, bevel light top-left, hard offset shadow (no blur, no radius) */
 :root{--ink:#1d2027;--pan:#e4e0d4;--hi:#fbf8ef;--lo:#a69f8f;--paper:#f7f4eb;--sub:#6d6759;--blue:#2d62b5;--yel:#f0c02a;--grn:#3f8a3c;--red:#b8402e;
   --px:"Galmuri11",ui-monospace,monospace;--tx:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -108,7 +110,12 @@ td.t{font-weight:700}
 .gwrap{position:relative;height:clamp(340px,calc(100dvh - 260px),760px);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#f5f3ee radial-gradient(#cfc9bb 1.2px,transparent 1.5px) 0 0/18px 18px}
 .gn{cursor:grab}.gn:hover .gb{stroke:#7a5cf0;stroke-width:1.5}.gpo{cursor:crosshair}.gh,.gx{cursor:pointer}
 .gzm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px;padding:4px}.gzm button{width:36px;height:36px;padding:0;font-size:14px;font-weight:700}
-.heat{padding:10px 12px 12px;background:#fff}.hy{margin-bottom:12px}.hyh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.hyh b{font-size:16px}.hyh span{color:#8a8476;font-size:12px}
+.heat{padding:10px 12px 12px;background:#fff}
+.seg{display:flex;gap:0;margin:0 0 10px;width:max-content;border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.35)}.seg button{border:0;padding:8px 16px;background:var(--pan);font:700 13px var(--px);cursor:pointer;box-shadow:var(--bev)}.seg button.on{background:var(--blue);color:#fff;box-shadow:none}
+.evr small{display:block;color:var(--sub);font-size:12px}.evr em{color:var(--red);font-style:normal;font-weight:700}.day hr{margin:12px 0 4px}.day code{background:#ebe6d8;padding:0 4px}
+#toast{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translate(-50%,-140%);z-index:30;min-width:min(340px,92vw);max-width:92vw;background:#1d2027;color:#fff;border:2px solid #000;box-shadow:4px 4px 0 rgba(0,0,0,.4);padding:10px 14px;transition:transform .25s;cursor:pointer;font-size:13px}
+a.btn{text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center}
+#toast.show{transform:translate(-50%,0)}#toast div+div{margin-top:8px;padding-top:8px;border-top:1px solid #444}#toast b{display:block;color:var(--yel);margin-bottom:2px}.hy{margin-bottom:12px}.hyh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.hyh b{font-size:16px}.hyh span{color:#8a8476;font-size:12px}
 .hsc{overflow-x:auto;-webkit-overflow-scrolling:touch}.hc{cursor:pointer}.hlg{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;color:#8a8476}.hlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
 
 /* modal window */
@@ -198,7 +205,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()">+ 새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160151';
+const BUILD='202612160203';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -271,17 +278,62 @@ function heat(Y,cnt){const P=15,LX=34,TY=18,j1=new Date(Y,0,1),off=(j1.getDay()+
   const dw=['월','','수','','금','','일'].map((t,i)=>t?`<text x="0" y="${TY+i*P+10}" fill="#8a8476">${t}</text>`:'').join('');
   return`<div class="hy"><div class="hyh"><b>${Y}</b><span>완료 ${tot}개</span></div><div class="hsc"><svg width="${LX+54*P}" height="${TY+7*P}" style="display:block;font:11px Galmuri11,monospace" onclick="const r=event.target.closest('.hc');if(r){sel=r.dataset.d;render()}">${m}${dw}${c}</svg></div></div>`}
 function cal(L){
+  const seg=`<div class="seg" role="tablist"><button role="tab" aria-selected="${calTab==='done'}" class="${calTab==='done'?'on':''}" onclick="calTab='done';render()">해낸 일</button><button role="tab" aria-selected="${calTab==='plan'}" class="${calTab==='plan'?'on':''}" onclick="calTab='plan';render()">정해진 일정${evs().length?' '+evOn(iso(new Date())).length:''}</button></div>`;
+  if(calTab==='plan')return seg+plan();
   const cnt={};L.forEach(n=>{if(n.status===2&&n.date)cnt[n.date]=(cnt[n.date]||0)+1});const now=new Date().getFullYear(),y0=Math.min(now,...Object.keys(cnt).map(d=>+d.slice(0,4)));
-  let h=`<div class="win"><div class="tb">완공 기록<span class="sp"></span><button onclick="icsOut()">애플 캘린더로 내보내기</button></div><div class="heat">`;
+  let h=seg+`<div class="win"><div class="tb">해낸 일<span class="sp"></span><button onclick="icsOut()">.ics 내보내기</button></div><div class="heat">`;
   for(let Y=now;Y>=y0;Y--)h+=heat(Y,cnt);
   h+=`<div class="hlg">적음 ${HC.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')} 많음</div></div></div>`;
   const dl=L.filter(n=>n.date===sel);
-  return h+'<div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')">${esc(n.title)} ${stp(n.status)}</div>`).join(''):'<div class="hint">이 날짜에 완료한 노트가 없어요.</div>')+'<div class="hint" style="margin-top:8px">할 일을 완료하면 완료한 날짜 칸이 노란색에서 보라색으로 진해져요.</div></div>';
+  return h+'<div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')">${esc(n.title)} ${stp(n.status)}</div>`).join(''):'<div class="hint">이 날짜에 완료한 노트가 없어요.</div>')+'<div class="hint" style="margin-top:8px">할 일을 완료하면 완료한 날짜 칸이 노란색에서 보라색으로 진해져요.</div></div>'+subBox();
 }
+// ---- Apple Calendar ↔ 미니노트
+// out: completed notes are published as mininote.ics in a secret gist; Apple Calendar subscribes to it and refreshes on its own.
+// in: a GitHub Action in the sync repo reads the published iCloud calendar every 30 min and commits apple-events.json; we read that file.
+let calTab='done';const EVK='mininote-ev';let EV={};try{EV=JSON.parse(localStorage.getItem(EVK)||'{}')}catch(e){}
+const evs=()=>EV.events||[],evD=e=>e.allDay?e.start:iso(new Date(e.start)),
+  evOn=s=>evs().filter(e=>e.allDay?e.start<=s&&s<e.end:evD(e)===s),
+  evT=e=>e.allDay?'종일':new Date(e.start).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}),
+  evC=e=>TC(e.cal||'일정'),evAt=e=>+new Date(e.allDay?e.start+'T00:00':e.start),evEnd=e=>+new Date(e.allDay?e.end+'T00:00':e.end);
+async function evSync(){const C=syC();if(!C.token||!C.repo)return;
+  try{const r=await fetch('https://api.github.com/repos/'+C.repo+'/contents/apple-events.json?t='+Date.now(),{headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
+    if(r.status===404){EV={missing:1,at:Date.now()}}else if(r.ok){const j=await r.json();EV={events:Array.isArray(j.events)?j.events:[],at:Date.now()}}else return;
+    try{localStorage.setItem(EVK,JSON.stringify(EV))}catch(e){}evTick();if(view==='cal'&&calTab==='plan')render();else if(view==='city')drawCity()}catch(e){}}
+function plan(){const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),td=iso(new Date());
+  let h=`<div class="win"><div class="tb"><button aria-label="이전 달" onclick="cm.setMonth(cm.getMonth()-1);render()">◀</button>${y}년 ${m+1}월<button aria-label="다음 달" onclick="cm.setMonth(cm.getMonth()+1);render()">▶</button><span class="sp"></span>${EV.at?'애플 캘린더 · '+new Date(EV.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):''}</div><div class="scroll"><div class="cal">`+
+    ['일','월','화','수','목','금','토'].map(d=>`<div class="h">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=days;d++){const s=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    h+=`<div class="${s===td?'td':''} ${s===sel?'sel':''}" onclick="sel='${s}';render()"><b>${d}</b>`+evOn(s).map(e=>`<span class="ev" style="background:${evC(e)}">${e.allDay?'':evT(e).replace(/^오[전후] /,'')+' '}${esc(e.title)}</span>`).join('')+'</div>'}
+  const now=Date.now(),up=evs().filter(e=>evEnd(e)>now&&evAt(e)<now+7*864e5).slice(0,12),row=e=>`<div class="cd evr" style="--tc:${evC(e)}"><b>${esc(e.title)}</b><small>${evD(e)} ${evT(e)}${e.loc?' · '+esc(e.loc):''}${evAt(e)<=now&&now<evEnd(e)?' · <em>진행 중</em>':''}</small></div>`,dl=evOn(sel);
+  h+='</div></div></div><div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(row).join(''):'<div class="hint">이 날짜에 정해진 일정이 없어요.</div>')+
+    '<hr><b>앞으로 7일</b>'+(up.length?up.map(row).join(''):'<div class="hint">다가오는 일정이 없어요.</div>')+
+    `<div class="row" style="margin-top:10px"><button class="btn" onclick="evSync().then(()=>render())">지금 새로고침</button>${window.Notification?`<button class="btn${Notification.permission==='granted'?'':' p'}" onclick="ntOn()">${Notification.permission==='granted'?'알림 켜짐':'알림 켜기'}</button>`:''}</div>`+
+    (EV.events?'':`<div class="hint" style="margin-top:8px">${EV.missing?'아직 애플 캘린더 일정 파일이 없어요.':'동기화 토큰이 이 기기에 있어야 일정을 불러와요.'} 연결 방법은 '데이터 옮기기' 아래 안내를 봐 주세요.</div>`)+'</div>';
+  return h}
+// alerts while 미니노트 is open (or installed on the Home Screen): morning digest, 10 minutes before, and at start
+const NTK='mininote-nt';let NT={};try{NT=JSON.parse(localStorage.getItem(NTK)||'{}')}catch(e){}
+function toast(t,b,ms){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el);el.onclick=()=>{el.className='';calTab='plan';view='cal';render()}}
+  const it=`<div><b>${esc(t)}</b><span>${esc(b)}</span></div>`;el.innerHTML=el.className==='show'?(it+el.innerHTML).split('</div>').slice(0,3).join('</div>')+'</div>':it;el.className='show';clearTimeout(el._h);el._h=setTimeout(()=>el.className='',ms||9000)}
+async function notify(t,b){toast(t,b);if(!window.Notification||Notification.permission!=='granted')return;try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b,tag:t,icon:'icon-192.png'});else new Notification(t,{body:b})}catch(e){}}
+async function ntOn(){try{if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js');const p=await Notification.requestPermission();if(p==='granted')notify('알림이 켜졌어요','일정 10분 전과 시작할 때 알려 드려요.');else toast('알림이 꺼져 있어요','아이폰은 홈 화면에 추가한 미니노트에서만 알림을 켤 수 있어요.')}catch(e){}render()}
+function evTick(){if(!EV.events)return;const now=Date.now(),td=iso(new Date()),keep={day:NT.day};
+  if(NT.day!==td){keep.day=td;const L=evOn(td);if(L.length)notify('오늘 일정 '+L.length+'개',L.slice(0,3).map(e=>evT(e)+' '+e.title).join(' · '))}
+  evs().forEach(e=>{if(e.allDay)return;const s=evAt(e),k=e.id;['p'+k,'s'+k].forEach(x=>{if(NT[x])keep[x]=1});
+    if(s-now>0&&s-now<=10*6e4&&!keep['p'+k]){keep['p'+k]=1;notify('10분 뒤 · '+e.title,evT(e)+(e.loc?' · '+e.loc:''))}
+    if(s<=now&&now-s<5*6e4&&!keep['s'+k]){keep['s'+k]=1;notify('지금 시작 · '+e.title,e.loc||evT(e))}});
+  NT=keep;try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(e){}}
+async function icsPub(force){const C=syC();if(!C.token||!(force||D.gid))return;const t=icsText();if(!force&&t===SY.gics)return;
+  try{const r=await fetch('https://api.github.com/gists'+(D.gid?'/'+D.gid:''),{method:D.gid?'PATCH':'POST',headers:{Authorization:'Bearer '+C.token,'X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({description:'미니노트 해낸 일 (애플 캘린더 구독용)',public:false,files:{'mininote.ics':{content:t}}})});
+    if(!r.ok)throw r.status;const j=await r.json();if(!D.gid){D.gid=j.id;D.gurl=`https://gist.githubusercontent.com/${j.owner.login}/${j.id}/raw/mininote.ics`;save()}SY.gics=t;SY.gmsg=''}
+  catch(e){SY.gmsg=e===401||e===403||e===404?'토큰에 Gists(읽기·쓰기) 권한을 추가해 주세요.':'구독 파일을 올리지 못했어요. 다음 동기화 때 다시 시도해요.'}syStore();if(force&&view==='cal')render()}
+function subBox(){const w=D.gurl&&D.gurl.replace(/^https:/,'webcal:');
+  return`<div class="win day"><b>애플 캘린더에 해낸 일 자동 등록</b>`+(D.gurl?`<p class="hint">아래를 한 번 구독해 두면, 노트를 완료할 때마다 애플 캘린더 '미니 노트 완료' 캘린더에 자동으로 들어가요.</p><div class="row"><a class="btn p" href="${esc(w)}">애플 캘린더에서 구독</a><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(D.gurl)}').then(()=>toast('주소를 복사했어요','캘린더 앱 → 구독 캘린더 추가에 붙여 넣으세요.',4000))">주소 복사</button></div>`
+    :syC().token?`<p class="hint">GitHub 비밀 Gist에 구독용 파일을 만들어요. 주소를 아는 사람만 볼 수 있어요.</p><div class="row"><button class="btn p" onclick="icsPub(true)">구독 주소 만들기</button></div>`:`<p class="hint">'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요.</p>`)+(SY.gmsg?`<div class="hint" style="color:var(--red)">${esc(SY.gmsg)}</div>`:'')+'</div>'}
 // Apple Calendar: completed notes as all-day events in an .ics file (iPhone/iPad Safari opens it straight into "Add to Calendar")
 function icsText(){const e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'),f=d=>d.replace(/-/g,''),nx=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+1);return f(iso(x))},st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mininote//KO','CALSCALE:GREGORIAN','X-WR-CALNAME:미니 노트 완료',
-    ...D.notes.filter(n=>n.status===2&&n.date).flatMap(n=>['BEGIN:VEVENT','UID:'+n.id+'@mininote','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+f(n.date),'DTEND;VALUE=DATE:'+nx(n.date),'SUMMARY:'+e('✓ '+n.title),'DESCRIPTION:'+e((n.tags.map(t=>'#'+t).join(' ')+'\n'+(n.body||'')).slice(0,400)),'END:VEVENT']),'END:VCALENDAR'].join('\r\n')}
+    ...D.notes.filter(n=>n.status===2&&n.date).flatMap(n=>['BEGIN:VEVENT','UID:'+n.id+'@mininote','DTSTAMP:'+f(n.date)+'T000000Z','DTSTART;VALUE=DATE:'+f(n.date),'DTEND;VALUE=DATE:'+nx(n.date),'SUMMARY:'+e('✓ '+n.title),'DESCRIPTION:'+e((n.tags.map(t=>'#'+t).join(' ')+'\n'+(n.body||'')).slice(0,400)),'END:VEVENT']),'END:VCALENDAR'].join('\r\n')}
 function icsOut(){const u=URL.createObjectURL(new Blob([icsText()],{type:'text/calendar;charset=utf-8'}));
   if(/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))location.href=u;
   else{const a=document.createElement('a');a.href=u;a.download='mininote.ics';a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
@@ -403,6 +455,8 @@ function openData(){
   <label for="sy-r">비공개 레포 (계정/이름)</label><input id="sy-r" value="${esc(SY.repo||'')}" placeholder="${esc(OB.repo||'계정/레포')} (옵시디언과 같이)">
   <label for="sy-t">쓰기 토큰 (비우면 옵시디언 토큰 사용)</label><input id="sy-t" type="password" autocomplete="off" placeholder="${SY.token?'저장됨 · 바꾸려면 새로 입력':OB.token?'옵시디언 토큰 사용 중':'github_pat_...'}">
   <div class="row"><button class="btn p" onclick="sySave()">저장하고 동기화</button>${syC().token?'<button class="btn d" onclick="syOff()">동기화 끄기</button>':''}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
+  <hr><b>애플 캘린더 일정 불러오기</b>
+  <p class="hint">① 아이폰 캘린더 앱 → 아래 '캘린더' → 불러올 캘린더의 ⓘ → '공개 캘린더' 켜기 → '링크 공유'로 주소 복사<br>② GitHub ${esc(syC().repo||'동기화 레포')} → Settings → Secrets and variables → Actions → New repository secret: 이름 <code>ICLOUD_ICS_URL</code>, 값에 그 주소 (여러 캘린더는 줄바꿈)<br>③ 30분마다 자동으로 불러와요. 바로 확인하려면 레포의 Actions → apple-calendar → Run workflow.</p>
   <hr><b>옵시디언 연결</b>
   <p class="hint">GitHub에 올라간 옵시디언 볼트의 폴더를 읽어 와요. 토큰은 이 브라우저에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
   <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" value="${esc(OB.repo||'leemartino/obsvault')}">
@@ -432,11 +486,11 @@ function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.tri
 let SY={};try{SY=JSON.parse(localStorage.getItem('mininote-sync')||'{}')}catch(e){}
 const syStore=()=>{try{localStorage.setItem('mininote-sync',JSON.stringify(SY))}catch(e){}},SYF='mininote.json';
 const syC=()=>SY.off?{}:SY.token?SY:{repo:OB.repo,token:OB.token},syMsg=t=>{SY.msg=t;syStore();const m=$('#symsg');if(m)m.textContent=t};
-const syBody=()=>JSON.stringify({notes:D.notes.filter(n=>!/^ob/.test(n.id)),del:D.del||{},tagLib:D.tagLib||[],seed:D.seed,city:D.city});
+const syBody=()=>JSON.stringify({notes:D.notes.filter(n=>!/^ob/.test(n.id)),del:D.del||{},tagLib:D.tagLib||[],seed:D.seed,city:D.city,gid:D.gid,gurl:D.gurl});
 function syMerge(r){const del=Object.assign({},r.del||{},D.del||{});for(const k in r.del||{})del[k]=Math.max(del[k],r.del[k]);
   const by=new Map();[...(r.notes||[]),...D.notes.filter(n=>n.u||!/^a[123]$/.test(n.id))].forEach(n=>{const o=by.get(n.id);if(!o||(n.u||0)>(o.u||0))by.set(n.id,n)});
   D.notes=[...by.values()].filter(n=>!(del[n.id]>=(n.u||0)));D.del=del;D.tagLib=[...new Set([...(D.tagLib||[]),...(r.tagLib||[])])];
-  if(r.seed!=null&&D.seed==null)D.seed=r.seed;if(r.city!=null&&D.city==null)D.city=r.city;D=mig(D)}
+  if(r.seed!=null&&D.seed==null)D.seed=r.seed;if(r.city!=null&&D.city==null)D.city=r.city;if(r.gid&&!D.gid){D.gid=r.gid;D.gurl=r.gurl}D=mig(D)}
 const b64e=t=>{let s='';new TextEncoder().encode(t).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 let syT=0,syBusy=null;
 function syPush(){if(!syC().token||!syC().repo)return;clearTimeout(syT);syT=setTimeout(()=>sySync(),1500)}
@@ -450,7 +504,7 @@ async function sySync(){const C=syC();if(!C.token||!C.repo)return;if(syBusy)retu
       const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'미니노트 동기화',content:b64e(body),...(sha?{sha}:{})})});
       if(p.ok){SY.sha=(await p.json()).content.sha;SY.last=body;break}
       if(p.status!==409&&p.status!==422)throw p.status}  // 409/422: someone else wrote in between → pull, merge, retry once
-    SY.at=Date.now();syMsg('동기화됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}
+    SY.at=Date.now();icsPub();syMsg('동기화됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}
   catch(e){syMsg(e===401||e===403?'토큰 권한을 확인해 주세요 (Contents: Read and write).':e===404?'레포를 찾을 수 없어요.':'동기화 실패 · 다음에 다시 시도해요.')}
   finally{syBusy=null}})();return syBusy}
 function sySave(){const r=$('#sy-r').value.trim(),t=$('#sy-t').value.trim();if(t)SY.token=t;if(r)SY.repo=r;if(SY.token&&!SY.repo)SY.repo=OB.repo;SY.off=0;SY.sha=SY.last='';const C=syC();
@@ -789,13 +843,33 @@ function blit(){const cv=$('#cv');if(!cv)return;const r=cv.getBoundingClientRect
   const W=buildWorld(V);if(!cam)fitCity();c.fillStyle=W.bg;c.fillRect(0,0,cv.width,cv.height);
   const k=cam.s/W.WS;c.imageSmoothingEnabled=cam.s*dpr<.999;c.setTransform(dpr,0,0,dpr,0,0);c.drawImage(W.cv,cam.x,cam.y,W.cv.width*k,W.cv.height*k);
   sky(c,r.width,r.height,W);overlay(c,r.width,r.height,V,W);
-  if(WX.mv&&!RM.matches&&!AF)AF=setTimeout(()=>requestAnimationFrame(()=>{AF=0;if(!document.hidden)drawCity()}),40)}
+  if((WX.mv||BLN)&&!RM.matches&&!AF)AF=setTimeout(()=>requestAnimationFrame(()=>{AF=0;if(!document.hidden)drawCity()}),WX.mv?40:90)}
 const FF='Galmuri11,ui-monospace,monospace';
 // ---------- weather & light layer: cloud shadows, clouds, mist, rain, snowfall, sunset glow (drawn over the cached world, ~25fps while something moves) ----------
 const RM=matchMedia('(prefers-reduced-motion: reduce)');let AF=0;
 const cloudSpr=v=>spr('cl'+v+NIGHT,320,140,x=>{const R=rng(v*97+3),P=[];for(let i=0;i<14;i++)P.push([60+R()*200,60+R()*30-Math.abs(i-7)*2,22+R()*30]);
   const blob=(a,b,r,c0)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c0);g.addColorStop(.55,c0.replace(/[\d.]+\)$/,m=>parseFloat(m)*.6+')'));g.addColorStop(1,c0.replace(/[\d.]+\)$/,'0)'));x.fillStyle=g;x.fillRect(a-r,b-r,r*2,r*2)};
   P.forEach(([a,b,r])=>blob(a,b+r*.35,r,'rgba(150,162,178,.5)'));P.forEach(([a,b,r])=>blob(a-r*.15,b-r*.15,r*.85,'rgba(255,255,255,.75)'));P.forEach(([a,b,r])=>blob(a-r*.3,b-r*.35,r*.45,'rgba(255,253,246,.6)'))});
+// ---------- Apple Calendar events fly over the town as airships towing banners (in progress → yellow, next 24h → white, all-day today → blue) ----------
+let BLN=0,BLH=[];
+const blimpSpr=(f,n)=>spr('bl'+f+n,72,34,x=>{if(f){x.translate(72,0);x.scale(-1,1)}
+  for(let y=0;y<20;y++){const t=(y-10)/10,w=Math.round(30*Math.sqrt(1-t*t));x.fillStyle=K(y<5?'#f2f4f6':y<12?'#cfd5dc':'#9aa3ae');x.fillRect(36-w,4+y,w*2,1)}
+  x.fillStyle=K('#ffffff');x.fillRect(20,7,26,2);x.fillStyle=K('#b8402e');x.fillRect(6,2,8,6);x.fillRect(6,20,8,5);x.fillRect(4,12,7,4);x.fillStyle=K('#8b2e22');x.fillRect(6,7,8,1);
+  x.fillStyle=K('#2d62b5');x.fillRect(22,13,30,3);x.fillStyle=K('#3b3f47');x.fillRect(30,24,14,5);x.fillStyle=n?'#ffd77a':K('#9fc4ea');for(let i=32;i<42;i+=3)x.fillRect(i,25,2,2);x.fillStyle=K('#22252b');x.fillRect(30,29,14,1)});
+function blimps(c,Wd,Ht,T){BLH=[];const now=Date.now(),td=iso(new Date()),E=evs();if(!E.length){BLN=0;return}
+  const on=E.filter(e=>!e.allDay&&evAt(e)<=now&&now<evEnd(e)),nx=E.filter(e=>!e.allDay&&evAt(e)>now&&evAt(e)<now+864e5),ad=E.filter(e=>e.allDay&&e.start<=td&&td<e.end);
+  const L=[...on.map(e=>[e,2]),...nx.map(e=>[e,1]),...ad.map(e=>[e,0])].slice(0,3);BLN=L.length;if(!L.length)return;
+  const ch=$('.chrome'),cvr=$('#cv').getBoundingClientRect(),top=(ch?ch.getBoundingClientRect().bottom-cvr.top:110)+16;c.save();c.imageSmoothingEnabled=false;
+  L.forEach(([e,st],i)=>{const dir=i%2?-1:1,span=Wd+360,x0=(hsh(e.id)%span)+T*(7+i*2)*dir,x=((x0%span)+span)%span-180,y=Math.round(top+i*112+Math.sin(T*.8+i)*3),f=dir<0?1:0;
+    const mins=Math.round((evAt(e)-now)/6e4),when=st===2?'진행 중':st===0?'오늘 종일':mins<60?mins+'분 뒤':evT(e),t=e.title.length>12?e.title.slice(0,12)+'…':e.title;
+    c.font='700 12px '+FF;const tw=Math.ceil(Math.max(c.measureText(t).width,c.measureText(when).width))+20,bw=tw,bx=Math.round(x+72-bw/2),by=y+66;
+    // tow rope with a slight sag, then the banner
+    c.strokeStyle='rgba(40,44,52,.75)';c.lineWidth=1;c.beginPath();c.moveTo(x+62.5,y+58);c.lineTo(bx+6.5,by);c.moveTo(x+81.5,y+58);c.lineTo(bx+bw-6.5,by);c.stroke();
+    c.fillStyle='rgba(0,0,0,.25)';c.fillRect(bx+3,by+3,bw,34);c.fillStyle='#1d2027';c.fillRect(bx-1,by-1,bw+2,36);c.fillStyle=st===2?'#f0c02a':st===0?'#d6e6ff':'#fbf8ef';c.fillRect(bx,by,bw,34);
+    c.fillStyle=evC(e);c.fillRect(bx,by,5,34);c.fillStyle='#1d2027';c.textBaseline='middle';c.textAlign='left';c.fillText(t,bx+11,by+11);c.font='11px '+FF;c.fillStyle=st===2?'#5a3a00':'#6d6759';c.fillText(when,bx+11,by+25);
+    c.drawImage(blimpSpr(f,NIGHT),x,y,144,68);if(NIGHT&&(T*2|0)%2){c.fillStyle='#ff3b30';c.fillRect(f?x+12:x+128,y+24,4,4)}
+    BLH.push([Math.min(x,bx)-4,y-4,Math.max(x+144,bx+bw)+4,by+38,evD(e)])});
+  c.restore()}
 function sky(c,Wd,Ht,W){const T=RM.matches?0:performance.now()/1000,s=cam.s,k=WX.k,cc=WX.cc/100,ww=W.cv.width/W.WS,wh=W.cv.height/W.WS,R=rng(7),v=6+WX.wind*1.2;
   const wrap=(a,n)=>((a%n)+n)%n;
   // cloud shadows on the ground (world-anchored, drifting with the wind)
@@ -817,6 +891,7 @@ function sky(c,Wd,Ht,W){const T=RM.matches?0:performance.now()/1000,s=cam.s,k=WX
   if(k==='rain'||k==='storm'){const n=Math.round(Wd*Ht/(k==='storm'?1400:2200)),sl=Math.min(.6,WX.wind/40)+.15;c.strokeStyle='rgba(205,220,240,.55)';c.lineWidth=1;c.beginPath();
     for(let i=0;i<n;i++){const L=8+R()*8,x=(wrap(R()*Wd*1.3+T*420*sl,Wd*1.3)-Wd*.15|0)+.5,y=wrap(R()*Ht+T*(520+R()*180),Ht+40)-20;c.moveTo(x,y);c.lineTo(x-L*sl,y-L)}c.stroke()
     if(k==='storm'&&!RM.matches&&T%9<.14){c.fillStyle='rgba(235,240,255,.45)';c.fillRect(0,0,Wd,Ht)}}
+  blimps(c,Wd,Ht,T);
   if(k==='snow'){const n=Math.round(Wd*Ht/2600);c.fillStyle='#ffffff';for(let i=0;i<n;i++){const z=R(),sz=z<.7?1:2,x=wrap(R()*Wd+T*(10+WX.wind)*z+Math.sin(T*1.3+i)*6,Wd),y=wrap(R()*Ht+T*(26+z*40),Ht);c.fillRect(x|0,y|0,sz,sz)}}}
 const S2=p=>[p[0]*cam.s+cam.x,p[1]*cam.s+cam.y];
 function plate(c,x,y,w,h,bg){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x+2,y+2,w,h);c.fillStyle='#1d2027';c.fillRect(x-1,y-1,w+2,h+2);c.fillStyle=bg;c.fillRect(x,y,w,h)}
@@ -861,7 +936,7 @@ function initCity(){
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);if(P.size===1)drag=0;ld=P.size===2?pd():0};
   cv.onpointerleave=()=>{if(hov){hov=null;cv.style.cursor='';blit()}};
   cv.onpointermove=e=>{const o=P.get(e.pointerId);
-    if(!o){if(e.pointerType!=='mouse')return;const id=hitAt(e.offsetX,e.offsetY);if(id!==hov){hov=id;cv.style.cursor=id?'pointer':'';requestAnimationFrame(blit)}return}
+    if(!o){if(e.pointerType!=='mouse')return;if(BLH.some(r=>e.offsetX>=r[0]&&e.offsetX<=r[2]&&e.offsetY>=r[1]&&e.offsetY<=r[3])){cv.style.cursor='pointer';return}const id=hitAt(e.offsetX,e.offsetY);if(id!==hov){hov=id;cv.style.cursor=id?'pointer':'';requestAnimationFrame(blit)}return}
     const n=[e.offsetX,e.offsetY];P.set(e.pointerId,n);
     if(P.size===1){cam.x+=n[0]-o[0];cam.y+=n[1]-o[1];drag+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1])}
     else if(P.size===2){const d=pd(),a=[...P.values()];if(ld)setZ([(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],cam.s*d/ld);ld=d;drag+=9;pinch=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2]}
@@ -875,7 +950,7 @@ function initCity(){
 function reseed(){D.seed=Math.floor(Math.random()*1e9);save();cam=null;render()}
 function inPoly(p,x,y){let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r}return r}
 function hitAt(px,py){if(!cam)return null;const x=(px-cam.x)/cam.s,y=(py-cam.y)/cam.s;for(let i=hits.length-1;i>=0;i--)if(inPoly(hits[i].p,x,y))return hits[i].id;return null}
-function tapCity(px,py){const id=hitAt(px,py);if(id)openNote(id)}
+function tapCity(px,py){const b=BLH.find(r=>px>=r[0]&&px<=r[2]&&py>=r[1]&&py<=r[3]);if(b){sel=b[4];calTab='plan';view='cal';cm=new Date(b[4]+'T00:00');cm.setDate(1);render();return}const id=hitAt(px,py);if(id)openNote(id)}
 window.addEventListener('resize',()=>{if(view==='city')blit();if(view==='graph')gInit()});
 if(document.fonts)document.fonts.ready.then(()=>{if(view==='city')blit()});
 setInterval(tick,15000);
@@ -883,11 +958,14 @@ render();
 loadWx();
 obSync();
 sySync();
+evSync();
 fresh();
+setInterval(evSync,600000);
+setInterval(evTick,30000);
 setInterval(loadWx,1800000);
 setInterval(()=>{if(view==='city'&&!document.hidden)drawCity()},600000);
 setInterval(fresh,600000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;fresh();if(!D.wx||Date.now()-D.wx.at>600000)loadWx();if(!OB.at||Date.now()-OB.at>60000)obSync();sySync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;fresh();if(!D.wx||Date.now()-D.wx.at>600000)loadWx();if(!OB.at||Date.now()-OB.at>60000)obSync();sySync();if(!EV.at||Date.now()-EV.at>300000)evSync();evTick()});
 </script>
 </body>
 </html>
