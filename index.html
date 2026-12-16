@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160725">
+<meta name="build" content="202612160747">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160725">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160747">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -274,7 +274,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160725';
+const BUILD='202612160747';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -1143,12 +1143,14 @@ function overlay(c,Wd,Ht,V,W){c.textBaseline='middle';c.textAlign='left';
     if(Math.max(p[0],t[0])<-50||Math.min(p[0],t[0])>Wd+50)return;c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo(mx,my,t[0],t[1]);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=3.5;c.stroke();c.strokeStyle='rgba(10,132,255,.95)';c.lineWidth=1.4;c.stroke();
     [p,t].forEach(z=>dot(c,z[0],z[1],2.5,'#0a84ff'))}));
   const used=[],free=(x,y,w,h)=>!used.some(u=>x<u[2]&&x+w>u[0]&&y<u[3]&&y+h>u[1]);
+  // labels claim space in hierarchy order: top-level notes (and the districts holding them) first, then their children
+  const ix={};D.notes.forEach(n=>ix[n.id]=n);const dep=n=>{let d=0;while(n&&n.parent&&ix[n.parent]&&d<9){n=ix[n.parent];d++}return d};
   // building name tags (close zoom)
-  const all_=cam.s>=3,gap=all_?2:10;if(cam.s>=1.4)V.BS.forEach(s=>{if(!all_&&!s.hub&&s.n.status!==2&&hov!==s.n.id)return;const p=S2(s.top);if(p[0]<-80||p[0]>Wd+80||p[1]<-20||p[1]>Ht+40)return;c.font=(s.hub?'700 ':'600 ')+'12px '+FF;
+  const all_=cam.s>=3,gap=all_?2:10;if(cam.s>=1.4)[...V.BS].sort((a,b)=>dep(a.n)-dep(b.n)).forEach(s=>{if(!all_&&!s.hub&&s.n.status!==2&&hov!==s.n.id)return;const p=S2(s.top);if(p[0]<-80||p[0]>Wd+80||p[1]<-20||p[1]>Ht+40)return;c.font=(s.hub?'700 ':'600 ')+'12px '+FF;
     const t=s.n.title.length>10?s.n.title.slice(0,10)+'…':s.n.title,w=Math.ceil(c.measureText(t).width)+26,X=Math.round(p[0]-w/2),Y=Math.round(p[1]-34);if(!free(X-gap,Y-gap,w+gap*2,22+gap*2))return;used.push([X-2,Y-2,X+w+2,Y+24]);
     stem(c,Math.round(p[0]),Y+22,Math.round(p[1]));glass(c,X,Y,w,22,11);dot(c,X+11,Y+11,3.5,STC[s.n.status],s.n.status===1);c.fillStyle=GI;c.fillText(t,X+19,Y+11.5)});
   // district signs: tag, building count, completion bar; collapse to a count pin when crowded
-  if(cam.s<2.2)[...V.DS].sort((a,b)=>b.a.length-a.a.length).forEach(d=>{const p=S2([...PJ((d.X0+d.X1)/2,d.Y0-.5)].map((v,i)=>v+(i?W.OY:W.OX)));
+  if(cam.s<2.2)V.DS.map(d=>[d,Math.min(...d.a.map(n=>dep(n)-(D.notes.some(x=>x.parent===n.id)?.5:0)))]).sort((a,b)=>a[1]-b[1]||a[0].t.localeCompare(b[0].t,'ko',{numeric:true})).forEach(([d])=>{const p=S2([...PJ((d.X0+d.X1)/2,d.Y0-.5)].map((v,i)=>v+(i?W.OY:W.OX)));
     const pc=d.a.filter(n=>n.status===2).length/d.a.length,t=d.t==='미분류'?'미분류':'#'+d.t.split('/').pop(),sub=d.a.length+'동 · 완공 '+Math.round(pc*100)+'%';
     c.font='700 13px '+FF;const tw0=c.measureText(t).width;c.font='500 11px '+FF;const w=Math.max(tw0,c.measureText(sub).width)+36|0,X=Math.round(p[0]-w/2),Y=Math.round(p[1]-56),tc=TC(d.t==='미분류'?'':d.t);
     if(!free(X,Y,w,46)){const r=11,cx=Math.round(p[0]),cy=Math.round(p[1]-22);if(!free(cx-r,cy-r,r*2,r*2))return;used.push([cx-r,cy-r,cx+r,cy+r]);glass(c,cx-r,cy-r,r*2,r*2,r);c.beginPath();c.arc(cx,cy,r-2.5,0,7);c.strokeStyle=tc;c.lineWidth=2;c.stroke();c.font='700 11px '+FF;c.fillStyle=GI;c.textAlign='center';c.fillText(d.a.length,cx,cy+.5);c.textAlign='left';return}
