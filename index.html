@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612160900">
+<meta name="build" content="202612160922">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160900">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612160922">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -276,7 +276,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612160900';
+const BUILD='202612160922';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -765,7 +765,20 @@ function layout0(L){
   const OC=new Uint8Array(WW*WH),occ=(x,y,w,h)=>{for(let j=Math.max(0,Math.floor(y));j<Math.min(WH,Math.ceil(y+h));j++)for(let i=Math.max(0,Math.floor(x));i<Math.min(WW,Math.ceil(x+w));i++)OC[j*WW+i]=1};
   towns.forEach(t=>occ(t.x-2,t.y-2,t.w+4,t.h+4));if(rv!=null)occ(rv-2,0,7,WH);occ(0,sy-1,WW,WH);
   // streets: full grid per town, highways out to the countryside, bridges over the river where both grids meet
-  const RD=[];towns.forEach(t=>{for(let i=0;i<=t.cw;i++)RD.push({x:t.x+i*PT,y:t.y,w:1,h:t.h,v:1});for(let j=0;j<=t.ch;j++)RD.push({x:t.x,y:t.y+j*PT,w:t.w,h:1,v:0})});
+  // town streets: a grid of edges between junctions; some inner edges are dropped (T-junctions, dead ends, long blocks joined by a lawn walk)
+  // so the plan isn't a plain chessboard. The outer ring always stays, and every street stays reachable from it.
+  const RD=[],GAP=[];towns.forEach(t=>{const{cw,ch}=t,E=new Map(),NC=new Set(),RR=rng(seed*131+cw*7+ch*13),inL=(i,j)=>t.lms.find(m=>i>=m.ci&&i<=m.ci+1&&j>=m.cj&&j<=m.cj+1);
+    t.ds.forEach(d=>d.blocks.forEach((b,i)=>NC.add((d.cx+i%d.bw)+','+(d.cy+(i/d.bw|0)))));
+    for(let i=0;i<cw;i++)for(let j=0;j<=ch;j++)E.set('h'+i+','+j,1);for(let i=0;i<=cw;i++)for(let j=0;j<ch;j++)E.set('v'+i+','+j,1);
+    const cells=k=>{const[i,j]=k.slice(1).split(',').map(Number);return k[0]==='h'?[[i,j-1],[i,j]]:[[i-1,j],[i,j]]},inner=k=>{const[[a,b],[c,d]]=cells(k);return a>=0&&b>=0&&c<cw&&d<ch};
+    const ends=k=>{const[i,j]=k.slice(1).split(',').map(Number);return k[0]==='h'?[[i,j],[i+1,j]]:[[i,j],[i,j+1]]};
+    const ok=()=>{const adj=new Map(),add=(a,b)=>{(adj.get(a)||adj.set(a,[]).get(a)).push(b)};E.forEach((on,k)=>{if(!on)return;const[a,b]=ends(k).map(p=>p+'');add(a,b);add(b,a)});
+      const seen=new Set(['0,0']),q=['0,0'];while(q.length){const n=q.pop();(adj.get(n)||[]).forEach(m=>{if(!seen.has(m)){seen.add(m);q.push(m)}})}return[...adj.keys()].every(n=>seen.has(n))};
+    E.forEach((on,k)=>{if(!inner(k))return;const[A,B]=cells(k),la=inL(...A),lb=inL(...B);if(la&&la===lb){E.set(k,0);return}
+      if(RR()<(!NC.has(A+'')&&!NC.has(B+'')?.92:.55)){E.set(k,0);if(ok())GAP.push(k[0]==='h'?{x:t.x+(+k.slice(1).split(',')[0])*PT+1,y:t.y+(+k.split(',')[1])*PT,w:PT-1,h:1,v:0}:{x:t.x+(+k.slice(1).split(',')[0])*PT,y:t.y+(+k.split(',')[1])*PT+1,w:1,h:PT-1,v:1});else E.set(k,1)}});
+    E.forEach((on,k)=>{if(!on)return;const[i,j]=k.slice(1).split(',').map(Number);RD.push(k[0]==='h'?{x:t.x+i*PT+1,y:t.y+j*PT,w:PT-1,h:1,v:0}:{x:t.x+i*PT,y:t.y+j*PT+1,w:1,h:PT-1,v:1})});
+    for(let i=0;i<=cw;i++)for(let j=0;j<=ch;j++){const H=E.get('h'+(i-1)+','+j)||E.get('h'+i+','+j),V=E.get('v'+i+','+(j-1))||E.get('v'+i+','+j),x=t.x+i*PT,y=t.y+j*PT;
+      if(H)RD.push({x,y,w:1,h:1,v:0});if(V)RD.push({x,y,w:1,h:1,v:1});if([E.get('h'+(i-1)+','+j),E.get('h'+i+','+j),E.get('v'+i+','+(j-1)),E.get('v'+i+','+j)].filter(Boolean).length===1)GAP.push({x,y,w:1,h:1,cul:1});if(!H&&!V&&!inL(i-1,j-1)&&!inL(i,j))GAP.push({x,y,w:1,h:1,n:1})}});
   const t0=towns[0],tl=towns[towns.length-1],hx=t0.x+PT*Math.floor(t0.cw/2),hy=t0.y+PT*Math.floor(t0.ch/2),hy2=tl.y+PT*Math.floor(tl.ch/2);
   RD.push({x:hx,y:0,w:1,h:t0.y,v:1,hw:1},{x:hx,y:t0.y+t0.h,w:1,h:sy-(t0.y+t0.h),v:1,hw:1},{x:0,y:hy,w:t0.x,h:1,v:0,hw:1},{x:tl.x+tl.w,y:hy2,w:WW-(tl.x+tl.w),h:1,v:0,hw:1});
   if(rv!=null){const a=towns[0],b=towns[1];for(let j=0;j<=Math.min(a.ch,b.ch);j++)RD.push({x:a.x+a.w,y:M+j*PT,w:b.x-(a.x+a.w),h:1,v:0,br:1})}
@@ -845,8 +858,9 @@ function layout0(L){
   O.push({k:'ship',x:WW*.55,y:sy+8});for(let k=0;k<5;k++)O.push({k:'boat',x:R()*WW,y:sy+4+R()*10});
   {const keep=o=>o.k==='lm'||o.own||!inLM(o.x,o.y);for(const A of[O,FX]){const k=A.filter(keep);A.length=0;A.push(...k)}}
   // nothing may stand where a footbridge's stairs and deck are
-  const O2=O.filter(o=>!(/tree|car|lamp|mill|barn/.test(o.k)&&nearFB(o.x,o.y)));O2.push(...FB);
-  return{towns,DS,BS,BL,O:O2,FX,FD,RD,RT,rv,sy,WW,WH,nl:L.reduce((s,n)=>s+n.links.length,0)};
+  const near=(x,y,f)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const v=RT.get(Math.floor(x+a*.6)+','+Math.floor(y+b*.6));if(v&&f(v))return 1}return 0};
+  const O2=O.filter(o=>!(/tree|car|lamp|mill|barn/.test(o.k)&&nearFB(o.x,o.y))&&!(o.k==='sig'&&!near(o.x,o.y,v=>v===3))&&!(o.k==='bus'&&!near(o.x,o.y,v=>v>0)));O2.push(...FB);
+  return{towns,DS,BS,BL,O:O2,FX,FD,RD,RT,GAP,rv,sy,WW,WH,nl:L.reduce((s,n)=>s+n.links.length,0)};
 }
 // ---------- sprites ----------
 // a small, consistent set of tree species common in Korean cities: [name, shape, crown rx, ry (cone: height), crown centre y, palette dark→light, trunk, blossom]
@@ -1163,6 +1177,8 @@ function buildWorld(V){
     if(b.k==='park'){c.fillStyle=K('#d8c79a');c.fillRect(b.x+.22,b.cy-.28,BK-.44,.56);c.fillRect(b.cx-.28,b.y+.22,.56,BK-.44);
       if(b.pond){c.fillStyle=K('#d8c79a');c.beginPath();c.ellipse(b.cx+1.5,b.cy+1.5,1.15,1,0,0,7);c.fill();c.fillStyle=pat(c,'river');c.beginPath();c.ellipse(b.cx+1.5,b.cy+1.5,1,.85,0,0,7);c.fill()}
       else{c.fillStyle=K('#c9c5bb');c.beginPath();c.arc(b.cx,b.cy,.85,0,7);c.fill();c.fillStyle=K('#5aa0d8');c.beginPath();c.arc(b.cx,b.cy,.65,0,7);c.fill();c.fillStyle=K('#bfe0f4');c.beginPath();c.arc(b.cx,b.cy,.2,0,7);c.fill()}}});
+  V.GAP.forEach(g=>{if(g.cul)return;c.fillStyle=K('#d3cfc4');c.fillRect(g.x,g.y,g.w,g.h);c.fillStyle=pat(c,'lawn');
+    if(g.n)c.fillRect(g.x-.22,g.y-.22,1.44,1.44);else if(g.v){c.fillRect(g.x-.22,g.y+.22,1.44,g.h-.44);c.fillStyle=K('#d8c79a');c.fillRect(g.x+.4,g.y,.2,g.h)}else{c.fillRect(g.x+.22,g.y-.22,g.w-.44,1.44);c.fillStyle=K('#d8c79a');c.fillRect(g.x,g.y+.4,g.w,.2)}});
   V.FX.forEach(f=>{if(f.k==='lot'){c.fillStyle=K('#8d9098');c.fillRect(f.x+.08,f.y+.08,.84,.84);c.fillStyle=K('#eeeeea');for(let u=.18;u<.95;u+=.25)c.fillRect(f.x+u,f.y+.12,.04,.3)}
     else if(f.k==='tuft'){if(SNOW)return;c.fillStyle=K('#3f6328');c.fillRect(f.x,f.y,.05,.12);c.fillRect(f.x+.06,f.y-.02,.05,.14);c.fillStyle=K('#7da24e');c.fillRect(f.x+.03,f.y+.04,.04,.08)}
     else if(f.k==='flw'){if(SNOW)return;c.fillStyle=K(['#f4f1e6','#f0d24a','#c89ad8','#e9839b'][f.c]);c.fillRect(f.x,f.y,.05,.05);c.fillRect(f.x+.09,f.y+.05,.04,.04)}
@@ -1186,6 +1202,7 @@ function buildWorld(V){
   V.BL.forEach(b=>{if(b.k!=='lm')return;const S=b.S;c.fillStyle=K('#d3cfc4');c.fillRect(b.x,b.y,S,S);c.fillStyle=K('#a7a294');c.fillRect(b.x,b.y,S,.035);c.fillRect(b.x,b.y,.035,S);c.fillRect(b.x,b.y+S-.035,S,.035);c.fillRect(b.x+S-.035,b.y,.035,S);
     c.fillStyle=K('#c5c0b3');for(let u=.5;u<S;u+=.5){c.fillRect(b.x+u,b.y,.025,.2);c.fillRect(b.x+u,b.y+S-.2,.025,.2);c.fillRect(b.x,b.y+u,.2,.025);c.fillRect(b.x+S-.2,b.y+u,.2,.025)}
     c.fillStyle=pat(c,'lawn');c.fillRect(b.x+.22,b.y+.22,S-.44,S-.44);c.save();c.translate(b.x,b.y);c.scale(S/BK,S/BK);lmGround(c,{x:0,y:0,t:b.t});c.restore()});
+  V.GAP.forEach(g=>{if(!g.cul)return;const cx=g.x+.5,cy=g.y+.5;c.fillStyle=K('#d3cfc4');c.beginPath();c.arc(cx,cy,1.05,0,7);c.fill();c.fillStyle=pat(c,'asph');c.beginPath();c.arc(cx,cy,.9,0,7);c.fill();c.fillStyle=K('#c9c5bb');c.beginPath();c.arc(cx,cy,.32,0,7);c.fill();c.fillStyle=pat(c,'lawn');c.beginPath();c.arc(cx,cy,.26,0,7);c.fill()});
   // bridge piers and girders hang below deck level over the river (screen space)
   if(rv!=null){SCR();V.RD.forEach(r=>{if(!r.br)return;[rv+.8,rv+2.05].forEach(px=>{pg(c,vq(px,r.y+.95,px+.16,r.y+.95,-14,-4),K('#9a9384',.95));pg(c,vq(px+.16,r.y+.95,px+.16,r.y+.6,-14,-4),K('#9a9384',.72))});
     pg(c,vq(rv-.25,r.y+1,rv+3.25,r.y+1,-5,0),K('#5c7c9c',.9));const a=PJ(rv-.25,r.y+1,-1),b=PJ(rv+3.25,r.y+1,-1);c.strokeStyle=K('#86a6c4');c.lineWidth=1;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()});ISO()}
