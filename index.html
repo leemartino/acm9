@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612161057">
+<meta name="build" content="202612170047">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612161057">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612170047">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -276,7 +276,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612161057';
+const BUILD='202612170047';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -298,7 +298,7 @@ function load(){
     {id:'a3',title:'주간 정리',date:d(-1),status:2,tags:['예시','정리'],body:'지난주에 한 일을 정리했어요.',links:['a1']}
   ]}
 }
-function save(){try{localStorage.setItem('mininote',JSON.stringify(D))}catch(e){}if(typeof syPush==='function')syPush()}
+function save(){try{localStorage.setItem('mininote',JSON.stringify(D))}catch(e){}if(typeof obQueue==='function')obQueue();if(typeof syPush==='function')syPush()}
 const hasTag=(n,t)=>n.tags.some(x=>x===t||x.startsWith(t+'/'));
 const back=id=>D.notes.filter(n=>n.links.includes(id));
 // parent/child: n.parent holds the parent note id ('' = top level)
@@ -476,9 +476,10 @@ function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.he
   b.onwheel=e=>{e.preventDefault();const p=xy(e);gZ(e.deltaY<0?1.15:1/1.15,p[0],p[1])}}
 function openNote(id,pre){
   delArm=false;
-  const n=id?D.notes.find(x=>x.id===id):{id:'',title:'',date:'',status:0,tags:[],body:'',links:[],parent:pre||''};
+  const n0=id?D.notes.find(x=>x.id===id):{id:'',title:'',date:'',status:0,tags:[],body:'',links:[],parent:pre||''},src=/^ob/.test(id||'')?n0.md??n0.body:n0.body;
+  const dr=drGet(),re=dr&&dr.id===(id||'')&&(dr.title!==n0.title||dr.body!==src),n=re?Object.assign({},n0,{title:dr.title}):n0,body=re?dr.body:src;
   const others=D.notes.filter(x=>x.id!==id),ban=id?desc(id):new Set(),pars=others.filter(x=>!ban.has(x.id)),ch=id?kids(id):[];
-  $('#m').innerHTML=`<div class="win pop" role="dialog" aria-modal="true" aria-label="${id?'노트 수정':'새 노트'}"><div class="tb">${id?'노트 수정':'새 노트'}<span class="sp"></span><button aria-label="닫기" onclick="closeM()">×</button></div><div class="bd">${/^ob/.test(id||'')?'<div class="hint">옵시디언 노트예요. 상태·완료는 여기서 바꾸고, 제목·내용·태그는 옵시디언에서 고쳐야 다음 동기화 때 유지돼요.</div>':''}
+  $('#m').innerHTML=`<div class="win pop" role="dialog" aria-modal="true" aria-label="${id?'노트 수정':'새 노트'}"><div class="tb">${id?'노트 수정':'새 노트'}<span class="sp"></span><button aria-label="닫기" onclick="closeM()">×</button></div><div class="bd" oninput="drKeep('${id||''}')">${re?`<div class="hint">저장하지 않고 닫았던 내용을 불러왔어요. <button type="button" class="lnk" onclick="drDrop('${id||''}')">버리기</button></div>`:''}${/^ob/.test(id||'')?'<div class="hint">옵시디언 노트예요. 여기서 고친 제목·내용·태그·상태·연결은 옵시디언(PC·아이폰)에도 반영돼요. 내용은 마크다운 원문이에요.</div>':''}
   <label for="f-t">제목</label><input id="f-t" value="${esc(n.title)}">
   <label for="f-s">상태</label><select id="f-s">${ST.slice(0,2).map((s,i)=>`<option value="${i}" ${n.status===i||(n.status===2&&i===(n.prev??1))?'selected':''}>${s}</option>`).join('')}</select>
   <label class="lk" style="margin-top:10px"><input type="checkbox" id="f-c" ${n.status===2?'checked':''}>완료${n.status===2?(n.date?' · '+esc(n.date):''):' (체크하면 오늘 날짜로 캘린더에 등록돼요)'}</label>
@@ -486,7 +487,7 @@ function openNote(id,pre){
   <div id="k-pw" ${n.parent?'':'hidden'}><label for="f-p">어느 노트의 하위인가요?</label><select id="f-p"><option value="">선택하세요</option>${pars.map(o=>`<option value="${o.id}" ${n.parent===o.id?'selected':''}>${esc(o.title)}</option>`).join('')}</select></div>
   ${id?`<label>하위 노트</label><div class="bl">${ch.map(c=>`<a onclick="openNote('${c.id}')">${esc(c.title)}</a>`).join('')}<a onclick="openNote('','${id}')">+ 하위 노트 추가</a></div>`:''}
   <label class="lbr">태그<button type="button" class="lnk" onclick="tagMgr()">태그 관리</button></label><div class="tgbox" id="tg" onclick="$('#tg-in')&&$('#tg-in').focus()"></div><div class="dd" id="tg-dd" hidden></div><input type="hidden" id="f-g">
-  <label for="f-b">내용</label><textarea id="f-b" rows="12">${esc(n.body)}</textarea>
+  <label for="f-b">내용</label><textarea id="f-b" rows="12">${esc(body)}</textarea>
   ${others.length?`<label>연결할 노트</label><button type="button" class="btn sel" onclick="lkOpen()"><span id="lk-n"></span><span aria-hidden="true">▼</span></button>
   <div class="lkp" id="lkp" hidden><input id="lk-q" placeholder="노트 제목 검색" oninput="lkFilter()"><div class="lks">`+others.map(o=>`<label class="lk" data-t="${esc(o.title.toLowerCase())}"><input type="checkbox" class="f-l" value="${o.id}" ${n.links.includes(o.id)?'checked':''} onchange="lkSync()"><span>${esc(o.title)}</span></label>`).join('')+'</div></div><div class="lkc" id="lkc"></div>':''}
   ${id&&back(id).length?`<label>이 노트를 연결한 노트</label><div class="bl">`+back(id).map(b=>`<a onclick="openNote('${b.id}')">${esc(b.title)}</a>`).join('')+'</div>':''}
@@ -533,18 +534,27 @@ function kSet(k){$('#k-top').classList.toggle('on',!k);$('#k-sub').classList.tog
 function saveNote(id){
   const t=$('#f-t').value.trim();if(!t){$('#f-t').focus();return}
   if($('#k-sub').classList.contains('on')&&!$('#f-p').value){$('#f-p').focus();toast('상위 노트를 골라 주세요','하위 노트는 어느 노트 아래에 둘지 정해야 해요.',3000);return}
-  const old=D.notes.find(x=>x.id===id),done=$('#f-c').checked;
+  const old=D.notes.find(x=>x.id===id),done=$('#f-c').checked,isOb=/^ob/.test(id||''),toOb=isOb||(!id&&OB.token&&OB.repo&&OB.mig&&OB.cache);
+  if(isOb&&!(old&&old.path)){toast('옵시디언과 맞추는 중이에요','잠시 뒤에 다시 저장해 주세요. 쓴 내용은 남아 있어요.',4000);return}
+  const md=$('#f-b').value,byTitle=new Map(D.notes.map(x=>[x.title,x.id]));
   const o={id:id||uid(),title:t,date:done?(old&&old.status===2&&old.date?old.date:iso(new Date())):'',status:done?2:+$('#f-s').value,prev:done?(old&&old.status===2?old.prev:+$('#f-s').value):undefined,
-    tags:$('#f-g').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean),body:$('#f-b').value,
+    tags:$('#f-g').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean),body:md,
     links:[...document.querySelectorAll('.f-l:checked')].map(c=>c.value),parent:$('#f-p').value};
+  if(toOb){o.title=obSafe(t);o.md=md;o.body=obDisp(md,o.title);
+    // [[links]] typed into the text count as links; ones deleted from the text are unlinked
+    const nw=wl(md),gone=wl(old&&old.md||'').filter(x=>!nw.includes(x)).map(x=>byTitle.get(x));
+    o.links=[...new Set([...o.links.filter(l=>!gone.includes(l)),...nw.map(x=>byTitle.get(x)).filter(l=>l&&l!==o.id)])];
+    if(isOb)o.path=old.path;else{o.path=obNewPath(o.title,o.tags);o.id='ob'+hsh(o.path).toString(36);OB.cache[o.path]={sha:null,raw:'',n:obParse(o.path,''),t:0}}}
   D.tagLib=[...new Set([...(D.tagLib||[]),...o.tags])];const now=Date.now();o.tags.forEach(t=>{if(!TL0.includes(t))(D.tadd=D.tadd||{})[t]=now});
   o.u=Date.now();const i=D.notes.findIndex(x=>x.id===id);
   if(i>=0)D.notes[i]=o;else D.notes.push(o);
-  save();closeM();render();
+  drClear();save();closeM();render();
 }
 function delNote(id){
   if(!delArm){delArm=true;$('#del').textContent='한 번 더 누르면 삭제';return}
-  const pp=(D.notes.find(n=>n.id===id)||{}).parent||'';D.notes=D.notes.filter(n=>n.id!==id);D.notes.forEach(n=>{if(n.links.includes(id)){n.links=n.links.filter(l=>l!==id);n.u=Date.now()}if(n.parent===id){n.parent=pp;n.u=Date.now()}});(D.del=D.del||{})[id]=Date.now();
+  const dn=D.notes.find(n=>n.id===id)||{},pp=dn.parent||'';
+  if(dn.path&&OB.cache&&OB.cache[dn.path]){obEnq(dn.path,{del:1},OB.cache[dn.path]);obStore();clearTimeout(obT);obT=setTimeout(()=>obSync(),1500)}
+  const dr=drGet();if(dr&&dr.id===id)drClear();D.notes=D.notes.filter(n=>n.id!==id);D.notes.forEach(n=>{if(n.links.includes(id)){n.links=n.links.filter(l=>l!==id);n.u=Date.now()}if(n.parent===id){n.parent=pp;n.u=Date.now()}});(D.del=D.del||{})[id]=Date.now();
   save();closeM();render();
 }
 function openData(){
@@ -553,7 +563,7 @@ function openData(){
   <textarea id="dx" rows="9" aria-label="노트 데이터">${esc(JSON.stringify(D))}</textarea>
   <div class="row"><button class="btn p" onclick="impData()">불러오기(바꾸기)</button><button class="btn" onclick="impData(1)">합치기</button><button class="btn" onclick="cpData()">전체 선택</button><button class="btn" onclick="dlData()">파일로 저장</button><label class="btn upl">파일 불러오기<input type="file" accept=".json,application/json" hidden onchange="upData(this)"></label></div><div class="hint" id="dmsg"></div>
   <hr><b>GitHub 연결 (동기화 · 옵시디언)</b>
-  <p class="hint">토큰 하나로 노트 동기화(mininote.json)와 옵시디언 볼트 불러오기를 함께 해요. 토큰 권한은 Contents: Read and write. 저장할 때 아이폰이 암호 저장을 물으면 저장해 두세요. 다음부터는 토큰 칸을 누르면 키보드 위에 떠요. 토큰은 이 기기에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
+  <p class="hint">토큰 하나로 노트 동기화(mininote.json)와 옵시디언 볼트 양방향 동기화를 함께 해요. 여기서 쓰고 고친 노트는 옵시디언 폴더의 .md 파일로 저장돼요. 토큰 권한은 Contents: Read and write. 저장할 때 아이폰이 암호 저장을 물으면 저장해 두세요. 다음부터는 토큰 칸을 누르면 키보드 위에 떠요. 토큰은 이 기기에만 저장되고 데이터 옮기기 내용에는 들어가지 않아요.</p>
   <form onsubmit="event.preventDefault();obSave()">
   <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" name="username" autocomplete="username" autocapitalize="off" value="${esc(OB.repo||'leemartino/obsvault')}">
   <label for="ob-t">토큰</label><input id="ob-t" name="password" type="password" autocomplete="current-password" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
@@ -575,7 +585,7 @@ function impData(merge){
 function dlData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='mininote-'+iso(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
 function upData(i){const f=i.files[0];if(!f)return;f.text().then(t=>{$('#dx').value=t;impData(1)})}
 window.addEventListener('storage',e=>{if(e.key==='mininote'&&e.newValue){try{D=mig(JSON.parse(e.newValue));render()}catch(x){}}});
-// --- Obsidian vault sync (read-only, GitHub API). Config lives outside D so exports never carry the token.
+// --- Obsidian vault sync (two-way, GitHub API). Config lives outside D so exports never carry the token.
 let OB={};try{OB=JSON.parse(localStorage.getItem('mininote-ob')||'{}')}catch(e){}
 const obStore=()=>{try{localStorage.setItem('mininote-ob',JSON.stringify(OB))}catch(e){}};
 function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');OB.cat=$('#ob-c').value.trim();
@@ -594,7 +604,7 @@ const b64e=t=>{let s='';new TextEncoder().encode(t).forEach(c=>s+=String.fromCha
 let syT=0,syBusy=null;
 function syPush(){if(!syC().token||!syC().repo)return;clearTimeout(syT);syT=setTimeout(()=>sySync(),1500)}
 async function sySync(){const C=syC();if(!C.token||!C.repo)return;if(syBusy)return syBusy;
-  syBusy=(async()=>{const H={Authorization:'Bearer '+C.token,'X-GitHub-Api-Version':'2022-11-28'},url='https://api.github.com/repos/'+C.repo+'/contents/'+SYF;
+  syBusy=ghRun(async()=>{const H={Authorization:'Bearer '+C.token,'X-GitHub-Api-Version':'2022-11-28'},url='https://api.github.com/repos/'+C.repo+'/contents/'+SYF;
   try{for(let k=0;k<2;k++){
       const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});let sha;
       if(g.ok){const j=await g.json();sha=j.sha;if(sha!==SY.sha){const before=JSON.stringify(D.notes);syMerge(JSON.parse(b64d(j.content)));if(JSON.stringify(D.notes)!==before){try{localStorage.setItem('mininote',JSON.stringify(D))}catch(e){}render()}}}
@@ -605,41 +615,137 @@ async function sySync(){const C=syC();if(!C.token||!C.repo)return;if(syBusy)retu
       if(p.status!==409&&p.status!==422)throw p.status}  // 409/422: someone else wrote in between → pull, merge, retry once
     SY.at=Date.now();syMsg('동기화됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}))}
   catch(e){syMsg(e===401||e===403?'토큰 권한을 확인해 주세요 (Contents: Read and write).':e===404?'레포를 찾을 수 없어요.':'동기화 실패 · 다음에 다시 시도해요.')}
-  finally{syBusy=null}})();return syBusy}
+  finally{syBusy=null}});return syBusy}
 function obOff(){OB={};obStore();SY={};syStore();closeM();render()}
+// ---- Obsidian two-way sync. Notes live as <folder>/**/*.md in the vault repo; PC/iPhone Obsidian reach the same repo with Obsidian Git.
+// Edits made here become field-level changes (title/body/tags/status/date/parent/links) queued in OB.q (kept in localStorage, so closing
+// the app never loses them) and sent before every pull. On send the file is read again: changes are applied onto whatever is there now,
+// so concurrent Obsidian edits to other fields survive; if both sides changed the body, ours goes to "<title> (미니노트 수정본).md".
+const fmSplit=raw=>{const m=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);return m?{fm:m[1],rest:raw.slice(m[0].length)}:{fm:null,rest:raw}};
+const fmDrop=(L,key)=>{const o=[];for(let i=0;i<L.length;i++){if(L[i].startsWith(key+':')){while(i+1<L.length&&/^(\s+\S|-\s)/.test(L[i+1]))i++;continue}o.push(L[i])}return o};
+const fmGet=(fm,key)=>{if(fm==null)return null;const L=fm.split(/\r?\n/);for(let i=0;i<L.length;i++)if(L[i].startsWith(key+':')){let s=L[i];while(i+1<L.length&&/^(\s+\S|-\s)/.test(L[i+1]))s+='\n'+L[++i];return s}return null};
+const obTop=path=>{const parts=path.slice(OB.folder?OB.folder.length+1:0).split('/');parts.pop();return[OB.cat,parts[0]].filter(Boolean).join('/')};
+const obSafe=t=>String(t).replace(/[\\/:*?"<>|#^[\]]/g,' ').replace(/\s+/g,' ').trim()||'제목 없음';
+const obDisp=(md,title)=>{let L=md.trim().split('\n');if(L[0]&&L[0].replace(/^#+\s*/,'').trim()===title)L=L.slice(1);
+  return L.map(l=>l.replace(/^>\s?/,'').replace(/^#+\s*/,'')).join('\n').replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(_,a,b,c)=>c||a).replace(/\*\*/g,'').trim()};
+const wl=t=>[...String(t).matchAll(/\[\[([^\]|#]+)/g)].map(x=>x[1].trim());
 function obParse(path,raw){
-  const rel=path.slice(OB.folder?OB.folder.length+1:0),parts=rel.split('/'),title=parts.pop().replace(/\.md$/,'');
-  let tags=[],up='';const m=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if(m){raw=raw.slice(m[0].length);const u=m[1].match(/^parent:\s*["']?\[\[([^\]|#]+)/m);if(u)up=u[1].trim();const a=m[1].match(/tags:\s*\[(.*?)\]/),b=m[1].match(/tags:\s*\r?\n((?:\s*-\s*.+\r?\n?)+)/);
-    tags=a?a[1].split(','):b?b[1].split('\n').map(x=>x.replace(/^\s*-\s*/,'')):[];tags=tags.map(x=>x.trim().replace(/^["'#]|["']$/g,'')).filter(Boolean)}
-  const links=[...raw.matchAll(/\[\[([^\]|#]+)/g)].map(x=>x[1].trim());
-  let L=raw.trim().split('\n');if(L[0]&&L[0].replace(/^#+\s*/,'').trim()===title)L=L.slice(1);
-  const body=L.map(l=>l.replace(/^>\s?/,'').replace(/^#+\s*/,'')).join('\n').replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(_,a,b,c)=>c||a).replace(/\*\*/g,'').trim();
-  const top=[OB.cat,parts[0]].filter(Boolean).join('/');
-  return{id:'ob'+hsh(path).toString(36),title,tags:top?[top,...tags]:tags,body,links,up};
+  const title=path.split('/').pop().replace(/\.md$/,''),{fm,rest}=fmSplit(raw);let tags=[],up='',st,dt='',rel=[];
+  if(fm!=null){const u=fm.match(/^parent:\s*["']?\[\[([^\]|#]+)/m);if(u)up=u[1].trim();const a=fm.match(/^tags:\s*\[(.*?)\]/m),b=fm.match(/^tags:\s*\r?\n((?:\s*-\s*.+\r?\n?)+)/m);
+    tags=a?a[1].split(','):b?b[1].split('\n').map(x=>x.replace(/^\s*-\s*/,'')):[];tags=tags.map(x=>x.trim().replace(/^["'#]|["']$/g,'')).filter(Boolean);
+    const s=fm.match(/^status:\s*["']?([^"'\r\n]+)/m);if(s){const v=s[1].trim(),i=ST.indexOf(v);st=i>=0?i:/^[012]$/.test(v)?+v:undefined}
+    const d=fm.match(/^done:\s*["']?(\d{4}-\d{2}-\d{2})/m);if(d)dt=d[1];rel=wl(fmGet(fm,'related')||'')}
+  const top=obTop(path);
+  return{id:'ob'+hsh(path).toString(36),path,title,tags:top?[top,...tags]:tags,body:obDisp(rest,title),md:rest,links:[...new Set([...wl(rest),...rel])],up,st,dt};
 }
-async function obSync(show){
-  if(!OB.token||!OB.repo)return;
+// what the user changed on note n, relative to the version b it was loaded from (both parsed); null when nothing
+function obDiff(n,b){const ch={},top=obTop(n.path),T=id=>(D.notes.find(x=>x.id===id)||{}).title;
+  if(n.title!==b.title)ch.title=n.title;
+  if(n.md!=null&&n.md!==b.md)ch.md=n.md;
+  const tg=n.tags.filter(t=>t!==top),bt=b.tags.filter(t=>t!==top);if(tg.join('\n')!==bt.join('\n'))ch.tags=tg;
+  if((n.status||0)!==(b.st||0))ch.status=n.status||0;
+  if((n.status===2?n.date||'':'')!==(b.st===2?b.dt||'':''))ch.date=n.status===2?n.date||'':'';
+  const pt=n.parent?T(n.parent)||'':'';if(pt!==(b.up||''))ch.parent=pt;
+  const have=new Set(D.notes.map(x=>x.title)),bl=b.links.filter(t=>have.has(t)),nl=n.links.map(T).filter(Boolean);
+  const add=nl.filter(t=>!bl.includes(t)),rm=bl.filter(t=>!nl.includes(t));if(add.length)ch.add=add;if(rm.length)ch.rm=rm;
+  return Object.keys(ch).length?ch:null}
+// apply changes ch onto file text raw → new text and path (a new title renames the file)
+function obCompose(raw,ch,path){let{fm,rest}=fmSplit(raw),L=fm==null?[]:fm.split(/\r?\n/);const old=path.split('/').pop().replace(/\.md$/,'');
+  if(ch.md!=null)rest=ch.md;
+  if(ch.rm)rest=rest.replace(/\[\[([^\]|#]+)([^\]]*)\]\]/g,(m,a,b)=>ch.rm.includes(a.trim())?(b.startsWith('|')?b.slice(1):a):m);
+  if(ch.add||ch.rm){const inBody=wl(rest),rel=wl(fmGet(fm,'related')||'').filter(t=>!(ch.rm||[]).includes(t));(ch.add||[]).forEach(t=>{if(!inBody.includes(t)&&!rel.includes(t))rel.push(t)});
+    L=fmDrop(L,'related');if(rel.length)L.push('related:',...rel.map(t=>`  - "[[${t}]]"`))}
+  if(ch.tags){L=fmDrop(L,'tags');if(ch.tags.length)L.push('tags:',...ch.tags.map(t=>'  - '+t))}
+  if(ch.status!=null){L=fmDrop(L,'status');if(ch.status)L.push('status: '+ST[ch.status])}
+  if(ch.date!=null){L=fmDrop(L,'done');if(ch.date)L.push('done: '+ch.date)}
+  if(ch.parent!=null){L=fmDrop(L,'parent');if(ch.parent)L.push(`parent: "[[${ch.parent}]]"`)}
+  let np=path;if(ch.title){const t=obSafe(ch.title);np=path.replace(/[^/]*$/,t+'.md');rest=rest.replace(/^(\s*#+\s*)(.*)/,(m,h,x)=>x.trim()===old?h+t:m)}
+  L=L.filter((l,i)=>l.trim()||i<L.length-1);
+  return{raw:(L.length?'---\n'+L.join('\n')+'\n---\n':'')+rest,path:np}}
+const obDirOf=tags=>{const ds=new Set(Object.keys(OB.cache||{}).map(p=>p.slice(OB.folder?OB.folder.length+1:0).split('/')).filter(a=>a.length>1).map(a=>a[0]));
+  for(const t of tags){const d=OB.cat&&t.startsWith(OB.cat+'/')?t.slice(OB.cat.length+1).split('/')[0]:t.split('/')[0];if(ds.has(d))return d}return'미니노트'};
+function obNewPath(title,tags){const base=[OB.folder,obDirOf(tags)].filter(Boolean).join('/')+'/'+obSafe(title);let p=base+'.md',k=2;
+  while((OB.cache||{})[p]||D.notes.some(n=>n.path===p))p=base+' '+(k++)+'.md';return p}
+// note → queue. Only notes edited after their file was loaded (n.u > cache t) are compared, so stale local state never overwrites Obsidian.
+let obT=0,obBusy=null;
+function obEnq(path,ch,c){OB.q=OB.q||[];let op=OB.q.find(o=>o.path===path);
+  if(!op){op={path,base:c.sha,braw:c.raw,ch:{}};OB.q.push(op)}
+  if(ch.del){op.del=1}else{const a=op.ch;['title','md','tags','status','date','parent'].forEach(k=>{if(k in ch)a[k]=ch[k]});
+    const add=new Set(a.add||[]),rm=new Set(a.rm||[]);(ch.add||[]).forEach(t=>{add.add(t);rm.delete(t)});(ch.rm||[]).forEach(t=>{rm.add(t);add.delete(t)});
+    if(add.size)a.add=[...add];else delete a.add;if(rm.size)a.rm=[...rm];else delete a.rm;
+    const r=obCompose(c.raw,ch,path);c.raw=r.raw;c.n=obParse(r.path,r.raw)}}
+function obQueue(){if(!OB.token||!OB.cache)return;let k=0;
+  D.notes.forEach(n=>{if(!/^ob/.test(n.id)||!n.path)return;const c=OB.cache[n.path];if(!c||!((n.u||0)>(c.t||0)))return;c.t=Date.now();const ch=obDiff(n,c.n);if(ch){obEnq(n.path,ch,c);k++}});
+  if(k){obStore();clearTimeout(obT);obT=setTimeout(()=>obSync(),1500)}}
+// one writer at a time: GitHub rejects two commits to the same branch racing each other
+let ghQ=Promise.resolve();const ghRun=f=>{const p=ghQ.then(f,f);ghQ=p.catch(()=>{});return p};
+const ghPath=p=>p.split('/').map(encodeURIComponent).join('/');
+async function obSend(op,H,api){const url=api+'/contents/'+ghPath(op.path),c=OB.cache||{};
+  const put=async(p,raw,sha,msg)=>{const r=await fetch(api+'/contents/'+ghPath(p),{method:'PUT',headers:H,body:JSON.stringify({message:msg,content:b64e(raw),...(sha?{sha}:{})})});
+    if(r.ok){const j=await r.json();c[p]={sha:j.content.sha,raw,n:obParse(p,raw),t:Date.now()};return 1}if(r.status===409||r.status===422)return 0;throw r.status};
+  for(let k=0;k<3;k++){
+    const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});let cur=null;
+    if(g.ok){const j=await g.json();cur={sha:j.sha,raw:b64d(j.content)}}else if(g.status!==404)throw g.status;
+    const title=op.path.split('/').pop().replace(/\.md$/,'');
+    if(op.del){if(!cur){delete c[op.path];return}
+      if(op.base&&cur.sha!==op.base){toast('삭제하지 않았어요','"'+title+'" 노트가 옵시디언에서 먼저 바뀌었어요.',5000);delete c[op.path];return}
+      const r=await fetch(url,{method:'DELETE',headers:H,body:JSON.stringify({message:'미니노트: '+title+' 삭제',sha:cur.sha})});if(r.ok){delete c[op.path];return}if(r.status===409||r.status===422)continue;throw r.status}
+    const mine=obCompose(op.braw||'',op.ch,op.path),same=cur&&fmSplit(cur.raw).rest.trim()===fmSplit(mine.raw).rest.trim();
+    // both sides changed the text (or the file appeared/vanished meanwhile): keep Obsidian's file, save ours next to it
+    const clash=op.base?!cur||(cur.sha!==op.base&&op.ch.md!=null&&fmSplit(cur.raw).rest!==fmSplit(op.braw||'').rest&&!same):cur&&!same;
+    if(clash){const t=obSafe(op.ch.title||title);let p=op.path.replace(/[^/]*$/,t+' (미니노트 수정본).md');if(c[p])p=p.replace(/\.md$/,' '+Date.now().toString(36)+'.md');
+      if(!await put(p,mine.raw,null,'미니노트: '+t+' 수정본'))continue;delete c[op.path];toast('따로 저장했어요','"'+t+'"이(가) 옵시디언에서도 바뀌어서 "'+p.split('/').pop()+'"로 저장했어요.',8000);return}
+    const r=obCompose(cur?cur.raw:'',op.ch,op.path);
+    if(r.path!==op.path){let np=r.path;if(c[np]&&np!==op.path)np=np.replace(/\.md$/,' 2.md');if(!await put(np,r.raw,null,'미니노트: '+title+' → '+np.split('/').pop()))continue;
+      if(cur){const d=await fetch(url,{method:'DELETE',headers:H,body:JSON.stringify({message:'미니노트: 이름 변경',sha:cur.sha})});if(!d.ok&&d.status!==404&&d.status!==409&&d.status!==422)throw d.status}delete c[op.path];return}
+    if(cur&&r.raw===cur.raw){c[op.path]={sha:cur.sha,raw:cur.raw,n:obParse(op.path,cur.raw),t:Date.now()};return}
+    if(await put(op.path,r.raw,cur&&cur.sha,'미니노트: '+title))return}
+  throw 409}
+function obFlush(){if(!OB.token||!OB.repo||!(OB.q||[]).length)return Promise.resolve();
   const H={Authorization:'Bearer '+OB.token,'X-GitHub-Api-Version':'2022-11-28'},api='https://api.github.com/repos/'+OB.repo;
-  try{
-    const tr=await fetch(api+'/git/trees/HEAD?recursive=1',{headers:H});if(!tr.ok)throw tr.status;
+  return ghRun(async()=>{while(OB.q.length){await obSend(OB.q[0],H,api);OB.q.shift();obStore()}})}
+// notes made before two-way sync existed lived only in mininote.json: write each into the vault once, then retire the old copy
+function obMig(){if(OB.mig)return;OB.mig=1;const map={},now=Date.now(),have=new Map(D.notes.filter(n=>/^ob/.test(n.id)).map(n=>[n.title,n.id]));
+  // another device may have moved the same note already: reuse the vault file with that title instead of making "제목 2.md"
+  D.notes=D.notes.filter(n=>{if(/^ob/.test(n.id)||!have.has(obSafe(n.title)))return true;map[n.id]=have.get(obSafe(n.title));(D.del=D.del||{})[n.id]=now;return false});
+  const nat=D.notes.filter(n=>!/^ob/.test(n.id));
+  nat.forEach(n=>{const p=obNewPath(n.title,n.tags);OB.cache[p]={sha:null,raw:'',n:obParse(p,''),t:0};map[n.id]='ob'+hsh(p).toString(36);
+    Object.assign(n,{path:p,md:n.body||'',title:obSafe(n.title),u:now})});
+  nat.forEach(n=>{(D.del=D.del||{})[n.id]=now;n.id=map[n.id]});
+  D.notes.forEach(n=>{n.links=n.links.map(l=>map[l]||l);if(map[n.parent])n.parent=map[n.parent]});
+  obStore();if(nat.length){save();toast('옵시디언으로 옮기는 중','미니노트에서만 있던 노트 '+nat.length+'개를 옵시디언 볼트에 저장해요.',6000)}}
+function obSync(show){if(!OB.token||!OB.repo)return;if(obBusy)return obBusy;
+  obBusy=(async()=>{const H={Authorization:'Bearer '+OB.token,'X-GitHub-Api-Version':'2022-11-28'},api='https://api.github.com/repos/'+OB.repo;let sent=1;
+  try{try{await obFlush()}catch(e){if(e===401||e===403)throw e;sent=0}
+    const tr=await fetch(api+'/git/trees/HEAD?recursive=1&t='+Date.now(),{headers:H,cache:'no-store'});if(!tr.ok)throw tr.status;
     const files=(await tr.json()).tree.filter(x=>x.type==='blob'&&x.path.endsWith('.md')&&(!OB.folder||x.path.startsWith(OB.folder+'/')));
-    const cache=OB.cache||{},next={};
-    // only download files whose blob sha changed since the last sync
-    await Promise.all(files.map(async f=>{if(cache[f.path]&&cache[f.path].sha===f.sha){next[f.path]=cache[f.path];return}
+    const cache=OB.cache||{},next={},P={};(OB.q||[]).forEach(o=>P[o.path]=o);
+    // only download files whose blob sha changed since the last sync; a file with unsent edits keeps its local version
+    await Promise.all(files.map(async f=>{const c=cache[f.path];if(c&&c.raw!=null&&(c.sha===f.sha||P[f.path])){next[f.path]=c;return}
       const r=await fetch(api+'/git/blobs/'+f.sha,{headers:Object.assign({Accept:'application/vnd.github.raw'},H)});if(!r.ok)throw r.status;
-      next[f.path]={sha:f.sha,n:obParse(f.path,await r.text())}}));
-    const N=Object.values(next).map(x=>x.n),byT={};N.forEach(n=>byT[n.title]=n.id);
+      const raw=await r.text();next[f.path]={sha:f.sha,raw,n:obParse(f.path,raw),t:Date.now()}}));
+    for(const p in P)if(!next[p]&&cache[p]&&!P[p].del)next[p]=cache[p];  // queued new notes, not in the repo yet
+    const N=Object.entries(next).filter(([p])=>!(P[p]&&P[p].del)).map(([p,x])=>x.n),byT={};N.forEach(n=>byT[n.title]=n.id);
     const old={};D.notes.forEach(n=>old[n.id]=n);
-    // carry site-side status/date over, including from the earlier one-off JSON import (iv* ids) of the same titles
     const iv={};D.notes.forEach(n=>{if(/^iv/.test(n.id))iv[n.title]=n});
-    // frontmatter `parent: "[[제목]]"` wins; otherwise keep the parent set on the site
-    const merged=N.map(({up,...n})=>{const o=old[n.id]||iv[n.title];return Object.assign(n,{links:n.links.map(t=>byT[t]).filter(x=>x&&x!==n.id),status:o?o.status:0,date:o?o.date:'',parent:up&&byT[up]!==n.id?byT[up]||'':o?o.parent||'':''})});
+    // the file decides status/date/parent; a field never written to the file yet keeps what this site had
+    const merged=N.map(x=>{const o=old[x.id]||iv[x.title];if(o&&P[x.path])return o;const{up,st,dt,...n}=x,pc=(cache[x.path]||{}).n||{};
+      const status=st!=null?st:pc.st!=null?0:o?o.status:0;
+      return Object.assign({},n,{links:n.links.map(t=>byT[t]).filter(l=>l&&l!==n.id),status,date:status===2?(dt||(o&&o.date)||iso(new Date())):'',prev:o?o.prev:undefined,u:o?o.u:undefined,
+        parent:up?(byT[up]!==n.id&&byT[up])||'':pc.up?'':o?o.parent||'':''})});
     const keep=D.notes.filter(n=>!/^ob/.test(n.id)&&!(/^iv/.test(n.id)&&byT[n.title]));
-    D.notes=[...keep,...merged];save();OB.cache=next;OB.at=Date.now();OB.msg=`옵시디언 노트 ${N.length}개 동기화됨 · ${new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`;obStore();
+    OB.cache=next;D.notes=[...keep,...merged];save();obMig();OB.at=Date.now();
+    const q=(OB.q||[]).length;OB.msg=`옵시디언 노트 ${N.length}개 동기화됨 · ${new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`+(q?` · 보내기 대기 ${q}개${sent?'':' (다음에 다시 보내요)'}`:'');obStore();
     if(show)closeM();render();
-  }catch(e){OB.msg='옵시디언 불러오기 실패'+(e===401?': 토큰을 확인해 주세요.':e===404?': 레포 이름이나 토큰 권한을 확인해 주세요.':typeof e==='number'?' ('+e+')':': 네트워크를 확인해 주세요.');obStore();const m=$('#obmsg');if(m)m.textContent=OB.msg}
-}
+    if(q&&sent)setTimeout(()=>obSync(),300);
+  }catch(e){OB.msg='옵시디언 동기화 실패'+(e===401||e===403?': 토큰 권한을 확인해 주세요 (Contents: Read and write).':e===404?': 레포 이름이나 토큰 권한을 확인해 주세요.':typeof e==='number'?' ('+e+')':': 네트워크를 확인해 주세요.')+((OB.q||[]).length?` · 보내기 대기 ${OB.q.length}개는 저장돼 있어요`:'');obStore();const m=$('#obmsg');if(m)m.textContent=OB.msg}
+  finally{obBusy=null}})();return obBusy}
+// unsaved note editor text survives the app being closed: kept per note until 저장 or 버리기
+const DRK='mininote-draft';const drGet=()=>{try{return JSON.parse(localStorage.getItem(DRK)||'null')}catch(e){return null}};
+const drClear=()=>{try{localStorage.removeItem(DRK)}catch(e){}};
+let drT=0;function drKeep(id){clearTimeout(drT);drT=setTimeout(()=>{const t=$('#f-t'),b=$('#f-b');if(!t||!b)return;try{localStorage.setItem(DRK,JSON.stringify({id,title:t.value,body:b.value,at:Date.now()}))}catch(e){}},400)}
+function drDrop(id){drClear();closeM();setTimeout(()=>openNote(id),50)}
+
 function mHide(){$('#m').classList.remove('show');$('#m').innerHTML=''}
 function closeM(){if(history.state&&history.state.mn){history.back();return}mHide()}
 // opening a sheet adds a history entry, so the phone's back swipe / back button closes it instead of leaving the page
@@ -1597,6 +1703,7 @@ setInterval(tick,15000);
 render();
 loadWx();
 obSync();
+{const d=drGet();if(d&&(d.title||d.body))setTimeout(()=>toast('저장하지 않은 노트가 있어요','"'+(d.title||'새 노트')+'" 노트를 열면 이어서 쓸 수 있어요.',8000),1500)}
 sySync();
 evSync();
 fresh();
