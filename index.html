@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612191345">
+<meta name="build" content="202612191358">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191345">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191358">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -296,7 +296,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 페이지</button><button class="sync pn" id="syb" onclick="syncNow()" aria-label="옵시디언과 동기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>동기화</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612191345';
+const BUILD='202612191358';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -349,7 +349,7 @@ const lname=(t,d)=>t?esc(t.replace(/\//g,' › ')):d;
 function struct(){const T={},g=(o,k)=>o[k]=o[k]||{k:0,c:{}};
   D.notes.forEach(n=>{const l=loc(n),a=g(T,l.S),b=g(a.c,l.C),c=g(b.c,l.N);a.k++;b.k++;c.k++});
   DIRS.forEach(l=>{const a=g(T,l.S);if(l.C!=null){const b=g(a.c,l.C);if(l.N!=null)g(b.c,l.N)}});return T}
-function allLoc(){const T=struct(),o=[];Object.keys(T).sort(ko).forEach(S=>Object.keys(T[S].c).sort(ko).forEach(C=>Object.keys(T[S].c[C].c).sort(ko).forEach(N=>o.push({S,C,N}))));return o.length?o:[{S:'미니노트',C:'',N:''}]}
+function allLoc(){const T=struct(),o=[];Object.keys(T).sort(ko).forEach(S=>{o.push({S,C:'',N:''});Object.keys(T[S].c).filter(Boolean).sort(ko).forEach(C=>{o.push({S,C,N:''});Object.keys(T[S].c[C].c).filter(Boolean).sort(ko).forEach(N=>o.push({S,C,N}))})});return o.length?o:[{S:'미니노트',C:'',N:''}]}
 const lpath=l=>[l.S,l.C,l.N].filter(Boolean).map(x=>x.replace(/\//g,' › ')).join(' › ')||'볼트';
 const J=v=>esc(JSON.stringify(v));
 const selL=()=>({S:SEL.s,C:SEL.c,N:SEL.n});
@@ -360,10 +360,11 @@ function side(){const T=struct(),cur=view==='db'?lk(selL()):'';
   let h=`<div class="sh"><b>스토리지</b><span class="sp"></span><button class="btn" onclick="mkDir([])">+ 새 스토리지</button><button class="btn" aria-label="패널 닫기" onclick="sideT(0)">×</button></div>`;
   h+=row(0,'',!SEL.s&&view!=='db','<span class="tg0"></span>','전체 보기',D.notes.length,`pickS('')`);
   Object.keys(T).sort(ko).forEach(S=>{const a=T[S],op=SO.has(S);h+=row(0,'',SEL.s===S&&view!=='db',car(S,op,'스토리지'),lname(S,'볼트'),a.k,`pickS(${J(S)})`,addB([S],'이 스토리지에 새 셀'));
-    if(op)Object.keys(a.c).sort(ko).forEach(C=>{const b=a.c[C];let lv=1;
-      if(C){h+=row(1,'',0,'<span class="tg0"></span>',lname(C),b.k,`mkDir(${J([S,C])})`,addB([S,C],'이 셀에 새 노트'));lv=2}
-      Object.keys(b.c).sort(ko).forEach(N=>{h+=row(lv,' nt',cur===lk({S,C,N}),'<span class="tg0"></span>',lname(N,'기본 노트'),b.c[N].k,`pickN(${J([S,C,N])})`)})})});
-  return h+'<p class="hint" style="padding:8px">스토리지 = 도시 · 셀 = 동네 · 노트 = 건물 · 페이지 = 층. 노트를 누르면 페이지 데이터베이스가 열려요.</p>'}
+    // loose pages of the Storage, then each Cell (its loose pages open from the Cell row) and its Notes
+    if(op){const lo=a.c['']&&a.c[''].c[''];if(lo)h+=row(1,' nt',cur===lk({S,C:'',N:''}),'<span class="tg0"></span>','페이지',lo.k,`pickN(${J([S,'',''])})`);
+      Object.keys(a.c).filter(Boolean).sort(ko).forEach(C=>{const b=a.c[C];h+=row(1,' nt',cur===lk({S,C,N:''}),'<span class="tg0"></span>',lname(C),b.k,`pickN(${J([S,C,''])})`,addB([S,C],'이 셀에 새 노트'));
+        Object.keys(b.c).filter(Boolean).sort(ko).forEach(N=>{h+=row(2,' nt',cur===lk({S,C,N}),'<span class="tg0"></span>',lname(N),b.c[N].k,`pickN(${J([S,C,N])})`)})})}});
+  return h+'<p class="hint" style="padding:8px">스토리지 = 도시 · 셀 = 동네 · 노트 = 건물 · 페이지 = 층. 페이지는 스토리지·셀·노트 어디에나 바로 둘 수 있어요. 셀·노트를 누르면 페이지 데이터베이스가 열려요.</p>'}
 const mob=()=>innerWidth<=720;
 function sideT(v){const on=v==null?!document.body.classList.contains('side'):!!v;document.body.classList.toggle('side',on);try{localStorage.setItem('mininote-side',on?'1':'')}catch(e){}}
 function pickS(S){SEL={s:S,c:'',n:''};if(S)SO.add(S);if(view==='db')view='city';cam=null;selSave();if(mob())sideT(0);render()}
@@ -374,17 +375,18 @@ function mkDir(a){const lab=['스토리지 (도시)','셀 (동네)','노트 (건
   DIRS.push(l);SO.add(l.S);if(l.N!=null){SEL={s:l.S,c:l.C,n:l.N};view='db'}else if(a.length===0)SEL={s:l.S,c:'',n:''};selSave();render()}
 function ckSet(id,v){const n=D.notes.find(x=>x.id===id);if(!n)return;n.ck=true;n.status=v?2:0;n.date=v?iso(new Date()):'';n.u=Date.now();save();render()}
 const pm=n=>n.ck?(n.status===2?'✓ '+fd(n.date):'할 일'):n.date?'/'+fd(n.date):'';
-const relS=n=>{const l=loc(n),ix={};D.notes.forEach(x=>ix[x.id]=x);const ch=[n.title];let p=n.parent,k=0;while(p&&ix[p]&&k++<20){ch.unshift(ix[p].title);p=ix[p].parent}return[l.S,l.N].filter(Boolean).join('/')+'/'+ch.join('>')};
+const relS=n=>{const l=loc(n),ix={};D.notes.forEach(x=>ix[x.id]=x);const ch=[n.title];let p=n.parent,k=0;while(p&&ix[p]&&k++<20){ch.unshift(ix[p].title);p=ix[p].parent}return[l.S,l.N||l.C].filter(Boolean).join('/')+'/'+ch.join('>')};
 // Note = Notion inline database: its pages with the four fixed properties
 function dbv(){const P=list().filter(n=>lk(loc(n))===lk(selL())),T=s=>s.map(t=>`<span class="chip" style="border-color:${TC(t)};color:${TC(t)}">#${esc(t)}</span>`).join(' ');
-  const head=`<div class="tb">${esc(lpath(selL()))}<span class="sp"></span>${P.length}페이지 <button onclick="openNote()">+ 새 페이지</button></div>`;
-  if(!P.length)return`<div class="win">${head}<div class="empty">아직 페이지가 없어요. + 새 페이지로 이 건물의 첫 층을 올려 보세요.</div></div>`;
+  const st=struct()[SEL.s]||{c:{}},sub=SEL.n?[]:SEL.c?Object.keys((st.c[SEL.c]||{c:{}}).c).filter(Boolean).sort(ko).map(N=>[SEL.s,SEL.c,N]):Object.keys(st.c).filter(Boolean).sort(ko).map(C=>[SEL.s,C,'']);
+  const head=`<div class="tb">${esc(lpath(selL()))}<span class="sp"></span>${P.length}페이지 <button onclick="openNote()">+ 새 페이지</button></div>`+(sub.length?`<div class="row" style="padding:8px 12px;gap:6px;flex-wrap:wrap">${sub.map(a=>`<button class="chip" onclick="pickN(${J(a)})">${lname(a[2]||a[1])} ›</button>`).join('')}</div>`:'');
+  if(!P.length)return`<div class="win">${head}<div class="empty">${sub.length?'여기에 바로 둔 페이지는 없어요. 위에서 안쪽 폴더를 고르거나 + 새 페이지로 바로 만들 수 있어요.':'아직 페이지가 없어요. + 새 페이지로 첫 층을 올려 보세요.'}</div></div>`;
   return`<div class="win">${head}<div class="scroll"><table><tr class="hd"><th>페이지</th><th>태그</th><th>날짜</th><th>체크</th><th>연관성</th></tr>`+
   tree(vis(P)).map(([n,d])=>`<tr class="r${d?' sub':''}" style="--d:${d}" onclick="openNote('${n.id}')"><td class="t">${togB(n,P)}${esc(n.title)}${kids(n.id).length?`<span class="kc" aria-label="하위 페이지">${kids(n.id).length}</span>`:''}</td><td>${T(n.tags)}</td><td>${n.ck?(n.status===2?fd(n.date):''):n.date?'/'+fd(n.date):''}</td><td>${n.ck?`<input type="checkbox" class="ckb" aria-label="달성" ${n.status===2?'checked':''} onclick="event.stopPropagation()" onchange="ckSet('${n.id}',this.checked)">`:''}</td><td class="rel">${esc(relS(n))}</td></tr>`).join('')+'</table></div></div>';}
 // the city of the selected Storage: one building per Note (floors = pages), one neighbourhood per Cell
 let CLM=new Map();
 function cityL(){const g=new Map();list().forEach(n=>{const l=loc(n),k=lk(l);let b=g.get(k);if(!b){b={l,a:[]};g.set(k,b)}b.a.push(n)});CLM=new Map();
-  return[...g.values()].map(({l,a})=>{const t=a.filter(n=>n.ck),d=t.filter(n=>n.status===2).length,o={id:'nt:'+lk(l),title:l.N||l.C||l.S||'볼트',status:t.length>d?1:2,date:'',tags:[SEL.s?l.C||l.S||'기본':l.S||'볼트'],body:'',links:[],parent:'',fl0:a.length,sub:`${a.length}페이지${t.length?` · 달성 ${d}/${t.length}`:''}`};CLM.set(o.id,o);return o})}
+  return[...g.values()].map(({l,a})=>{const t=a.filter(n=>n.ck),d=t.filter(n=>n.status===2).length,o={id:'nt:'+lk(l),title:(l.N||l.C||l.S||'볼트').split('/').pop(),status:t.length>d?1:2,date:'',tags:[SEL.s?l.C||l.S||'기본':l.S||'볼트'],body:'',links:[],parent:'',fl0:a.length,sub:`${a.length}페이지${t.length?` · 달성 ${d}/${t.length}`:''}`};CLM.set(o.id,o);return o})}
 async function syncNow(){if(!OB.token&&!syC().token){openData();return}const b=$('#syb');b&&b.classList.add('spin');
   try{await Promise.all([obSync(),sySync(),evSync()])}finally{b&&b.classList.remove('spin')}toast('동기화했어요',OB.msg||SY.msg||'',2500)}
 // category colour: one hue per top-level tag (board stripe, graph tab, city signs, inspect card)
@@ -719,8 +721,8 @@ function obCompose(raw,ch,path){let{fm,rest}=fmSplit(raw),L=fm==null?[]:fm.split
   if(ch.dir)np=ch.dir+'/'+np.split('/').pop();
   L=L.filter((l,i)=>l.trim()||i<L.length-1);
   return{raw:(L.length?'---\n'+L.join('\n')+'\n---\n':'')+rest,path:np}}
-// Storage/Cell/Note of a note: vault/<Storage>/<Cell>/<Note>/<Page>.md (shallower paths leave Cell, then Note, empty)
-const lcOf=path=>{const d=path.slice(OB.folder?OB.folder.length+1:0).split('/');d.pop();return{S:d[0]||'',C:d.length>2?d.slice(1,-1).join('/'):'',N:d.length>1?d[d.length-1]:''}};
+// Storage/Cell/Note by folder depth: vault/<Storage>/<Cell>/<Note>/<Page>.md; a page may sit loose in a Storage or a Cell
+const lcOf=path=>{const d=path.slice(OB.folder?OB.folder.length+1:0).split('/');d.pop();return{S:d[0]||'',C:d[1]||'',N:d.slice(2).join('/')}};
 const loc=n=>n.path?lcOf(n.dir?n.dir+'/x':n.path):n.loc||{S:'미니노트',C:'',N:''};
 const lcDir=l=>[OB.folder,l.S,l.C,l.N].filter(Boolean).join('/');
 function obNewPath(title,l){const base=lcDir(l)+'/'+obSafe(title);let p=base+'.md',k=2;
@@ -734,7 +736,8 @@ function obEnq(path,ch,c){OB.q=OB.q||[];let op=OB.q.find(o=>o.path===path);
     if(add.size)a.add=[...add];else delete a.add;if(rm.size)a.rm=[...rm];else delete a.rm;
     const r=obCompose(c.raw,ch,path);c.raw=r.raw;c.n=obParse(r.path,r.raw)}}
 function obQueue(){if(!OB.token||!OB.cache)return;let k=0;
-  D.notes.forEach(n=>{if(!/^ob/.test(n.id)||!n.path)return;const c=OB.cache[n.path];if(!c||!((n.u||0)>(c.t||0)))return;c.t=Date.now();const ch=obDiff(n,c.n);if(ch){obEnq(n.path,ch,c);k++}});
+  D.notes.forEach(n=>{if(!/^ob/.test(n.id)||!n.path)return;const c=OB.cache[n.path];if(!c||!((n.u||0)>(c.t||0)))return;c.t=Date.now();let ch=obDiff(n,c.n);if(!ch&&!c.sha&&!(OB.q||[]).some(o=>o.path===n.path))ch={md:n.md||''};  // a new empty page still becomes a file
+    if(ch){obEnq(n.path,ch,c);k++}});
   if(k){obStore();clearTimeout(obT);obT=setTimeout(()=>obSync(),1500)}}
 // one writer at a time: GitHub rejects two commits to the same branch racing each other
 let ghQ=Promise.resolve();const ghRun=f=>{const p=ghQ.then(f,f);ghQ=p.catch(()=>{});return p};
