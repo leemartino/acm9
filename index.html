@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612191358">
+<meta name="build" content="202612191450">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191358">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191450">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -218,6 +218,7 @@ body.side #side{transform:none;visibility:visible}
 .sr .sa:hover,.sr .sn:hover{background:var(--fill)}
 .sync{position:absolute;right:0;bottom:calc(100% + 8px);display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:0;font-size:12px;font-weight:600;color:var(--acc);border-radius:999px}
 .sync.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.chip.sub{font-size:12px;opacity:.9}.chip.sub.on{opacity:1}
 .ckb{width:18px;height:18px;accent-color:var(--acc);vertical-align:middle}
 .rel{color:var(--sub);font-size:12px}
 .gtree.on{stroke:var(--acc);stroke-width:3.5}
@@ -287,7 +288,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
     <div class="tr"><button class="btn" id="wx" onclick="askCity()">날씨 불러오는 중…</button><button class="btn" onclick="openData()">데이터<span class="dl"> 옮기기</span></button></div>
   </header>
   <div class="find">
-    <div class="pn srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="제목, 내용, 태그 검색" aria-label="노트 검색" oninput="q=this.value;render()"></div>
+    <div class="pn srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="스토리지·노트·페이지 검색" aria-label="스토리지 검색" oninput="q=this.value;render()"></div>
     <div class="tags" id="tags"></div>
   </div>
 </div>
@@ -296,7 +297,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 페이지</button><button class="sync pn" id="syb" onclick="syncNow()" aria-label="옵시디언과 동기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>동기화</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612191358';
+const BUILD='202612191450';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -395,16 +396,16 @@ function render(){
   tick();showWx();
   $('#side').innerHTML=side();
   $('#tabs').innerHTML=VW.map(v=>`<button class="${view===v[0]?'on':''}" aria-pressed="${view===v[0]}" onclick="view='${v[0]}';render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[v[0]]}"/></svg>${v[1]}</button>`).join('');
-  // two-level tags: "큰분류/작은분류" — top chips first, then the selected top's sub chips
-  const all=[...new Set(D.notes.filter(n=>!SEL.s||loc(n).S===SEL.s).flatMap(n=>n.tags))],top=[...new Set(all.map(t=>t.split('/')[0]))],cur=tag.split('/')[0];
-  const sub=cur?[...new Set(all.filter(t=>t.startsWith(cur+'/')).map(t=>t.split('/').slice(0,2).join('/')))]:[];
-  const chip=(t,lab,on)=>`<button class="chip ${on?'on':''}" onclick="tag='${esc(t).replace(/'/g,"\\'")}';cam=null;render()">${lab}</button>`;
-  $('#tags').innerHTML=all.length?'<div class="pn" style="display:inline-flex;gap:4px;padding:4px">'+'<button class="chip ed" onclick="tagMgr()">편집</button>'+chip('','전체',!tag)+top.map(t=>chip(t,'#'+esc(t),cur===t)).join('')+(sub.length?'<span class="sep">›</span>'+sub.map(t=>chip(t,esc(t.split('/')[1]),tag===t)).join(''):'')+'</div>':'';
+  // storage chips (filtered by the search); the selected Storage lists its Notes right beside it
+  {const k=q.trim().toLowerCase(),SS=Object.keys(struct()).sort(ko).filter(S=>!k||S.toLowerCase().includes(k)||D.notes.some(n=>loc(n).S===S&&(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(k))),AL=allLoc();
+   $('#tags').innerHTML='<div class="pn" style="display:inline-flex;gap:4px;padding:4px">'+`<button class="chip ${!SEL.s?'on':''}" onclick="pickS('')">전체</button>`+SS.map(S=>`<button class="chip ${SEL.s===S?'on':''}" onclick="pickS(${J(S)})">${esc(S||'볼트')}</button>`+
+     (SEL.s===S?AL.filter(l=>l.S===S&&l.N).map(l=>`<button class="chip sub${view==='db'&&lk(l)===lk(selL())?' on':''}" onclick="pickN(${J([l.S,l.C,l.N])})">${esc(l.N.split('/').pop())}</button>`).join('')+'<span class="sep">|</span>':'')).join('')+'</div>'}
   const L=list();
   document.body.classList.toggle('city',view==='city');
-  $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="스토리지 도시 지도. 건물(노트)을 누르면 페이지 목록이 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='db'?dbv():view==='cal'?cal(L):graph(L);
-  {const N=L.length,nb=new Set(L.map(n=>lk(loc(n)))).size,t=L.filter(n=>n.ck),p=t.length?Math.round(t.filter(n=>n.status===2).length/t.length*100):0,td=iso(new Date()),sc=L.filter(n=>!n.ck&&n.date>=td).length;
-   $('#hud').innerHTML=`<span>${esc(SEL.s||'전체')} · 노트 <b>${nb}</b></span><span>페이지 <b>${N}</b></span><span>달성 <b>${p}%</b><i style="--p:${p}%"></i></span><span>다가올 일정 <b>${sc}</b></span>`}
+  $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="스토리지 도시 지도. 건물(노트)을 누르면 페이지 목록이 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='db'?dbv():view==='cal'?cal(L):graph();
+  // 달성 = checked pages out of every page in view
+  {const N=L.length,ns=SEL.s?1:Object.keys(struct()).length,nb=new Set(L.map(loc).filter(l=>l.N).map(lk)).size,p=N?Math.round(L.filter(n=>n.status===2).length/N*100):0;
+   $('#hud').innerHTML=`<span>스토리지 <b>${ns}</b></span><span>노트 <b>${nb}</b></span><span>페이지 <b>${N}</b></span><span>달성 <b>${p}%</b><i style="--p:${p}%"></i></span>`}
   if(view==='city')initCity();if(view==='graph')gInit();else{GV=null;GSEL=null}
   if(view==='cal')document.querySelectorAll('.hsc').forEach(e=>e.scrollLeft=e.scrollWidth);
 }
@@ -419,10 +420,10 @@ function heat(Y,cnt){const P=15,LX=34,TY=18,j1=new Date(Y,0,1),off=(j1.getDay()+
   const dw=['월','','수','','금','','일'].map((t,i)=>t?`<text x="0" y="${TY+i*P+10}" class="hm">${t}</text>`:'').join('');
   return`<div class="hy"><div class="hyh"><b>${Y}</b><span>완료 ${tot}개</span></div><div class="hsc"><svg width="${LX+54*P}" height="${TY+7*P}" style="display:block;font:11px var(--tx)" onclick="const r=event.target.closest('.hc');if(r){sel=r.dataset.d;render()}">${m}${dw}${c}</svg></div></div>`}
 function cal(L){
-  const seg=`<div class="seg" role="tablist"><button role="tab" aria-selected="${calTab==='done'}" class="${calTab==='done'?'on':''}" onclick="calTab='done';render()">해낸 일</button><button role="tab" aria-selected="${calTab==='plan'}" class="${calTab==='plan'?'on':''}" onclick="calTab='plan';render()">정해진 일정${evs().length?' '+evOn(iso(new Date())).length:''}</button></div>`;
+  const seg=`<div class="seg" role="tablist"><button role="tab" aria-selected="${calTab==='done'}" class="${calTab==='done'?'on':''}" onclick="calTab='done';render()">달성</button><button role="tab" aria-selected="${calTab==='plan'}" class="${calTab==='plan'?'on':''}" onclick="calTab='plan';render()">정해진 일정${evs().length?' '+evOn(iso(new Date())).length:''}</button></div>`;
   if(calTab==='plan')return seg+plan();
   const cnt={};L.forEach(n=>{if(n.status===2&&n.date)cnt[n.date]=(cnt[n.date]||0)+1});const now=new Date().getFullYear(),y0=Math.min(now,...Object.keys(cnt).map(d=>+d.slice(0,4)));
-  let h=seg+`<div class="win"><div class="tb">해낸 일<span class="sp"></span><button onclick="icsOut()">.ics 내보내기</button></div><div class="heat">`;
+  let h=seg+`<div class="win"><div class="tb">달성<span class="sp"></span><button onclick="icsOut()">.ics 내보내기</button></div><div class="heat">`;
   for(let Y=now;Y>=y0;Y--)h+=heat(Y,cnt);
   h+=`<div class="hlg">적음 ${HC.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')} 많음</div></div></div>`;
   const dl=L.filter(n=>n.date===sel);
@@ -466,7 +467,7 @@ function evTick(){if(!EV.events)return;const now=Date.now(),td=iso(new Date()),k
     if(s<=now&&now-s<5*6e4&&!keep['s'+k]){keep['s'+k]=1;notify('지금 시작 · '+e.title,e.loc||evT(e))}});
   NT=keep;try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(e){}}
 function subBox(){const n=D.notes.filter(n=>n.status===2&&n.date).length;
-  return`<div class="win day"><b>애플 캘린더에 해낸 일 자동 등록</b><p class="hint">${syC().token?`완료한 노트 ${n}개가 GitHub 동기화와 함께 올라가고, 1~2분 안에 아이폰 캘린더의 '미니 노트 완료' 캘린더에 들어가요. (처음 한 번: '데이터 옮기기' → 애플 캘린더 직접 연결)`:"'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요."}</p></div>`}
+  return`<div class="win day"><b>애플 캘린더에 달성 자동 등록</b><p class="hint">${syC().token?`완료한 노트 ${n}개가 GitHub 동기화와 함께 올라가고, 1~2분 안에 아이폰 캘린더의 '미니 노트 완료' 캘린더에 들어가요. (처음 한 번: '데이터 옮기기' → 애플 캘린더 직접 연결)`:"'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요."}</p></div>`}
 // Apple Calendar: completed notes as all-day events in an .ics file (iPhone/iPad Safari opens it straight into "Add to Calendar")
 function icsText(){const e=t=>String(t).replace(/[\\,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'),f=d=>d.replace(/-/g,''),nx=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+1);return f(iso(x))},st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mininote//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:미니 노트 완료','X-WR-TIMEZONE:Asia/Seoul','REFRESH-INTERVAL;VALUE=DURATION:PT15M','X-PUBLISHED-TTL:PT15M',
@@ -475,62 +476,52 @@ function icsFold(l){const out=[];let cur='',n=0;for(const ch of l){const b=new T
 function icsOut(){const u=URL.createObjectURL(new Blob([icsText()],{type:'text/calendar;charset=utf-8'}));
   if(/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))location.href=u;
   else{const a=document.createElement('a');a.href=u;a.download='mininote.ics';a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
-// ---- graph: node canvas. Drag a card to move it (position kept per device in D.gp), drag a card's right port onto another card to link,
-// tap a line then its × to unlink. A link a→b means note b lists a in b.links (b builds on a). Pan: drag empty space; zoom: pinch / wheel / buttons.
-let GV=null,GSEL=null;const GW=210,GH=72;
-function gPos(L){const ix={},lv={},seen={};L.forEach(n=>ix[n.id]=n);
-  const lev=n=>{if(lv[n.id]!=null)return lv[n.id];if(seen[n.id])return 0;seen[n.id]=1;let v=0;[n.parent].forEach(l=>{if(ix[l]&&l!==n.id)v=Math.max(v,lev(ix[l])+1)});return lv[n.id]=Math.min(v,7)};
-  L.forEach(lev);const cols=[],row={},pos={};L.forEach(n=>(cols[lv[n.id]]=cols[lv[n.id]]||[]).push(n));
-  const RW=Math.max(6,Math.ceil(Math.sqrt(L.length*1.1)));let cx=40;
-  cols.forEach((cl,i)=>{cl=cl||[];cl.forEach(n=>{const ys=[n.parent].filter(l=>row[l]!=null).map(l=>row[l]);n._k=ys.length?ys.reduce((a,b)=>a+b)/ys.length:-1});
-    cl.sort((a,b)=>a._k-b._k||(a.tags[0]||'').localeCompare(b.tags[0]||'','ko')||a.title.localeCompare(b.title,'ko'));cl.forEach((n,j)=>{row[n.id]=j;pos[n.id]=[cx+Math.floor(j/RW)*(GW+40),40+(j%RW)*(GH+28)];delete n._k});cx+=Math.ceil(cl.length/RW)*(GW+40)+60});
-  const gp=D.gp||{};L.forEach(n=>{if(gp[n.id])pos[n.id]=gp[n.id]});return pos}
-const gTint=c=>c+'1f';
-function gEdges(L,pos){const ix={};L.forEach(n=>ix[n.id]=n);let E='',X='';
-  L.forEach(n=>{if(!n.parent||!ix[n.parent])return;const a=pos[n.parent],b=pos[n.id],x1=a[0]+GW/2,y1=a[1]+GH,x2=b[0],y2=b[1]+GH/2,k=n.parent+'>'+n.id,on=GSEL===k,
-    d=x2>x1+20?`M${x1} ${y1}V${y2-10}Q${x1} ${y2} ${x1+10} ${y2}H${x2}`:`M${x1} ${y1}C${x1} ${y1+60} ${x2-80} ${y2} ${x2} ${y2}`;E+=`<path class="gtree${on?' on':''}" d="${d}"/><circle class="gtd" cx="${x2}" cy="${y2}" r="3.5"/><path class="gh" data-k="${k}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/>`;
-    if(on)X=`<g class="gx" data-k="${k}" transform="translate(${x1} ${(y1+y2)/2})"><circle class="gxb" r="13"/><path d="M-5 -5L5 5M5 -5L-5 5" stroke="#ff3b30" stroke-width="2.5"/><text y="30" text-anchor="middle" fill="#ff3b30" font-weight="600">연관 끊기</text></g>`});
-  return E+X}
-function graph(L0){const L=vis(L0);
-  if(!L.length)return'<div class="win"><div class="tb">연관성 지도</div><div class="empty">페이지가 없어요.</div></div>';
-  const pos=gPos(L),SC=['#8e8e93','#ff9500','#34c759'];
-  const N=L.map(n=>{const[x,y]=pos[n.id],t=n.title.length>14?n.title.slice(0,14)+'…':n.title,tg=n.tags[0]?n.tags[0].split('/').pop():loc(n).N||'페이지',c=TC(n.tags[0]),tw=Math.min(118,tg.length*12+30);
-    return`<g class="gn" data-id="${n.id}" transform="translate(${x} ${y})"><rect class="gsh" x="0" y="3" width="${GW}" height="${GH}" rx="12"/><rect class="gb" width="${GW}" height="${GH}" rx="12"/>
-      <rect x="10" y="10" width="${tw}" height="22" rx="7" fill="${gTint(c)}"/><circle cx="21" cy="21" r="4" fill="${c}"/><text x="31" y="25.5" fill="${c}" font-weight="700">${esc(tg.length>7?tg.slice(0,7)+'…':tg)}</text>
-      <circle cx="${GW-18}" cy="21" r="5" fill="${n.ck?SC[n.status]:n.date?'#007aff':'#c7c7cc'}"/><text x="${GW-28}" y="25.5" class="gs" text-anchor="end">${esc(pm(n))}</text>
-      <text class="gt" x="12" y="54">${esc(t)}</text>${L0.some(x=>x.parent===n.id)?`<g class="gtg" data-id="${n.id}" transform="translate(${GW/2} ${GH})"><circle r="11"/><text y="4" text-anchor="middle">${OPEN.has(n.id)?'−':L0.filter(x=>x.parent===n.id).length}</text></g>`:''}
-      <circle class="gin" cx="0" cy="${GH/2}" r="5"/><g class="gpo" data-id="${n.id}"><circle cx="${GW}" cy="${GH/2}" r="16" fill="transparent"/><circle cx="${GW}" cy="${GH/2}" r="6" fill="${c}" class="gout"/></g></g>`}).join('');
-  return`<div class="win"><div class="tb">연관성 지도 · ${esc(SEL.s||'전체')}<span class="sp"></span>${L.length}개</div><div class="gwrap"><svg width="100%" height="100%" style="display:block;font:12px var(--tx)"><g id="gv"><g id="ge">${gEdges(L,pos)}</g><path id="gtmp" fill="none" stroke="#007aff" stroke-width="2.5" stroke-dasharray="6 5"/><g id="gns">${N}</g></g></svg>
-    <div class="gzm pn"><button class="btn" aria-label="확대" onclick="gZ(1.25)">+</button><button class="btn" aria-label="축소" onclick="gZ(.8)">−</button><button class="btn" aria-label="전체 보기" onclick="gFit()">□</button><button class="btn" aria-label="자동 정렬" title="자동 정렬" onclick="D.gp={};save();render();gFit()">↺</button></div></div></div>
-    <p class="note">선은 상위 페이지 → 하위 페이지예요. 카드 오른쪽 점을 같은 노트의 다른 카드로 끌어다 놓으면 그 카드가 하위 페이지가 되고, 선을 누르고 ×를 누르면 끊어져요. 카드는 끌어서 옮기고, 빈 곳을 끌면 화면 이동, 두 손가락·휠로 확대해요. ↺는 자동 정렬.</p>`;
-}
+// ---- graph: the folder structure as a mind map. Storages first; tapping one opens its Cells and Notes, a Note opens its pages,
+// a page's number badge opens its sub-pages. Pan: drag; zoom: pinch / wheel / buttons. Open branches are kept per device.
+let GV=null,GSEL=null,GN=[],GO=new Set();try{GO=new Set(JSON.parse(localStorage.getItem('mininote-go')||'[]'))}catch(e){}
+const GW=190,GH=46;
+function gTree(){const k=q.trim().toLowerCase(),P=D.notes.filter(n=>!k||(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(k)),root=[],M=new Map(),at=new Map(),pg=new Map();
+  const node=(id,t,lab,par,S)=>{let x=M.get(id);if(!x){x={id,t,lab,kids:[],k:0,S};M.set(id,x);(par?par.kids:root).push(x)}return x};
+  P.forEach(n=>{const l=loc(n),s=node('s'+l.S,'s',l.S||'볼트',null,l.S);s.k++;let f=s;
+    if(l.C){f=node('c'+l.S+'/'+l.C,'c',l.C,s,l.S);f.k++}if(l.N){f=node('n'+lk(l),'n',l.N.split('/').pop(),f,l.S);f.k++}
+    at.set(n.id,f);pg.set(n.id,{id:'p'+n.id,t:'p',lab:n.title,kids:[],n,S:l.S})});
+  // a page hangs under its parent page when both sit in the same folder, otherwise under its folder
+  P.forEach(n=>{const pp=n.parent&&pg.get(n.parent);(pp&&at.get(n.parent)===at.get(n.id)?pp:at.get(n.id)).kids.push(pg.get(n.id))});
+  const so=x=>{x.kids.sort((a,b)=>(a.t==='p')-(b.t==='p')||ko(a.lab,b.lab));x.kids.forEach(so)};root.sort((a,b)=>ko(a.lab,b.lab)).forEach(so);return root}
+function gLay(){const N=[],E=[];let y=0;
+  const walk=(x,d)=>{x.open=GO.has(x.id);const ch=x.open?x.kids:[];let yy;
+    if(ch.length){const ys=ch.map(c=>walk(c,d+1));yy=(ys[0]+ys[ys.length-1])/2}else{yy=y;y+=GH+16}
+    x.x=40+d*(GW+64);x.y=yy;N.push(x);ch.forEach(c=>E.push([x,c]));return yy};
+  gTree().forEach(r=>{walk(r,0);y+=14});return{N,E}}
+function graph(){const{N,E}=gLay();GN=N;
+  if(!N.length)return'<div class="win"><div class="tb">구조 지도</div><div class="empty">페이지가 없어요.</div></div>';
+  const LAB={s:'스토리지',c:'셀',n:'노트'};
+  const ed=E.map(([a,b])=>{const x1=a.x+GW+(a.kids.length?11:0),y1=a.y+GH/2,x2=b.x,y2=b.y+GH/2,m=(x1+x2)/2;return`<path class="gtree" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`}).join('');
+  const nd=N.map((x,i)=>{const c=TC(x.S),t=x.lab.length>13?x.lab.slice(0,13)+'…':x.lab,p=x.t==='p',dc=p?(x.n.ck?(x.n.status===2?'#34c759':'#8e8e93'):x.n.date?'#007aff':'#c7c7cc'):c;
+    return`<g class="gn" data-i="${i}" transform="translate(${x.x} ${x.y})"><rect class="gsh" y="3" width="${GW}" height="${GH}" rx="12"/><rect class="gb" width="${GW}" height="${GH}" rx="12"${p?'':` style="stroke:${c};stroke-width:${x.t==='s'?2.5:1.5}"`}/>
+      <circle cx="15" cy="${GH/2}" r="5" fill="${dc}"/><text class="gs" x="27" y="17">${p?esc(pm(x.n)||'페이지'):LAB[x.t]+' · '+x.k+'페이지'}</text><text class="gt" x="27" y="35"${x.t==='s'?' font-weight="700"':''}>${esc(t)}</text>
+      ${x.kids.length?`<g class="gtg" data-i="${i}" transform="translate(${GW} ${GH/2})"><circle r="11"/><text y="4" text-anchor="middle">${x.open?'−':x.kids.length}</text></g>`:''}</g>`}).join('');
+  return`<div class="win"><div class="tb">구조 지도<span class="sp"></span>스토리지 ${N.filter(x=>x.t==='s').length}개</div><div class="gwrap"><svg width="100%" height="100%" style="display:block;font:12px var(--tx)"><g id="gv">${ed}${nd}</g></svg>
+    <div class="gzm pn"><button class="btn" aria-label="확대" onclick="gZ(1.25)">+</button><button class="btn" aria-label="축소" onclick="gZ(.8)">−</button><button class="btn" aria-label="전체 보기" onclick="gFit()">□</button><button class="btn" aria-label="모두 접기" title="모두 접기" onclick="GO.clear();gSave();GV=null;render()">↺</button></div></div></div>
+    <p class="note">스토리지를 누르면 셀·노트가, 노트를 누르면 페이지가 이어져 펼쳐져요. 페이지를 누르면 열리고, 오른쪽 숫자를 누르면 하위 페이지가 펼쳐져요. 빈 곳을 끌면 화면 이동, 두 손가락·휠로 확대해요.</p>`}
+const gSave=()=>{try{localStorage.setItem('mininote-go',JSON.stringify([...GO]))}catch(e){}};
 const gApply=()=>{const g=$('#gv'),b=$('.gwrap');if(!g||!GV)return;g.setAttribute('transform',`translate(${GV.x} ${GV.y}) scale(${GV.s})`);b.style.backgroundSize=`${18*GV.s*(GV.s<.7?2:1)}px ${18*GV.s*(GV.s<.7?2:1)}px`;b.style.backgroundPosition=`${GV.x}px ${GV.y}px`};
-function gFit(){const b=$('.gwrap');if(!b)return;const r=b.getBoundingClientRect(),P=Object.values(gPos(vis(list())));if(!P.length)return;
-  const x0=Math.min(...P.map(p=>p[0]))-30,y0=Math.min(...P.map(p=>p[1]))-30,W=Math.max(...P.map(p=>p[0]))+GW+30-x0,H=Math.max(...P.map(p=>p[1]))+GH+30-y0;
-  const f=Math.min(1,r.width/W,r.height/H),m=innerWidth<=720?.55:.4,s=Math.max(f,m);GV={s,x:f<m?-x0*s:(r.width-W*s)/2-x0*s,y:f<m?-y0*s:(r.height-H*s)/2-y0*s};gApply()}
+function gFit(){const b=$('.gwrap');if(!b||!GN.length)return;const r=b.getBoundingClientRect();
+  const x0=Math.min(...GN.map(p=>p.x))-30,y0=Math.min(...GN.map(p=>p.y))-30,W=Math.max(...GN.map(p=>p.x))+GW+50-x0,H=Math.max(...GN.map(p=>p.y))+GH+30-y0;
+  const f=Math.min(1,r.width/W,r.height/H),m=innerWidth<=720?.55:.45,s=Math.max(f,m);GV={s,x:f<m?-x0*s:(r.width-W*s)/2-x0*s,y:f<m?(r.height-H*s)/2-y0*s:(r.height-H*s)/2-y0*s};gApply()}
 function gZ(f,px,py){const b=$('.gwrap');if(!b||!GV)return;const r=b.getBoundingClientRect();px=px??r.width/2;py=py??r.height/2;const ns=Math.max(.2,Math.min(3,GV.s*f));GV.x=px-(px-GV.x)*ns/GV.s;GV.y=py-(py-GV.y)*ns/GV.s;GV.s=ns;gApply()}
-function gLink(a,b){const n=D.notes.find(x=>x.id===b),p=D.notes.find(x=>x.id===a);if(!n||!p||a===b||desc(b).has(a))return;
-  if(lk(loc(n))!==lk(loc(p))){toast('같은 노트 안에서만 이어요','상위·하위 페이지는 같은 노트(건물) 안의 페이지끼리 정해요.',3500);return}n.parent=a;n.u=Date.now();GSEL=null;save();render()}
-function gUnlink(k){const b=k.split('>')[1],n=D.notes.find(x=>x.id===b);if(n){n.parent='';n.u=Date.now();save()}GSEL=null;render()}
+// open/close a branch; the tapped card stays where it was on screen
+function gTog(i){const x=GN[i];if(!x)return;const sx=GV?x.x*GV.s+GV.x:0,sy=GV?x.y*GV.s+GV.y:0;GO.has(x.id)?GO.delete(x.id):GO.add(x.id);gSave();
+  const id=x.id;render();const y=GN.find(n=>n.id===id);if(y&&GV){GV.x=sx-y.x*GV.s;GV.y=sy-y.y*GV.s;gApply()}}
 function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.height=Math.max(300,innerHeight-b.getBoundingClientRect().top-(dk?dk.offsetHeight+28:24))+'px';if(!GV)gFit();else gApply();
-  const P=new Map(),L=vis(list());// same visible set graph() drew, or positions won't match the cardslet mode=null,mv=0,ld=0,dn=null,src=null,start=null;
-  const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},w=p=>[(p[0]-GV.x)/GV.s,(p[1]-GV.y)/GV.s];
-  b.onpointerdown=e=>{if(e.target.closest('.gzm'))return;const p=xy(e);P.set(e.pointerId,p);if(P.size>1){mode='pinch';ld=0;return}mv=0;start=p;
-    const tg=e.target.closest('.gtg');if(tg){P.delete(e.pointerId);tog(tg.dataset.id);return}const x=e.target.closest('.gx'),po=e.target.closest('.gpo'),h=e.target.closest('.gh'),g=e.target.closest('.gn');
-    if(x){mode='x';dn=x.dataset.k}else if(po){mode='link';src=po.dataset.id}else if(g){mode='node';dn=g;const t=g.getAttribute('transform').match(/[-\d.]+/g);dn._o=[+t[0],+t[1]]}else if(h){mode='edge';dn=h.dataset.k}else mode='pan';
-    b.setPointerCapture(e.pointerId)};
+  const P=new Map();let mode=null,mv=0,ld=0,dn=null;const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  b.onpointerdown=e=>{if(e.target.closest('.gzm'))return;P.set(e.pointerId,xy(e));if(P.size>1){mode='pinch';ld=0;return}mv=0;const t=e.target.closest('.gtg')||e.target.closest('.gn');dn=t?[t.classList.contains('gtg'),+t.dataset.i]:null;mode='pan';b.setPointerCapture(e.pointerId)};
   b.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=xy(e);P.set(e.pointerId,n);mv+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);
     if(mode==='pinch'&&P.size>1){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(ld)gZ(d/ld,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);ld=d;return}
-    if(mode==='pan'){GV.x+=n[0]-o[0];GV.y+=n[1]-o[1];gApply()}
-    else if(mode==='node'&&mv>4){const q=[dn._o[0]+(n[0]-start[0])/GV.s,dn._o[1]+(n[1]-start[1])/GV.s];dn.setAttribute('transform',`translate(${q[0]} ${q[1]})`);(D.gp=D.gp||{})[dn.dataset.id]=[Math.round(q[0]),Math.round(q[1])];$('#ge').innerHTML=gEdges(L,gPos(L))}
-    else if(mode==='link'){const a=gPos(L)[src],q=w(n),x1=a[0]+GW,y1=a[1]+GH/2,dx=Math.max(50,Math.abs(q[0]-x1)/2);$('#gtmp').setAttribute('d',`M${x1} ${y1}C${x1+dx} ${y1} ${q[0]-dx} ${q[1]} ${q[0]} ${q[1]}`)}};
-  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size)return;const m=mode;mode=null;if(m==='pinch')return;
-    if(m==='node'){if(mv<=4)openNote(dn.dataset.id);else save()}
-    else if(m==='link'){$('#gtmp').setAttribute('d','');const t=document.elementFromPoint(e.clientX,e.clientY),g=t&&t.closest('.gn');if(g)gLink(src,g.dataset.id)}
-    else if(m==='edge'&&mv<=6){GSEL=GSEL===dn?null:dn;$('#ge').innerHTML=gEdges(L,gPos(L))}
-    else if(m==='x'&&mv<=6)gUnlink(dn);
-    else if(m==='pan'&&mv<=6&&GSEL){GSEL=null;$('#ge').innerHTML=gEdges(L,gPos(L))}};
-  b.onpointerup=up;b.onpointercancel=e=>{P.delete(e.pointerId);if(!P.size){mode=null;$('#gtmp')&&$('#gtmp').setAttribute('d','')}};
+    if(mode==='pan'&&mv>4){GV.x+=n[0]-o[0];GV.y+=n[1]-o[1];gApply()}};
+  b.onpointerup=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size)return;const m=mode;mode=null;if(m!=='pan'||mv>6||!dn)return;
+    const x=GN[dn[1]];if(!x)return;if(x.t==='p'&&!dn[0])openNote(x.n.id);else gTog(dn[1])};
+  b.onpointercancel=e=>{P.delete(e.pointerId);if(!P.size)mode=null};
   b.onwheel=e=>{e.preventDefault();const p=xy(e);gZ(e.deltaY<0?1.15:1/1.15,p[0],p[1])}}
 function openNote(id,pre){
   delArm=false;
