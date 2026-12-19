@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612191450">
+<meta name="build" content="202612191513">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191450">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191513">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -297,7 +297,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 페이지</button><button class="sync pn" id="syb" onclick="syncNow()" aria-label="옵시디언과 동기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>동기화</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612191450';
+const BUILD='202612191513';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -357,16 +357,18 @@ const selL=()=>({S:SEL.s,C:SEL.c,N:SEL.n});
 function side(){const T=struct(),cur=view==='db'?lk(selL()):'';
   const row=(lv,cls,on,tg,name,k,go,add)=>`<div class="sr l${lv}${cls}${on?' on':''}" style="--l:${lv}">${tg}<button class="sn" onclick="${go}">${name}</button><span class="sc">${k}</span>${add||''}</div>`;
   const car=(key,open,lab)=>`<button class="tg${open?' op':''}" aria-label="${lab} ${open?'접기':'펼치기'}" aria-expanded="${open}" onclick="SO.has(${J(key)})?SO.delete(${J(key)}):SO.add(${J(key)});selSave();render()"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  const addB=(a,lab)=>`<button class="sa" aria-label="${lab}" title="${lab}" onclick="mkDir(${J(a)})">+</button>`;
+  const addB=(a,lab)=>`<button class="sa" aria-label="${lab}" title="${lab}" onclick="mkDir(${J(a)})">+</button>`,
+    ren=(a,lab)=>`<button class="sa" aria-label="${lab} 이름 바꾸기" title="이름 바꾸기" onclick="renDir(${J(a)})">⋯</button>`;
   let h=`<div class="sh"><b>스토리지</b><span class="sp"></span><button class="btn" onclick="mkDir([])">+ 새 스토리지</button><button class="btn" aria-label="패널 닫기" onclick="sideT(0)">×</button></div>`;
   h+=row(0,'',!SEL.s&&view!=='db','<span class="tg0"></span>','전체 보기',D.notes.length,`pickS('')`);
-  Object.keys(T).sort(ko).forEach(S=>{const a=T[S],op=SO.has(S);h+=row(0,'',SEL.s===S&&view!=='db',car(S,op,'스토리지'),lname(S,'볼트'),a.k,`pickS(${J(S)})`,addB([S],'이 스토리지에 새 셀'));
+  Object.keys(T).sort(ko).forEach(S=>{const a=T[S],op=SO.has(S);h+=row(0,'',SEL.s===S&&view!=='db',car(S,op,'스토리지'),lname(S,'볼트'),a.k,`pickS(${J(S)})`,ren([S],'스토리지')+addB([S],'이 스토리지에 새 셀'));
     // loose pages of the Storage, then each Cell (its loose pages open from the Cell row) and its Notes
     if(op){const lo=a.c['']&&a.c[''].c[''];if(lo)h+=row(1,' nt',cur===lk({S,C:'',N:''}),'<span class="tg0"></span>','페이지',lo.k,`pickN(${J([S,'',''])})`);
-      Object.keys(a.c).filter(Boolean).sort(ko).forEach(C=>{const b=a.c[C];h+=row(1,' nt',cur===lk({S,C,N:''}),'<span class="tg0"></span>',lname(C),b.k,`pickN(${J([S,C,''])})`,addB([S,C],'이 셀에 새 노트'));
-        Object.keys(b.c).filter(Boolean).sort(ko).forEach(N=>{h+=row(2,' nt',cur===lk({S,C,N}),'<span class="tg0"></span>',lname(N),b.c[N].k,`pickN(${J([S,C,N])})`)})})}});
+      Object.keys(a.c).filter(Boolean).sort(ko).forEach(C=>{const b=a.c[C];h+=row(1,' nt',cur===lk({S,C,N:''}),'<span class="tg0"></span>',lname(C),b.k,`pickN(${J([S,C,''])})`,ren([S,C],'셀')+addB([S,C],'이 셀에 새 노트'));
+        Object.keys(b.c).filter(Boolean).sort(ko).forEach(N=>{h+=row(2,' nt',cur===lk({S,C,N}),'<span class="tg0"></span>',lname(N),b.c[N].k,`pickN(${J([S,C,N])})`,ren([S,C,N],'노트'))})})}});
   return h+'<p class="hint" style="padding:8px">스토리지 = 도시 · 셀 = 동네 · 노트 = 건물 · 페이지 = 층. 페이지는 스토리지·셀·노트 어디에나 바로 둘 수 있어요. 셀·노트를 누르면 페이지 데이터베이스가 열려요.</p>'}
 const mob=()=>innerWidth<=720;
+let CHX='';function chipS(S){if(SEL.s===S&&CHX===S){CHX='';render();return}CHX=S;pickS(S)}
 function sideT(v){const on=v==null?!document.body.classList.contains('side'):!!v;document.body.classList.toggle('side',on);try{localStorage.setItem('mininote-side',on?'1':'')}catch(e){}}
 function pickS(S){SEL={s:S,c:'',n:''};if(S)SO.add(S);if(view==='db')view='city';cam=null;selSave();if(mob())sideT(0);render()}
 function pickN(a){SEL={s:a[0],c:a[1],n:a[2]};SO.add(a[0]);view='db';selSave();if(mob())sideT(0);render()}
@@ -374,6 +376,14 @@ function pickN(a){SEL={s:a[0],c:a[1],n:a[2]};SO.add(a[0]);view='db';selSave();if
 function mkDir(a){const lab=['스토리지 (도시)','셀 (동네)','노트 (건물)'][a.length],v=prompt('새 '+lab+' 이름');if(v==null||!v.trim())return;const nm=obSafe(v);
   const l=a.length===0?{S:nm,C:null,N:null}:a.length===1?{S:a[0],C:nm,N:null}:{S:a[0],C:a[1],N:nm};
   DIRS.push(l);SO.add(l.S);if(l.N!=null){SEL={s:l.S,c:l.C,n:l.N};view='db'}else if(a.length===0)SEL={s:l.S,c:'',n:''};selSave();render()}
+// rename a Storage / Cell / Note = move every page under it to the new folder (sent to the vault like any other move)
+function renDir(a){const K=['S','C','N'],i=a.length-1,old=a[i],lab=['스토리지','셀','노트'][i],v=prompt(lab+' 이름 바꾸기',old);if(v==null||!v.trim())return;const nm=obSafe(v);if(nm===old)return;
+  const T=struct(),sib=i===0?T:i===1?(T[a[0]]||{c:{}}).c:((T[a[0]]||{c:{}}).c[a[1]]||{c:{}}).c;if(sib[nm]){toast('같은 이름이 있어요','"'+nm+'" '+lab+'이(가) 이미 있어요. 다른 이름을 써 주세요.',3500);return}
+  const hit=l=>a.every((x,j)=>l[K[j]]===x),now=Date.now();let k=0;
+  D.notes.forEach(n=>{const l=loc(n);if(!hit(l))return;const m=Object.assign({},l,{[K[i]]:nm});k++;n.u=now;if(n.path)n.dir=lcDir(m);else n.loc=m});
+  DIRS.forEach(l=>{if(hit(l))l[K[i]]=nm});
+  const sl=selL();if(hit(sl)){sl[K[i]]=nm;SEL={s:sl.S,c:sl.C,n:sl.N}}if(i===0&&SO.delete(old))SO.add(nm);if(i===0&&CHX===old)CHX=nm;
+  selSave();save();render();toast('이름을 바꿨어요',old+' → '+nm+(k?' · 페이지 '+k+'개를 옮기는 중':''),3500)}
 function ckSet(id,v){const n=D.notes.find(x=>x.id===id);if(!n)return;n.ck=true;n.status=v?2:0;n.date=v?iso(new Date()):'';n.u=Date.now();save();render()}
 const pm=n=>n.ck?(n.status===2?'✓ '+fd(n.date):'할 일'):n.date?'/'+fd(n.date):'';
 const relS=n=>{const l=loc(n),ix={};D.notes.forEach(x=>ix[x.id]=x);const ch=[n.title];let p=n.parent,k=0;while(p&&ix[p]&&k++<20){ch.unshift(ix[p].title);p=ix[p].parent}return[l.S,l.N||l.C].filter(Boolean).join('/')+'/'+ch.join('>')};
@@ -398,8 +408,8 @@ function render(){
   $('#tabs').innerHTML=VW.map(v=>`<button class="${view===v[0]?'on':''}" aria-pressed="${view===v[0]}" onclick="view='${v[0]}';render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[v[0]]}"/></svg>${v[1]}</button>`).join('');
   // storage chips (filtered by the search); the selected Storage lists its Notes right beside it
   {const k=q.trim().toLowerCase(),SS=Object.keys(struct()).sort(ko).filter(S=>!k||S.toLowerCase().includes(k)||D.notes.some(n=>loc(n).S===S&&(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(k))),AL=allLoc();
-   $('#tags').innerHTML='<div class="pn" style="display:inline-flex;gap:4px;padding:4px">'+`<button class="chip ${!SEL.s?'on':''}" onclick="pickS('')">전체</button>`+SS.map(S=>`<button class="chip ${SEL.s===S?'on':''}" onclick="pickS(${J(S)})">${esc(S||'볼트')}</button>`+
-     (SEL.s===S?AL.filter(l=>l.S===S&&l.N).map(l=>`<button class="chip sub${view==='db'&&lk(l)===lk(selL())?' on':''}" onclick="pickN(${J([l.S,l.C,l.N])})">${esc(l.N.split('/').pop())}</button>`).join('')+'<span class="sep">|</span>':'')).join('')+'</div>'}
+   $('#tags').innerHTML='<div class="pn" style="display:inline-flex;gap:4px;padding:4px">'+`<button class="chip ${!SEL.s?'on':''}" onclick="pickS('')">전체</button>`+SS.map(S=>`<button class="chip ${SEL.s===S?'on':''}" aria-expanded="${CHX===S}" onclick="chipS(${J(S)})">${esc(S||'볼트')}</button>`+
+     (SEL.s===S&&CHX===S?AL.filter(l=>l.S===S&&l.N).map(l=>`<button class="chip sub${view==='db'&&lk(l)===lk(selL())?' on':''}" onclick="pickN(${J([l.S,l.C,l.N])})">${esc(l.N.split('/').pop())}</button>`).join('')+'<span class="sep">|</span>':'')).join('')+'</div>'}
   const L=list();
   document.body.classList.toggle('city',view==='city');
   $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="스토리지 도시 지도. 건물(노트)을 누르면 페이지 목록이 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='db'?dbv():view==='cal'?cal(L):graph();
