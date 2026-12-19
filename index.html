@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612191230">
+<meta name="build" content="202612191345">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191230">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191345">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -205,6 +205,24 @@ hr{border:0;border-top:1px solid var(--sep);margin:18px 0 6px}
 .trow input{flex:1;min-height:32px;padding:4px 10px}
 
 /* city: the map fills the screen, Maps-style floating materials */
+/* storage panel (Storage > Cell > Note) and sync button */
+.sideb{padding:6px;min-height:0;display:inline-flex}
+#side{position:fixed;left:0;top:0;bottom:0;width:290px;z-index:20;overflow-y:auto;padding:calc(12px + var(--sat)) 8px calc(24px + var(--sab));border-radius:0 16px 16px 0;transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
+body.side #side{transform:none;visibility:visible}
+#sideBg{display:none}
+.sh{display:flex;align-items:center;gap:6px;padding:4px 6px 10px}.sh .sp{flex:1}.sh .btn{font-size:12px}
+.sr{display:flex;align-items:center;gap:2px;border-radius:8px;padding-left:calc(var(--l) * 16px)}.sr.on{background:var(--accs)}
+.sr .sn{flex:1;min-width:0;text-align:left;border:0;background:none;padding:7px 4px;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr.l0 .sn{font-weight:700}.sr.l1 .sn{font-weight:600;color:var(--sub);font-size:13px}.sr.nt .sn{font-weight:500;color:var(--ink);font-size:14px}
+.sr .sc{font-size:12px;color:var(--sub);padding:0 4px}.sr .sa{border:0;background:none;color:var(--acc);font-size:17px;width:26px;height:26px;border-radius:6px;padding:0}
+.sr .sa:hover,.sr .sn:hover{background:var(--fill)}
+.sync{position:absolute;right:0;bottom:calc(100% + 8px);display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:0;font-size:12px;font-weight:600;color:var(--acc);border-radius:999px}
+.sync.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.ckb{width:18px;height:18px;accent-color:var(--acc);vertical-align:middle}
+.rel{color:var(--sub);font-size:12px}
+.gtree.on{stroke:var(--acc);stroke-width:3.5}
+@media (min-width:721px){body.side .chrome{padding-left:302px}body.side:not(.city) main{padding-left:302px}}
+@media (max-width:720px){#side{width:66.667vw}body.side #sideBg{display:block;position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.28)}.sync{right:10px}}
 body.city{overflow:hidden;background:#5a8a3a}
 body.city main{position:fixed;inset:0;max-width:none;padding:0;z-index:0}
 body.city .chrome{position:fixed;left:0;right:0;pointer-events:none}
@@ -261,6 +279,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <div class="chrome">
   <header class="top pn">
     <div class="brand">
+      <button class="btn sideb" aria-label="스토리지 패널 열기·닫기" onclick="sideT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
       <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V10l4-2.5V20M10 20V5l8 3.5V20M13.5 11h1.5M13.5 14.5h1.5"/></svg>
       <div><h1>미니 노트</h1><div id="dt"></div></div>
     </div>
@@ -272,23 +291,25 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
     <div class="tags" id="tags"></div>
   </div>
 </div>
+<aside id="side" class="pn" aria-label="스토리지"></aside><div id="sideBg" onclick="sideT(0)"></div>
 <main id="app"></main>
-<nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
+<nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 페이지</button><button class="sync pn" id="syb" onclick="syncNow()" aria-label="옵시디언과 동기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>동기화</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612191230';
+const BUILD='202612191345';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
 // view tabs with 12px pixel icons
 const ICO={city:'M3 21h18M5 21V10l5-3v14M10 21V4l9 4v13M13 11h3M13 15h3',table:'M4 5h16M4 10h16M4 15h16M4 20h10',board:'M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z',cal:'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5M8 14h2M14 14h2M8 17h2',graph:'M7 7m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M17 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M10 8l4 2.5M10.5 16.5l4-2.5'};
-const VW=[['city','도시'],['table','표'],['board','보드'],['cal','캘린더'],['graph','그래프']];
+const VW=[['city','도시'],['cal','캘린더'],['graph','그래프']];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const hsh=t=>{let h=2166136261;for(const ch of String(t))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
 const rng=seed=>()=>((seed=Math.imul(seed^seed>>>15,seed|1)+0x6D2B79F5|0)>>>0)/4294967296;
 let D=load(),view='city',q='',tag='',cm=new Date(),delArm=false,sel=iso(new Date());cm.setDate(1);
-function mig(x){const t=iso(new Date());(x.notes||[]).forEach(n=>{if(n.status!==2)n.date='';else if(!n.date)n.date=t});return x}
+// n.ck: the page has a checkbox (a task); without one, a date makes it a schedule
+function mig(x){const t=iso(new Date());(x.notes||[]).forEach(n=>{if(n.ck==null)n.ck=!/^ob/.test(n.id)||n.status===2;if(n.ck&&n.status!==2)n.date='';else if(n.status===2&&!n.date&&!/^ob/.test(n.id))n.date=t});return x}
 function load(){
   try{const r=localStorage.getItem('mininote');if(r)return mig(JSON.parse(r))}catch(e){}
   const t=new Date(),d=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return iso(x)};
@@ -315,43 +336,78 @@ const togB=(n,L)=>{const c=L.filter(x=>x.parent===n.id).length;return c?`<button
 const ptitle=n=>{const p=n.parent&&D.notes.find(x=>x.id===n.parent);return p?p.title:''};
 function list(){
   const k=q.trim().toLowerCase();
-  return D.notes.filter(n=>(!tag||hasTag(n,tag))&&(!k||(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(k)))
+  return D.notes.filter(n=>(!SEL.s||loc(n).S===SEL.s)&&(!tag||hasTag(n,tag))&&(!k||(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(k)))
     .sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
 }
+// ---- Storage > Cell > Note > Page. SEL = the Storage shown (city, calendar, graph) and the Note open in the database view
+let SEL={s:'',c:'',n:''},SO=new Set(),DIRS=[];
+try{Object.assign(SEL,JSON.parse(localStorage.getItem('mininote-sel')||'{}'));SO=new Set(JSON.parse(localStorage.getItem('mininote-so')||'[]'));DIRS=JSON.parse(localStorage.getItem('mininote-dirs')||'[]')}catch(e){}
+const selSave=()=>{try{localStorage.setItem('mininote-sel',JSON.stringify(SEL));localStorage.setItem('mininote-so',JSON.stringify([...SO]));localStorage.setItem('mininote-dirs',JSON.stringify(DIRS))}catch(e){}};
+const lk=l=>[l.S,l.C,l.N].join('\u0001'),ko=(a,b)=>a.localeCompare(b,'ko',{numeric:true}),fd=d=>d?d.slice(2).replace(/-/g,'.'):'';
+const lname=(t,d)=>t?esc(t.replace(/\//g,' › ')):d;
+// tree of Storages → Cells → Notes with page counts; DIRS = folders made here that have no page yet (a git folder needs a file)
+function struct(){const T={},g=(o,k)=>o[k]=o[k]||{k:0,c:{}};
+  D.notes.forEach(n=>{const l=loc(n),a=g(T,l.S),b=g(a.c,l.C),c=g(b.c,l.N);a.k++;b.k++;c.k++});
+  DIRS.forEach(l=>{const a=g(T,l.S);if(l.C!=null){const b=g(a.c,l.C);if(l.N!=null)g(b.c,l.N)}});return T}
+function allLoc(){const T=struct(),o=[];Object.keys(T).sort(ko).forEach(S=>Object.keys(T[S].c).sort(ko).forEach(C=>Object.keys(T[S].c[C].c).sort(ko).forEach(N=>o.push({S,C,N}))));return o.length?o:[{S:'미니노트',C:'',N:''}]}
+const lpath=l=>[l.S,l.C,l.N].filter(Boolean).map(x=>x.replace(/\//g,' › ')).join(' › ')||'볼트';
+const J=v=>esc(JSON.stringify(v));
+const selL=()=>({S:SEL.s,C:SEL.c,N:SEL.n});
+function side(){const T=struct(),cur=view==='db'?lk(selL()):'';
+  const row=(lv,cls,on,tg,name,k,go,add)=>`<div class="sr l${lv}${cls}${on?' on':''}" style="--l:${lv}">${tg}<button class="sn" onclick="${go}">${name}</button><span class="sc">${k}</span>${add||''}</div>`;
+  const car=(key,open,lab)=>`<button class="tg${open?' op':''}" aria-label="${lab} ${open?'접기':'펼치기'}" aria-expanded="${open}" onclick="SO.has(${J(key)})?SO.delete(${J(key)}):SO.add(${J(key)});selSave();render()"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  const addB=(a,lab)=>`<button class="sa" aria-label="${lab}" title="${lab}" onclick="mkDir(${J(a)})">+</button>`;
+  let h=`<div class="sh"><b>스토리지</b><span class="sp"></span><button class="btn" onclick="mkDir([])">+ 새 스토리지</button><button class="btn" aria-label="패널 닫기" onclick="sideT(0)">×</button></div>`;
+  h+=row(0,'',!SEL.s&&view!=='db','<span class="tg0"></span>','전체 보기',D.notes.length,`pickS('')`);
+  Object.keys(T).sort(ko).forEach(S=>{const a=T[S],op=SO.has(S);h+=row(0,'',SEL.s===S&&view!=='db',car(S,op,'스토리지'),lname(S,'볼트'),a.k,`pickS(${J(S)})`,addB([S],'이 스토리지에 새 셀'));
+    if(op)Object.keys(a.c).sort(ko).forEach(C=>{const b=a.c[C];let lv=1;
+      if(C){h+=row(1,'',0,'<span class="tg0"></span>',lname(C),b.k,`mkDir(${J([S,C])})`,addB([S,C],'이 셀에 새 노트'));lv=2}
+      Object.keys(b.c).sort(ko).forEach(N=>{h+=row(lv,' nt',cur===lk({S,C,N}),'<span class="tg0"></span>',lname(N,'기본 노트'),b.c[N].k,`pickN(${J([S,C,N])})`)})})});
+  return h+'<p class="hint" style="padding:8px">스토리지 = 도시 · 셀 = 동네 · 노트 = 건물 · 페이지 = 층. 노트를 누르면 페이지 데이터베이스가 열려요.</p>'}
+const mob=()=>innerWidth<=720;
+function sideT(v){const on=v==null?!document.body.classList.contains('side'):!!v;document.body.classList.toggle('side',on);try{localStorage.setItem('mininote-side',on?'1':'')}catch(e){}}
+function pickS(S){SEL={s:S,c:'',n:''};if(S)SO.add(S);if(view==='db')view='city';cam=null;selSave();if(mob())sideT(0);render()}
+function pickN(a){SEL={s:a[0],c:a[1],n:a[2]};SO.add(a[0]);view='db';selSave();if(mob())sideT(0);render()}
+// new Storage / Cell / Note: a folder name; it becomes a real vault folder with its first page
+function mkDir(a){const lab=['스토리지 (도시)','셀 (동네)','노트 (건물)'][a.length],v=prompt('새 '+lab+' 이름');if(v==null||!v.trim())return;const nm=obSafe(v);
+  const l=a.length===0?{S:nm,C:null,N:null}:a.length===1?{S:a[0],C:nm,N:null}:{S:a[0],C:a[1],N:nm};
+  DIRS.push(l);SO.add(l.S);if(l.N!=null){SEL={s:l.S,c:l.C,n:l.N};view='db'}else if(a.length===0)SEL={s:l.S,c:'',n:''};selSave();render()}
+function ckSet(id,v){const n=D.notes.find(x=>x.id===id);if(!n)return;n.ck=true;n.status=v?2:0;n.date=v?iso(new Date()):'';n.u=Date.now();save();render()}
+const pm=n=>n.ck?(n.status===2?'✓ '+fd(n.date):'할 일'):n.date?'/'+fd(n.date):'';
+const relS=n=>{const l=loc(n),ix={};D.notes.forEach(x=>ix[x.id]=x);const ch=[n.title];let p=n.parent,k=0;while(p&&ix[p]&&k++<20){ch.unshift(ix[p].title);p=ix[p].parent}return[l.S,l.N].filter(Boolean).join('/')+'/'+ch.join('>')};
+// Note = Notion inline database: its pages with the four fixed properties
+function dbv(){const P=list().filter(n=>lk(loc(n))===lk(selL())),T=s=>s.map(t=>`<span class="chip" style="border-color:${TC(t)};color:${TC(t)}">#${esc(t)}</span>`).join(' ');
+  const head=`<div class="tb">${esc(lpath(selL()))}<span class="sp"></span>${P.length}페이지 <button onclick="openNote()">+ 새 페이지</button></div>`;
+  if(!P.length)return`<div class="win">${head}<div class="empty">아직 페이지가 없어요. + 새 페이지로 이 건물의 첫 층을 올려 보세요.</div></div>`;
+  return`<div class="win">${head}<div class="scroll"><table><tr class="hd"><th>페이지</th><th>태그</th><th>날짜</th><th>체크</th><th>연관성</th></tr>`+
+  tree(vis(P)).map(([n,d])=>`<tr class="r${d?' sub':''}" style="--d:${d}" onclick="openNote('${n.id}')"><td class="t">${togB(n,P)}${esc(n.title)}${kids(n.id).length?`<span class="kc" aria-label="하위 페이지">${kids(n.id).length}</span>`:''}</td><td>${T(n.tags)}</td><td>${n.ck?(n.status===2?fd(n.date):''):n.date?'/'+fd(n.date):''}</td><td>${n.ck?`<input type="checkbox" class="ckb" aria-label="달성" ${n.status===2?'checked':''} onclick="event.stopPropagation()" onchange="ckSet('${n.id}',this.checked)">`:''}</td><td class="rel">${esc(relS(n))}</td></tr>`).join('')+'</table></div></div>';}
+// the city of the selected Storage: one building per Note (floors = pages), one neighbourhood per Cell
+let CLM=new Map();
+function cityL(){const g=new Map();list().forEach(n=>{const l=loc(n),k=lk(l);let b=g.get(k);if(!b){b={l,a:[]};g.set(k,b)}b.a.push(n)});CLM=new Map();
+  return[...g.values()].map(({l,a})=>{const t=a.filter(n=>n.ck),d=t.filter(n=>n.status===2).length,o={id:'nt:'+lk(l),title:l.N||l.C||l.S||'볼트',status:t.length>d?1:2,date:'',tags:[SEL.s?l.C||l.S||'기본':l.S||'볼트'],body:'',links:[],parent:'',fl0:a.length,sub:`${a.length}페이지${t.length?` · 달성 ${d}/${t.length}`:''}`};CLM.set(o.id,o);return o})}
+async function syncNow(){if(!OB.token&&!syC().token){openData();return}const b=$('#syb');b&&b.classList.add('spin');
+  try{await Promise.all([obSync(),sySync(),evSync()])}finally{b&&b.classList.remove('spin')}toast('동기화했어요',OB.msg||SY.msg||'',2500)}
 // category colour: one hue per top-level tag (board stripe, graph tab, city signs, inspect card)
 const TCP=['#007aff','#34c759','#af52de','#ff9500','#ff3b30','#30b0c7','#a2845e','#ff2d55'],TC=t=>t?TCP[hsh(t.split('/')[0])%TCP.length]:'#8e8e93';
 function render(){
   tick();showWx();
+  $('#side').innerHTML=side();
   $('#tabs').innerHTML=VW.map(v=>`<button class="${view===v[0]?'on':''}" aria-pressed="${view===v[0]}" onclick="view='${v[0]}';render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[v[0]]}"/></svg>${v[1]}</button>`).join('');
   // two-level tags: "큰분류/작은분류" — top chips first, then the selected top's sub chips
-  const all=[...new Set(D.notes.flatMap(n=>n.tags))],top=[...new Set(all.map(t=>t.split('/')[0]))],cur=tag.split('/')[0];
+  const all=[...new Set(D.notes.filter(n=>!SEL.s||loc(n).S===SEL.s).flatMap(n=>n.tags))],top=[...new Set(all.map(t=>t.split('/')[0]))],cur=tag.split('/')[0];
   const sub=cur?[...new Set(all.filter(t=>t.startsWith(cur+'/')).map(t=>t.split('/').slice(0,2).join('/')))]:[];
   const chip=(t,lab,on)=>`<button class="chip ${on?'on':''}" onclick="tag='${esc(t).replace(/'/g,"\\'")}';cam=null;render()">${lab}</button>`;
   $('#tags').innerHTML=all.length?'<div class="pn" style="display:inline-flex;gap:4px;padding:4px">'+'<button class="chip ed" onclick="tagMgr()">편집</button>'+chip('','전체',!tag)+top.map(t=>chip(t,'#'+esc(t),cur===t)).join('')+(sub.length?'<span class="sep">›</span>'+sub.map(t=>chip(t,esc(t.split('/')[1]),tag===t)).join(''):'')+'</div>':'';
   const L=list();
   document.body.classList.toggle('city',view==='city');
-  $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="노트 도시 지도. 건물을 누르면 노트가 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='table'?tbl(L):view==='board'?brd(L):view==='cal'?cal(L):graph(L);
-  {const N=L.length,dn=L.filter(n=>n.status===2).length,wip=L.filter(n=>n.status===1).length,lk=L.reduce((s,n)=>s+n.links.length,0),p=N?Math.round(dn/N*100):0;
-   $('#hud').innerHTML=`<span>건물 <b>${N}</b></span><span>완공 <b>${p}%</b><i style="--p:${p}%"></i></span><span>공사 중 <b>${wip}</b></span><span>도로 연결 <b>${lk}</b></span>`}
+  $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="스토리지 도시 지도. 건물(노트)을 누르면 페이지 목록이 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='db'?dbv():view==='cal'?cal(L):graph(L);
+  {const N=L.length,nb=new Set(L.map(n=>lk(loc(n)))).size,t=L.filter(n=>n.ck),p=t.length?Math.round(t.filter(n=>n.status===2).length/t.length*100):0,td=iso(new Date()),sc=L.filter(n=>!n.ck&&n.date>=td).length;
+   $('#hud').innerHTML=`<span>${esc(SEL.s||'전체')} · 노트 <b>${nb}</b></span><span>페이지 <b>${N}</b></span><span>달성 <b>${p}%</b><i style="--p:${p}%"></i></span><span>다가올 일정 <b>${sc}</b></span>`}
   if(view==='city')initCity();if(view==='graph')gInit();else{GV=null;GSEL=null}
   if(view==='cal')document.querySelectorAll('.hsc').forEach(e=>e.scrollLeft=e.scrollWidth);
 }
 const stp=s=>`<span class="st s${s}">${ST[s]}</span>`;
 const tgs=n=>n.tags.map(t=>'#'+esc(t)).join(' ');
-function tbl(L){
-  if(!L.length)return'<div class="win"><div class="tb">노트 목록</div><div class="empty">노트가 없어요. 아래 + 새 노트로 첫 건물을 지어 보세요.</div></div>';
-  return`<div class="win"><div class="tb">노트 목록<span class="sp"></span>${L.length}개</div><div class="scroll"><table><tr class="hd"><th>제목</th><th>구분</th><th>완료일</th><th>상태</th><th>태그</th><th>연결</th></tr>`+
-  tree(vis(L)).map(([n,d])=>`<tr class="r${d?' sub':''}" style="--d:${d}" onclick="openNote('${n.id}')"><td class="t">${togB(n,L)}${esc(n.title)}${kids(n.id).length?`<span class="kc" aria-label="하위 노트">${kids(n.id).length}</span>`:''}</td><td><span class="kd${n.parent?' ch':''}">${n.parent?'하위':'상위'}</span></td><td>${n.date?esc(n.date):'-'}</td><td>${stp(n.status)}</td><td>${tgs(n)}</td><td>${n.links.length+back(n.id).length}</td></tr>`).join('')+'</table></div></div>';
-}
-function brd(L){
-  const C=['#8e8e93','#ff9500','#34c759'];
-  return'<div class="board">'+ST.map((s,i)=>`<section class="win col" style="--c:${C[i]}" ondragover="event.preventDefault()" ondrop="drop(event,${i})"><div class="tb">${s}<span class="sp"></span>${L.filter(n=>n.status===i).length}</div><div class="lst">`+
-  (C0=>tree(vis(C0)).map(([n,d])=>{const k=kids(n.id),kd=k.filter(c=>c.status===2).length,pt=ptitle(n);return`<div class="cd${d?' sub':''}" style="--tc:${TC(n.tags[0])};--d:${Math.min(d,3)}" draggable="true" ondragstart="event.dataTransfer.setData('text',this.dataset.id)" data-id="${n.id}" onclick="openNote('${n.id}')">${pt&&!d?`<small class="pt">${esc(pt)} ›</small>`:''}<div class="ct">${togB(n,C0)}${esc(n.title)}</div><small>${n.date?'완료 '+esc(n.date)+' ':''}${tgs(n)}</small>${k.length?`<div class="kb"><span>하위 노트 ${kd}/${k.length}</span><i style="--p:${Math.round(kd/k.length*100)}%"></i></div>`:''}
-  <div class="mv"><button class="btn" aria-label="이전 단계로" ${i?'':'disabled'} onclick="event.stopPropagation();mv('${n.id}',-1)">◀</button><button class="btn" aria-label="다음 단계로" ${i<2?'':'disabled'} onclick="event.stopPropagation();mv('${n.id}',1)">▶</button></div></div>`}).join(''))(L.filter(n=>n.status===i))+'</div></section>').join('')+'</div>';
-}
-function setSt(n,s){n.u=Date.now();if(s===2&&n.status!==2){n.date=iso(new Date());n.prev=n.status}if(s!==2)n.date='';n.status=s}
-function drop(e,i){e.preventDefault();const n=D.notes.find(x=>x.id===e.dataTransfer.getData('text'));if(n){setSt(n,i);save();render()}}
-function mv(id,s){const n=D.notes.find(x=>x.id===id);setSt(n,Math.max(0,Math.min(2,n.status+s)));save();render()}
 // ---- calendar: one contribution-style heatmap per year (columns = weeks Mon→Sun); colour goes yellow → deep purple with the number of notes completed that day
 const HC=['#ebedf0','#f6d84a','#f3a33a','#e2577c','#b04ad8','#7b3cf0'];
 function heat(Y,cnt){const P=15,LX=34,TY=18,j1=new Date(Y,0,1),off=(j1.getDay()+6)%7,td=iso(new Date()),MN=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];let c='',m='',tot=0;
@@ -368,7 +424,7 @@ function cal(L){
   for(let Y=now;Y>=y0;Y--)h+=heat(Y,cnt);
   h+=`<div class="hlg">적음 ${HC.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')} 많음</div></div></div>`;
   const dl=L.filter(n=>n.date===sel);
-  return h+'<div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')">${esc(n.title)} ${stp(n.status)}</div>`).join(''):'<div class="hint">이 날짜에 완료한 노트가 없어요.</div>')+'<div class="hint" style="margin-top:8px">할 일을 완료하면 완료한 날짜 칸이 노란색에서 보라색으로 진해져요.</div></div>'+subBox();
+  return h+'<div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')">${esc(n.title)} <small>${esc(pm(n))} · ${esc(lpath(loc(n)))}</small></div>`).join(''):'<div class="hint">이 날짜에 달성한 페이지나 일정이 없어요.</div>')+'<div class="hint" style="margin-top:8px">체크박스를 달성하면 그날 칸이 노란색에서 보라색으로 진해져요. 일정은 /26.12.12처럼 표시돼요.</div></div>'+subBox();
 }
 // ---- Apple Calendar ↔ 미니노트
 // out: completed notes are published as mininote.ics in a secret gist; Apple Calendar subscribes to it and refreshes on its own.
@@ -382,14 +438,15 @@ async function evSync(){const C=syC();if(!C.token||!C.repo)return;
   try{const r=await fetch('https://api.github.com/repos/'+C.repo+'/contents/apple-events.json?t='+Date.now(),{headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
     if(r.status===404){EV={missing:1,at:Date.now()}}else if(r.ok){const j=await r.json();EV={events:Array.isArray(j.events)?j.events:[],at:Date.now()}}else return;
     try{localStorage.setItem(EVK,JSON.stringify(EV))}catch(e){}evTick();if(view==='cal'&&calTab==='plan')render();else if(view==='city')drawCity()}catch(e){}}
+const sch=s=>list().filter(n=>!n.ck&&n.date===s);
 function plan(){const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),td=iso(new Date());
   let h=`<div class="win"><div class="tb"><button aria-label="이전 달" onclick="cm.setMonth(cm.getMonth()-1);render()">◀</button>${y}년 ${m+1}월<button aria-label="다음 달" onclick="cm.setMonth(cm.getMonth()+1);render()">▶</button><span class="sp"></span>${EV.at?'애플 캘린더 · '+new Date(EV.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):''}</div><div class="scroll"><div class="cal">`+
     ['일','월','화','수','목','금','토'].map(d=>`<div class="h">${d}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div></div>';
   for(let d=1;d<=days;d++){const s=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    h+=`<div class="${s===td?'td':''} ${s===sel?'sel':''}" onclick="sel='${s}';render()"><b>${d}</b>`+evOn(s).map(e=>`<span class="ev" style="background:${evC(e)}">${e.allDay?'':evT(e).replace(/^오[전후] /,'')+' '}${esc(e.title)}</span>`).join('')+'</div>'}
-  const now=Date.now(),up=evs().filter(e=>evEnd(e)>now&&evAt(e)<now+7*864e5).slice(0,12),row=e=>`<div class="cd evr" style="--tc:${evC(e)}"><b>${esc(e.title)}</b><small>${evD(e)} ${evT(e)}${e.loc?' · '+esc(e.loc):''}${evAt(e)<=now&&now<evEnd(e)?' · <em>진행 중</em>':''}</small></div>`,dl=evOn(sel);
-  h+='</div></div></div><div class="win day"><b>'+esc(sel)+'</b>'+(dl.length?dl.map(row).join(''):'<div class="hint">이 날짜에 정해진 일정이 없어요.</div>')+
+    h+=`<div class="${s===td?'td':''} ${s===sel?'sel':''}" onclick="sel='${s}';render()"><b>${d}</b>`+sch(s).map(n=>`<span class="ev" style="background:${TC(n.tags[0])}">/${esc(n.title)}</span>`).join('')+evOn(s).map(e=>`<span class="ev" style="background:${evC(e)}">${e.allDay?'':evT(e).replace(/^오[전후] /,'')+' '}${esc(e.title)}</span>`).join('')+'</div>'}
+  const now=Date.now(),up=evs().filter(e=>evEnd(e)>now&&evAt(e)<now+7*864e5).slice(0,12),row=e=>`<div class="cd evr" style="--tc:${evC(e)}"><b>${esc(e.title)}</b><small>${evD(e)} ${evT(e)}${e.loc?' · '+esc(e.loc):''}${evAt(e)<=now&&now<evEnd(e)?' · <em>진행 중</em>':''}</small></div>`,dl=evOn(sel),ps=sch(sel);
+  h+='</div></div></div><div class="win day"><b>'+esc(sel)+'</b>'+ps.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')"><b>/${fd(n.date)} ${esc(n.title)}</b><small>${esc(lpath(loc(n)))}</small></div>`).join('')+(dl.length?dl.map(row).join(''):ps.length?'':'<div class="hint">이 날짜에 정해진 일정이 없어요.</div>')+
     '<hr><b>앞으로 7일</b>'+(up.length?up.map(row).join(''):'<div class="hint">다가오는 일정이 없어요.</div>')+
     `<div class="row" style="margin-top:10px"><button class="btn" onclick="evSync().then(()=>render())">지금 새로고침</button>${window.Notification?`<button class="btn${Notification.permission==='granted'?'':' p'}" onclick="ntOn()">${Notification.permission==='granted'?'알림 켜짐':'알림 켜기'}</button>`:''}</div>`+
     (EV.events?'':`<div class="hint" style="margin-top:8px">${EV.missing?'아직 애플 캘린더 일정 파일이 없어요.':'동기화 토큰이 이 기기에 있어야 일정을 불러와요.'} 연결 방법은 '데이터 옮기기' 아래 안내를 봐 주세요.</div>`)+'</div>';
@@ -420,40 +477,39 @@ function icsOut(){const u=URL.createObjectURL(new Blob([icsText()],{type:'text/c
 // tap a line then its × to unlink. A link a→b means note b lists a in b.links (b builds on a). Pan: drag empty space; zoom: pinch / wheel / buttons.
 let GV=null,GSEL=null;const GW=210,GH=72;
 function gPos(L){const ix={},lv={},seen={};L.forEach(n=>ix[n.id]=n);
-  const lev=n=>{if(lv[n.id]!=null)return lv[n.id];if(seen[n.id])return 0;seen[n.id]=1;let v=0;[...n.links,n.parent].forEach(l=>{if(ix[l]&&l!==n.id)v=Math.max(v,lev(ix[l])+1)});return lv[n.id]=Math.min(v,7)};
+  const lev=n=>{if(lv[n.id]!=null)return lv[n.id];if(seen[n.id])return 0;seen[n.id]=1;let v=0;[n.parent].forEach(l=>{if(ix[l]&&l!==n.id)v=Math.max(v,lev(ix[l])+1)});return lv[n.id]=Math.min(v,7)};
   L.forEach(lev);const cols=[],row={},pos={};L.forEach(n=>(cols[lv[n.id]]=cols[lv[n.id]]||[]).push(n));
   const RW=Math.max(6,Math.ceil(Math.sqrt(L.length*1.1)));let cx=40;
-  cols.forEach((cl,i)=>{cl=cl||[];cl.forEach(n=>{const ys=(n.parent&&row[n.parent]!=null?[n.parent]:n.links).filter(l=>row[l]!=null).map(l=>row[l]);n._k=ys.length?ys.reduce((a,b)=>a+b)/ys.length:-1});
+  cols.forEach((cl,i)=>{cl=cl||[];cl.forEach(n=>{const ys=[n.parent].filter(l=>row[l]!=null).map(l=>row[l]);n._k=ys.length?ys.reduce((a,b)=>a+b)/ys.length:-1});
     cl.sort((a,b)=>a._k-b._k||(a.tags[0]||'').localeCompare(b.tags[0]||'','ko')||a.title.localeCompare(b.title,'ko'));cl.forEach((n,j)=>{row[n.id]=j;pos[n.id]=[cx+Math.floor(j/RW)*(GW+40),40+(j%RW)*(GH+28)];delete n._k});cx+=Math.ceil(cl.length/RW)*(GW+40)+60});
   const gp=D.gp||{};L.forEach(n=>{if(gp[n.id])pos[n.id]=gp[n.id]});return pos}
 const gTint=c=>c+'1f';
 function gEdges(L,pos){const ix={};L.forEach(n=>ix[n.id]=n);let E='',X='';
-  L.forEach(n=>{if(!n.parent||!ix[n.parent])return;const a=pos[n.parent],b=pos[n.id],x1=a[0]+GW/2,y1=a[1]+GH,x2=b[0],y2=b[1]+GH/2,
-    d=x2>x1+20?`M${x1} ${y1}V${y2-10}Q${x1} ${y2} ${x1+10} ${y2}H${x2}`:`M${x1} ${y1}C${x1} ${y1+60} ${x2-80} ${y2} ${x2} ${y2}`;E+=`<path class="gtree" d="${d}"/><circle class="gtd" cx="${x2}" cy="${y2}" r="3.5"/>`});
-  L.forEach(n=>n.links.forEach(l=>{if(!ix[l]||l===n.id)return;const a=pos[l],b=pos[n.id],x1=a[0]+GW,y1=a[1]+GH/2,x2=b[0],y2=b[1]+GH/2,dx=Math.max(50,Math.abs(x2-x1)/2),k=l+'>'+n.id,c=TC(ix[l].tags[0]),on=GSEL===k;
-    const bd=x2<x1+20?Math.max(70,Math.abs(y2-y1)/2+50):0,d=`M${x1} ${y1}C${x1+dx} ${y1+bd} ${x2-dx} ${y2+bd} ${x2} ${y2}`;E+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${on?3.5:2}" stroke-opacity="${on?1:.75}"/><path class="gh" data-k="${k}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/>`;
-    if(on){const mx=(x1+3*(x1+dx)+3*(x2-dx)+x2)/8,my=(y1+y2)/2+.75*bd;X=`<g class="gx" data-k="${k}" transform="translate(${mx} ${my})"><circle class="gxb" r="13"/><path d="M-5 -5L5 5M5 -5L-5 5" stroke="#ff3b30" stroke-width="2.5"/><text y="30" text-anchor="middle" fill="#ff3b30" font-weight="600">연결 끊기</text></g>`}}));
+  L.forEach(n=>{if(!n.parent||!ix[n.parent])return;const a=pos[n.parent],b=pos[n.id],x1=a[0]+GW/2,y1=a[1]+GH,x2=b[0],y2=b[1]+GH/2,k=n.parent+'>'+n.id,on=GSEL===k,
+    d=x2>x1+20?`M${x1} ${y1}V${y2-10}Q${x1} ${y2} ${x1+10} ${y2}H${x2}`:`M${x1} ${y1}C${x1} ${y1+60} ${x2-80} ${y2} ${x2} ${y2}`;E+=`<path class="gtree${on?' on':''}" d="${d}"/><circle class="gtd" cx="${x2}" cy="${y2}" r="3.5"/><path class="gh" data-k="${k}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/>`;
+    if(on)X=`<g class="gx" data-k="${k}" transform="translate(${x1} ${(y1+y2)/2})"><circle class="gxb" r="13"/><path d="M-5 -5L5 5M5 -5L-5 5" stroke="#ff3b30" stroke-width="2.5"/><text y="30" text-anchor="middle" fill="#ff3b30" font-weight="600">연관 끊기</text></g>`});
   return E+X}
 function graph(L0){const L=vis(L0);
-  if(!L.length)return'<div class="win"><div class="tb">연결 지도</div><div class="empty">노트가 없어요.</div></div>';
+  if(!L.length)return'<div class="win"><div class="tb">연관성 지도</div><div class="empty">페이지가 없어요.</div></div>';
   const pos=gPos(L),SC=['#8e8e93','#ff9500','#34c759'];
-  const N=L.map(n=>{const[x,y]=pos[n.id],t=n.title.length>14?n.title.slice(0,14)+'…':n.title,tg=n.tags[0]?n.tags[0].split('/').pop():'미분류',c=TC(n.tags[0]),tw=Math.min(118,tg.length*12+30);
+  const N=L.map(n=>{const[x,y]=pos[n.id],t=n.title.length>14?n.title.slice(0,14)+'…':n.title,tg=n.tags[0]?n.tags[0].split('/').pop():loc(n).N||'페이지',c=TC(n.tags[0]),tw=Math.min(118,tg.length*12+30);
     return`<g class="gn" data-id="${n.id}" transform="translate(${x} ${y})"><rect class="gsh" x="0" y="3" width="${GW}" height="${GH}" rx="12"/><rect class="gb" width="${GW}" height="${GH}" rx="12"/>
       <rect x="10" y="10" width="${tw}" height="22" rx="7" fill="${gTint(c)}"/><circle cx="21" cy="21" r="4" fill="${c}"/><text x="31" y="25.5" fill="${c}" font-weight="700">${esc(tg.length>7?tg.slice(0,7)+'…':tg)}</text>
-      <circle cx="${GW-18}" cy="21" r="5" fill="${SC[n.status]}"/><text x="${GW-28}" y="25.5" class="gs" text-anchor="end">${ST[n.status]}</text>
+      <circle cx="${GW-18}" cy="21" r="5" fill="${n.ck?SC[n.status]:n.date?'#007aff':'#c7c7cc'}"/><text x="${GW-28}" y="25.5" class="gs" text-anchor="end">${esc(pm(n))}</text>
       <text class="gt" x="12" y="54">${esc(t)}</text>${L0.some(x=>x.parent===n.id)?`<g class="gtg" data-id="${n.id}" transform="translate(${GW/2} ${GH})"><circle r="11"/><text y="4" text-anchor="middle">${OPEN.has(n.id)?'−':L0.filter(x=>x.parent===n.id).length}</text></g>`:''}
       <circle class="gin" cx="0" cy="${GH/2}" r="5"/><g class="gpo" data-id="${n.id}"><circle cx="${GW}" cy="${GH/2}" r="16" fill="transparent"/><circle cx="${GW}" cy="${GH/2}" r="6" fill="${c}" class="gout"/></g></g>`}).join('');
-  return`<div class="win"><div class="tb">연결 지도<span class="sp"></span>${L.length}개</div><div class="gwrap"><svg width="100%" height="100%" style="display:block;font:12px var(--tx)"><g id="gv"><g id="ge">${gEdges(L,pos)}</g><path id="gtmp" fill="none" stroke="#007aff" stroke-width="2.5" stroke-dasharray="6 5"/><g id="gns">${N}</g></g></svg>
+  return`<div class="win"><div class="tb">연관성 지도 · ${esc(SEL.s||'전체')}<span class="sp"></span>${L.length}개</div><div class="gwrap"><svg width="100%" height="100%" style="display:block;font:12px var(--tx)"><g id="gv"><g id="ge">${gEdges(L,pos)}</g><path id="gtmp" fill="none" stroke="#007aff" stroke-width="2.5" stroke-dasharray="6 5"/><g id="gns">${N}</g></g></svg>
     <div class="gzm pn"><button class="btn" aria-label="확대" onclick="gZ(1.25)">+</button><button class="btn" aria-label="축소" onclick="gZ(.8)">−</button><button class="btn" aria-label="전체 보기" onclick="gFit()">□</button><button class="btn" aria-label="자동 정렬" title="자동 정렬" onclick="D.gp={};save();render();gFit()">↺</button></div></div></div>
-    <p class="note">회색 꺾인 선은 상위·하위 노트, 색 선은 연결이에요. 카드 오른쪽 점을 다른 카드로 끌어다 놓으면 연결, 선을 누르고 ×를 누르면 연결이 끊어져요. 카드는 끌어서 옮기고, 빈 곳을 끌면 화면 이동, 두 손가락·휠로 확대해요. ↺는 자동 정렬.</p>`;
+    <p class="note">선은 상위 페이지 → 하위 페이지예요. 카드 오른쪽 점을 같은 노트의 다른 카드로 끌어다 놓으면 그 카드가 하위 페이지가 되고, 선을 누르고 ×를 누르면 끊어져요. 카드는 끌어서 옮기고, 빈 곳을 끌면 화면 이동, 두 손가락·휠로 확대해요. ↺는 자동 정렬.</p>`;
 }
 const gApply=()=>{const g=$('#gv'),b=$('.gwrap');if(!g||!GV)return;g.setAttribute('transform',`translate(${GV.x} ${GV.y}) scale(${GV.s})`);b.style.backgroundSize=`${18*GV.s*(GV.s<.7?2:1)}px ${18*GV.s*(GV.s<.7?2:1)}px`;b.style.backgroundPosition=`${GV.x}px ${GV.y}px`};
 function gFit(){const b=$('.gwrap');if(!b)return;const r=b.getBoundingClientRect(),P=Object.values(gPos(vis(list())));if(!P.length)return;
   const x0=Math.min(...P.map(p=>p[0]))-30,y0=Math.min(...P.map(p=>p[1]))-30,W=Math.max(...P.map(p=>p[0]))+GW+30-x0,H=Math.max(...P.map(p=>p[1]))+GH+30-y0;
   const f=Math.min(1,r.width/W,r.height/H),m=innerWidth<=720?.55:.4,s=Math.max(f,m);GV={s,x:f<m?-x0*s:(r.width-W*s)/2-x0*s,y:f<m?-y0*s:(r.height-H*s)/2-y0*s};gApply()}
 function gZ(f,px,py){const b=$('.gwrap');if(!b||!GV)return;const r=b.getBoundingClientRect();px=px??r.width/2;py=py??r.height/2;const ns=Math.max(.2,Math.min(3,GV.s*f));GV.x=px-(px-GV.x)*ns/GV.s;GV.y=py-(py-GV.y)*ns/GV.s;GV.s=ns;gApply()}
-function gLink(a,b){const n=D.notes.find(x=>x.id===b);if(!n||a===b)return;if(n.links.includes(a)){GSEL=a+'>'+b}else{n.links.push(a);n.u=Date.now();GSEL=null;save()}render()}
-function gUnlink(k){const[a,b]=k.split('>'),n=D.notes.find(x=>x.id===b);if(n){n.links=n.links.filter(l=>l!==a);n.u=Date.now();save()}GSEL=null;render()}
+function gLink(a,b){const n=D.notes.find(x=>x.id===b),p=D.notes.find(x=>x.id===a);if(!n||!p||a===b||desc(b).has(a))return;
+  if(lk(loc(n))!==lk(loc(p))){toast('같은 노트 안에서만 이어요','상위·하위 페이지는 같은 노트(건물) 안의 페이지끼리 정해요.',3500);return}n.parent=a;n.u=Date.now();GSEL=null;save();render()}
+function gUnlink(k){const b=k.split('>')[1],n=D.notes.find(x=>x.id===b);if(n){n.parent='';n.u=Date.now();save()}GSEL=null;render()}
 function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.height=Math.max(300,innerHeight-b.getBoundingClientRect().top-(dk?dk.offsetHeight+28:24))+'px';if(!GV)gFit();else gApply();
   const P=new Map(),L=vis(list());// same visible set graph() drew, or positions won't match the cardslet mode=null,mv=0,ld=0,dn=null,src=null,start=null;
   const xy=e=>{const r=b.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},w=p=>[(p[0]-GV.x)/GV.s,(p[1]-GV.y)/GV.s];
@@ -476,24 +532,26 @@ function gInit(){const b=$('.gwrap');if(!b)return;const dk=$('.dock');b.style.he
   b.onwheel=e=>{e.preventDefault();const p=xy(e);gZ(e.deltaY<0?1.15:1/1.15,p[0],p[1])}}
 function openNote(id,pre){
   delArm=false;
-  const n0=id?D.notes.find(x=>x.id===id):{id:'',title:'',date:'',status:0,tags:[],body:'',links:[],parent:pre||''},src=/^ob/.test(id||'')?n0.md??n0.body:n0.body;
+  const n0=id?D.notes.find(x=>x.id===id):{id:'',title:'',date:'',status:0,ck:false,tags:[],body:'',links:[],parent:pre||''},src=/^ob/.test(id||'')?n0.md??n0.body:n0.body;
   const dr=drGet(),re=dr&&dr.id===(id||'')&&(dr.title!==n0.title||dr.body!==src),n=re?Object.assign({},n0,{title:dr.title}):n0,body=re?dr.body:src;
-  const others=D.notes.filter(x=>x.id!==id),ban=id?desc(id):new Set(),pars=others.filter(x=>!ban.has(x.id)),ch=id?kids(id):[];
-  $('#m').innerHTML=`<div class="win pop" role="dialog" aria-modal="true" aria-label="${id?'노트 수정':'새 노트'}"><div class="tb">${id?'노트 수정':'새 노트'}<span class="sp"></span><button aria-label="닫기" onclick="closeM()">×</button></div><div class="bd" oninput="drKeep('${id||''}')">${re?`<div class="hint">저장하지 않고 닫았던 내용을 불러왔어요. <button type="button" class="lnk" onclick="drDrop('${id||''}')">버리기</button></div>`:''}${/^ob/.test(id||'')?'<div class="hint">옵시디언 노트예요. 여기서 고친 제목·내용·태그·상태·연결은 옵시디언(PC·아이폰)에도 반영돼요. 내용은 마크다운 원문이에요.</div>':''}
+  // where the page lives: its own Note, the parent's, the Note open in the database view, else the first Note of the Storage
+  LOCS=allLoc();const pp=pre&&D.notes.find(x=>x.id===pre),L0=id?loc(n0):pp?loc(pp):view==='db'?selL():LOCS.find(l=>!SEL.s||l.S===SEL.s)||LOCS[0];
+  if(!LOCS.some(l=>lk(l)===lk(L0)))LOCS.push(L0);
+  const ban=id?desc(id):new Set(),pars=D.notes.filter(x=>x.id!==id&&!ban.has(x.id)&&lk(loc(x))===lk(L0)),ch=id?kids(id):[];
+  $('#m').innerHTML=`<div class="win pop" role="dialog" aria-modal="true" aria-label="${id?'페이지 수정':'새 페이지'}"><div class="tb">${id?'페이지 수정':'새 페이지'}<span class="sp"></span><button aria-label="닫기" onclick="closeM()">×</button></div><div class="bd" oninput="drKeep('${id||''}')">${re?`<div class="hint">저장하지 않고 닫았던 내용을 불러왔어요. <button type="button" class="lnk" onclick="drDrop('${id||''}')">버리기</button></div>`:''}${/^ob/.test(id||'')?'<div class="hint">옵시디언 노트예요. 여기서 고친 제목·내용·속성·위치는 옵시디언(PC·아이폰)에도 반영돼요. 내용은 마크다운 원문이에요.</div>':''}
   <label for="f-t">제목</label><input id="f-t" value="${esc(n.title)}">
-  <label for="f-s">상태</label><select id="f-s">${ST.slice(0,2).map((s,i)=>`<option value="${i}" ${n.status===i||(n.status===2&&i===(n.prev??1))?'selected':''}>${s}</option>`).join('')}</select>
-  <label class="lk" style="margin-top:10px"><input type="checkbox" id="f-c" ${n.status===2?'checked':''}>완료${n.status===2?(n.date?' · '+esc(n.date):''):' (체크하면 오늘 날짜로 캘린더에 등록돼요)'}</label>
-  <label>구분</label><div class="seg kseg" role="radiogroup" aria-label="노트 구분"><button type="button" role="radio" id="k-top" class="${n.parent?'':'on'}" aria-checked="${!n.parent}" onclick="kSet(0)">상위 노트</button><button type="button" role="radio" id="k-sub" class="${n.parent?'on':''}" aria-checked="${!!n.parent}" onclick="kSet(1)" ${pars.length?'':'disabled'}>하위 노트</button></div>
-  <div id="k-pw" ${n.parent?'':'hidden'}><label for="f-p">어느 노트의 하위인가요?</label><select id="f-p"><option value="">선택하세요</option>${pars.map(o=>`<option value="${o.id}" ${n.parent===o.id?'selected':''}>${esc(o.title)}</option>`).join('')}</select></div>
-  ${id?`<label>하위 노트</label><div class="bl">${ch.map(c=>`<a onclick="openNote('${c.id}')">${esc(c.title)}</a>`).join('')}<a onclick="openNote('','${id}')">+ 하위 노트 추가</a></div>`:''}
+  <label for="f-loc">위치 (스토리지 › 셀 › 노트)</label><select id="f-loc">${LOCS.map((l,i)=>`<option value="${i}" ${lk(l)===lk(L0)?'selected':''}>${esc(lpath(l))}</option>`).join('')}</select>
+  <label>날짜 · 체크박스</label><div class="seg kseg" role="radiogroup" aria-label="페이지 종류"><button type="button" role="radio" id="c-t" class="${n.ck?'on':''}" aria-checked="${!!n.ck}" onclick="cSet(1)">할 일 (체크박스)</button><button type="button" role="radio" id="c-s" class="${n.ck?'':'on'}" aria-checked="${!n.ck}" onclick="cSet(0)">일정 · 메모</button></div>
+  <label class="lk" id="c-tw" style="margin-top:10px" ${n.ck?'':'hidden'}><input type="checkbox" id="f-c" ${n.status===2?'checked':''}>달성 (체크하면 달성일이 캘린더에 남아요)</label>
+  <label for="f-d" id="c-dl">${n.ck?'달성일':'일정 날짜 (비우면 날짜 없는 페이지)'}</label><input type="date" id="f-d" value="${esc(n.date||'')}">
+  <label>연관성</label><div class="seg kseg" role="radiogroup" aria-label="페이지 구분"><button type="button" role="radio" id="k-top" class="${n.parent?'':'on'}" aria-checked="${!n.parent}" onclick="kSet(0)">상위 페이지</button><button type="button" role="radio" id="k-sub" class="${n.parent?'on':''}" aria-checked="${!!n.parent}" onclick="kSet(1)" ${pars.length?'':'disabled'}>하위 페이지</button></div>
+  <div id="k-pw" ${n.parent?'':'hidden'}><label for="f-p">같은 노트 안의 어느 페이지 아래인가요?</label><select id="f-p"><option value="">선택하세요</option>${pars.map(o=>`<option value="${o.id}" ${n.parent===o.id?'selected':''}>${esc(o.title)}</option>`).join('')}</select></div>
+  ${id?`<div class="hint">${esc(relS(n0))}</div><label>하위 페이지</label><div class="bl">${ch.map(c=>`<a onclick="openNote('${c.id}')">${esc(c.title)}</a>`).join('')}<a onclick="openNote('','${id}')">+ 하위 페이지 추가</a></div>`:''}
   <label class="lbr">태그<button type="button" class="lnk" onclick="tagMgr()">태그 관리</button></label><div class="tgbox" id="tg" onclick="$('#tg-in')&&$('#tg-in').focus()"></div><div class="dd" id="tg-dd" hidden></div><input type="hidden" id="f-g">
   <label for="f-b">내용</label><textarea id="f-b" rows="12">${esc(body)}</textarea>
-  ${others.length?`<label>연결할 노트</label><button type="button" class="btn sel" onclick="lkOpen()"><span id="lk-n"></span><span aria-hidden="true">▼</span></button>
-  <div class="lkp" id="lkp" hidden><input id="lk-q" placeholder="노트 제목 검색" oninput="lkFilter()"><div class="lks">`+others.map(o=>`<label class="lk" data-t="${esc(o.title.toLowerCase())}"><input type="checkbox" class="f-l" value="${o.id}" ${n.links.includes(o.id)?'checked':''} onchange="lkSync()"><span>${esc(o.title)}</span></label>`).join('')+'</div></div><div class="lkc" id="lkc"></div>':''}
-  ${id&&back(id).length?`<label>이 노트를 연결한 노트</label><div class="bl">`+back(id).map(b=>`<a onclick="openNote('${b.id}')">${esc(b.title)}</a>`).join('')+'</div>':''}
   <div class="row"><button class="btn p" onclick="saveNote('${id||''}')">저장</button><button class="btn" onclick="closeM()">닫기</button>${id?'<button class="btn d" id="del" onclick="delNote(\''+id+'\')">삭제</button>':''}</div></div></div>`;
   $('#m').classList.add('show');
-  curTags=[...n.tags];TL0=allTags();tagDraw();if(others.length)lkSync();
+  curTags=[...n.tags];TL0=allTags();tagDraw();
 }
 // --- tag picker: existing tags are offered as you type; a new one is added on Enter and kept in D.tagLib for reuse
 let curTags=[],TL0=[];
@@ -524,27 +582,25 @@ function tagDD(){const q=($('#tg-in').value||'').trim().replace(/^#/,''),d=$('#t
   const o=allTags().filter(t=>!curTags.includes(t)&&(!k||t.toLowerCase().includes(k))).slice(0,40);
   const add=q&&!allTags().includes(q)?`<button type="button" onmousedown="event.preventDefault()" onclick="tagAdd(${esc(JSON.stringify(q))})">+ 새 태그 "${esc(q)}" 추가</button>`:'';
   d.innerHTML=add+o.map(t=>`<button type="button" onmousedown="event.preventDefault()" onclick="tagAdd(${esc(JSON.stringify(t))})">#${esc(t)}</button>`).join('');d.hidden=!d.innerHTML}
-// --- link picker
-function lkOpen(){const p=$('#lkp');p.hidden=!p.hidden;if(!p.hidden)$('#lk-q').focus()}
-function lkFilter(){const k=$('#lk-q').value.trim().toLowerCase();document.querySelectorAll('#lkp .lk').forEach(l=>l.hidden=!!k&&!l.dataset.t.includes(k))}
-function lkSync(){const on=[...document.querySelectorAll('.f-l:checked')];
-  $('#lk-n').textContent=on.length?`${on.length}개 연결됨 · 눌러서 선택`:'눌러서 연결할 노트 선택';
-  $('#lkc').innerHTML=on.map(c=>`<span class="chip">${esc(c.nextElementSibling.textContent)}<button type="button" aria-label="연결 해제" onclick="document.querySelector('.f-l[value=&quot;${c.value}&quot;]').checked=false;lkSync()">×</button></span>`).join('')}
+let LOCS=[];
+function cSet(k){$('#c-t').classList.toggle('on',!!k);$('#c-s').classList.toggle('on',!k);$('#c-t').setAttribute('aria-checked',!!k);$('#c-s').setAttribute('aria-checked',!k);$('#c-tw').hidden=!k;$('#c-dl').textContent=k?'달성일':'일정 날짜 (비우면 날짜 없는 페이지)'}
 function kSet(k){$('#k-top').classList.toggle('on',!k);$('#k-sub').classList.toggle('on',!!k);$('#k-top').setAttribute('aria-checked',!k);$('#k-sub').setAttribute('aria-checked',!!k);$('#k-pw').hidden=!k;if(!k)$('#f-p').value='';else $('#f-p').focus()}
 function saveNote(id){
   const t=$('#f-t').value.trim();if(!t){$('#f-t').focus();return}
-  if($('#k-sub').classList.contains('on')&&!$('#f-p').value){$('#f-p').focus();toast('상위 노트를 골라 주세요','하위 노트는 어느 노트 아래에 둘지 정해야 해요.',3000);return}
-  const old=D.notes.find(x=>x.id===id),done=$('#f-c').checked,isOb=/^ob/.test(id||''),toOb=isOb||(!id&&OB.token&&OB.repo&&OB.mig&&OB.cache);
+  if($('#k-sub').classList.contains('on')&&!$('#f-p').value){$('#f-p').focus();toast('상위 페이지를 골라 주세요','하위 페이지는 어느 페이지 아래에 둘지 정해야 해요.',3000);return}
+  const old=D.notes.find(x=>x.id===id),ck=$('#c-t').classList.contains('on'),done=ck&&$('#f-c').checked,dv=$('#f-d').value,lc=LOCS[+$('#f-loc').value],isOb=/^ob/.test(id||''),toOb=isOb||(!id&&OB.token&&OB.repo&&OB.mig&&OB.cache);
   if(isOb&&!(old&&old.path)){toast('옵시디언과 맞추는 중이에요','잠시 뒤에 다시 저장해 주세요. 쓴 내용은 남아 있어요.',4000);return}
   const md=$('#f-b').value,byTitle=new Map(D.notes.map(x=>[x.title,x.id]));
-  const o={id:id||uid(),title:t,date:done?(old&&old.status===2&&old.date?old.date:iso(new Date())):'',status:done?2:+$('#f-s').value,prev:done?(old&&old.status===2?old.prev:+$('#f-s').value):undefined,
+  const pa=D.notes.find(x=>x.id===$('#f-p').value);
+  const o={id:id||uid(),title:t,ck,status:done?2:0,date:ck?(done?dv||(old&&old.status===2?old.date||'':iso(new Date())):''):dv,
     tags:$('#f-g').value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean),body:md,
-    links:[...document.querySelectorAll('.f-l:checked')].map(c=>c.value),parent:$('#f-p').value};
+    links:old?old.links:[],parent:pa&&lk(loc(pa))===lk(lc)?pa.id:''};
   if(toOb){o.title=obSafe(t);o.md=md;o.body=obDisp(md,o.title);
     // [[links]] typed into the text count as links; ones deleted from the text are unlinked
     const nw=wl(md),gone=wl(old&&old.md||'').filter(x=>!nw.includes(x)).map(x=>byTitle.get(x));
     o.links=[...new Set([...o.links.filter(l=>!gone.includes(l)),...nw.map(x=>byTitle.get(x)).filter(l=>l&&l!==o.id)])];
-    if(isOb)o.path=old.path;else{o.path=obNewPath(o.title,o.tags);o.id='ob'+hsh(o.path).toString(36);OB.cache[o.path]={sha:null,raw:'',n:obParse(o.path,''),t:0}}}
+    if(isOb){o.path=old.path;if(lk(lcOf(old.path))!==lk(lc))o.dir=lcDir(lc)}else{o.path=obNewPath(o.title,lc);o.id='ob'+hsh(o.path).toString(36);OB.cache[o.path]={sha:null,raw:'',n:obParse(o.path,''),t:0}}}
+  if(!toOb)o.loc=lc;
   D.tagLib=[...new Set([...(D.tagLib||[]),...o.tags])];const now=Date.now();o.tags.forEach(t=>{if(!TL0.includes(t))(D.tadd=D.tadd||{})[t]=now});
   o.u=Date.now();const i=D.notes.findIndex(x=>x.id===id);
   if(i>=0)D.notes[i]=o;else D.notes.push(o);
@@ -568,7 +624,6 @@ function openData(){
   <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" name="username" autocomplete="username" autocapitalize="off" value="${esc(OB.repo||'leemartino/obsvault')}">
   <label for="ob-t">토큰</label><input id="ob-t" name="password" type="password" autocomplete="current-password" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
   <label for="ob-f">옵시디언 폴더</label><input id="ob-f" value="${esc(OB.folder||'vault')}">
-  <label for="ob-c">큰 분류 이름</label><input id="ob-c" value="${esc(OB.cat??'12월면접')}" placeholder="비우면 폴더 이름만 태그로 붙어요">
   <div class="row"><button class="btn p" type="submit">저장하고 동기화</button>${OB.token?'<button class="btn d" type="button" onclick="obOff()">연결 끊기</button>':''}</div></form><div class="hint" id="obmsg">${esc(OB.msg||'')}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
   <hr><b>애플 캘린더 직접 연결</b>
   <p class="hint">한 번만 해 두면 양방향으로 계속 맞춰져요. ① appleid.apple.com → 로그인 및 보안 → 앱 암호 → 새로 만들기 (이름: 미니노트)<br>② GitHub ${esc(syC().repo||'동기화 레포')} → Settings → Secrets and variables → Actions → New repository secret 두 개: <code>ICLOUD_USER</code> = Apple ID 이메일, <code>ICLOUD_APP_PASSWORD</code> = ①의 앱 암호<br>③ 레포의 Actions → apple-calendar → Run workflow 한 번. 이후 30분마다, 그리고 노트를 완료해 동기화될 때마다 자동으로 돌아요. 암호는 GitHub 비밀값에만 있고 이 사이트에는 저장되지 않아요.</p>
@@ -588,8 +643,7 @@ window.addEventListener('storage',e=>{if(e.key==='mininote'&&e.newValue){try{D=m
 // --- Obsidian vault sync (two-way, GitHub API). Config lives outside D so exports never carry the token.
 let OB={};try{OB=JSON.parse(localStorage.getItem('mininote-ob')||'{}')}catch(e){}
 const obStore=()=>{try{localStorage.setItem('mininote-ob',JSON.stringify(OB))}catch(e){}};
-function obSave(){const c0=OB.cat;OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');OB.cat=$('#ob-c').value.trim();
-  if(OB.cat!==c0&&OB.cache)for(const p in OB.cache){const c=OB.cache[p];if(c.raw!=null)c.n=obParse(p,c.raw)}
+function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');
   const t=$('#ob-t').value.trim();if(t)OB.token=t;if(!OB.token||!/^[\w.-]+\/[\w.-]+$/.test(OB.repo)){$('#obmsg').textContent='레포와 토큰을 확인해 주세요.';return}
   obStore();if(SY.off||!SY.token){SY={};syStore()}$('#obmsg').textContent='불러오는 중…';obSync(true);sySync()}
 // ---- cross-device sync: own notes live in <repo>/mininote.json; merge per note by edit time (n.u), deletions by tombstone (D.del)
@@ -625,7 +679,6 @@ function obOff(){OB={};obStore();SY={};syStore();closeM();render()}
 const fmSplit=raw=>{const m=raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);return m?{fm:m[1],rest:raw.slice(m[0].length)}:{fm:null,rest:raw}};
 const fmDrop=(L,key)=>{const o=[];for(let i=0;i<L.length;i++){if(L[i].startsWith(key+':')){while(i+1<L.length&&/^(\s+\S|-\s)/.test(L[i+1]))i++;continue}o.push(L[i])}return o};
 const fmGet=(fm,key)=>{if(fm==null)return null;const L=fm.split(/\r?\n/);for(let i=0;i<L.length;i++)if(L[i].startsWith(key+':')){let s=L[i];while(i+1<L.length&&/^(\s+\S|-\s)/.test(L[i+1]))s+='\n'+L[++i];return s}return null};
-const obTop=path=>{const parts=path.slice(OB.folder?OB.folder.length+1:0).split('/');parts.pop();return[OB.cat,parts[0]].filter(Boolean).join('/')};
 const obSafe=t=>String(t).replace(/[\\/:*?"<>|#^[\]]/g,' ').replace(/\s+/g,' ').trim()||'제목 없음';
 const obDisp=(md,title)=>{let L=md.trim().split('\n');if(L[0]&&L[0].replace(/^#+\s*/,'').trim()===title)L=L.slice(1);
   return L.map(l=>l.replace(/^>\s?/,'').replace(/^#+\s*/,'')).join('\n').replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(_,a,b,c)=>c||a).replace(/\*\*/g,'').trim()};
@@ -634,18 +687,20 @@ function obParse(path,raw){
   const title=path.split('/').pop().replace(/\.md$/,''),{fm,rest}=fmSplit(raw);let tags=[],up='',st,dt='',rel=[];
   if(fm!=null){const u=fm.match(/^parent:\s*["']?\[\[([^\]|#]+)/m);if(u)up=u[1].trim();const a=fm.match(/^tags:\s*\[(.*?)\]/m),b=fm.match(/^tags:\s*\r?\n((?:\s*-\s*.+\r?\n?)+)/m);
     tags=a?a[1].split(','):b?b[1].split('\n').map(x=>x.replace(/^\s*-\s*/,'')):[];tags=tags.map(x=>x.trim().replace(/^["'#]|["']$/g,'')).filter(Boolean);
-    const s=fm.match(/^status:\s*["']?([^"'\r\n]+)/m);if(s){const v=s[1].trim(),i=ST.indexOf(v);st=i>=0?i:/^[012]$/.test(v)?+v:undefined}
-    const d=fm.match(/^done:\s*["']?(\d{4}-\d{2}-\d{2})/m);if(d)dt=d[1];rel=wl(fmGet(fm,'related')||'')}
-  const top=obTop(path);
-  return{id:'ob'+hsh(path).toString(36),path,title,tags:top?[top,...tags]:tags,body:obDisp(rest,title),md:rest,links:[...new Set([...wl(rest),...rel])],up,st,dt};
+    // checkbox: true|false (old files: status: 완료 / 완료: true); no checkbox + a date = a schedule
+    const cb=fm.match(/^checkbox:\s*(true|false)/m),s=fm.match(/^status:\s*["']?([^"'\r\n]+)/m),ok=fm.match(/^완료:\s*(true|false)/m);
+    if(cb)st=cb[1]==='true'?2:0;else if(s){const v=s[1].trim(),i=ST.indexOf(v);st=i>=0?i:/^[012]$/.test(v)?+v:undefined}else if(ok)st=ok[1]==='true'?2:0;
+    const d=fm.match(/^done:\s*["']?(\d{4}-\d{2}-\d{2})/m)||fm.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/m);if(d)dt=d[1];rel=wl(fmGet(fm,'related')||'')}
+  return{id:'ob'+hsh(path).toString(36),path,title,tags,body:obDisp(rest,title),md:rest,links:[...new Set([...wl(rest),...rel])],up,st,dt,ck:st!=null};
 }
 // what the user changed on note n, relative to the version b it was loaded from (both parsed); null when nothing
-function obDiff(n,b){const ch={},top=obTop(n.path),T=id=>(D.notes.find(x=>x.id===id)||{}).title;
+function obDiff(n,b){const ch={},T=id=>(D.notes.find(x=>x.id===id)||{}).title;
   if(n.title!==b.title)ch.title=n.title;
   if(n.md!=null&&n.md!==b.md)ch.md=n.md;
-  const tg=n.tags.filter(t=>t!==top),bt=b.tags.filter(t=>t!==top);if(tg.join('\n')!==bt.join('\n'))ch.tags=tg;
-  if((n.status||0)!==(b.st||0))ch.status=n.status||0;
-  if((n.status===2?n.date||'':'')!==(b.st===2?b.dt||'':''))ch.date=n.status===2?n.date||'':'';
+  if(n.tags.join('\n')!==b.tags.join('\n'))ch.tags=n.tags;
+  const cb=n.ck?n.status===2:null,bc=b.ck?b.st===2:null;if(cb!==bc)ch.cb=cb;
+  if((n.date||'')!==(b.dt||''))ch.date=n.date||'';
+  if(n.dir&&n.dir!==b.path.replace(/\/[^/]*$/,''))ch.dir=n.dir;
   const pt=n.parent?T(n.parent)||'':'';if(pt!==(b.up||''))ch.parent=pt;
   const have=new Set(D.notes.map(x=>x.title)),bl=b.links.filter(t=>have.has(t)&&t!==n.title),nl=n.links.map(T).filter(Boolean);
   const add=nl.filter(t=>!bl.includes(t)),rm=bl.filter(t=>!nl.includes(t));if(add.length)ch.add=add;if(rm.length)ch.rm=rm;
@@ -657,21 +712,24 @@ function obCompose(raw,ch,path){let{fm,rest}=fmSplit(raw),L=fm==null?[]:fm.split
   if(ch.add||ch.rm){const inBody=wl(rest),rel=wl(fmGet(fm,'related')||'').filter(t=>!(ch.rm||[]).includes(t));(ch.add||[]).forEach(t=>{if(!inBody.includes(t)&&!rel.includes(t))rel.push(t)});
     L=fmDrop(L,'related');if(rel.length)L.push('related:',...rel.map(t=>`  - "[[${t}]]"`))}
   if(ch.tags){L=fmDrop(L,'tags');if(ch.tags.length)L.push('tags:',...ch.tags.map(t=>'  - '+t))}
-  if(ch.status!=null){L=fmDrop(L,'status');if(ch.status)L.push('status: '+ST[ch.status])}
-  if(ch.date!=null){L=fmDrop(L,'done');if(ch.date)L.push('done: '+ch.date)}
+  if('cb' in ch||ch.status!=null){const cb='cb' in ch?ch.cb:ch.status===2;['checkbox','status','완료'].forEach(k=>L=fmDrop(L,k));if(cb!=null)L.push('checkbox: '+cb)}
+  if(ch.date!=null){L=fmDrop(L,'done');L=fmDrop(L,'date');if(ch.date)L.push('date: '+ch.date)}
   if(ch.parent!=null){L=fmDrop(L,'parent');if(ch.parent)L.push(`parent: "[[${ch.parent}]]"`)}
   let np=path;if(ch.title){const t=obSafe(ch.title);np=path.replace(/[^/]*$/,t+'.md');rest=rest.replace(/^(\s*#+\s*)(.*)/,(m,h,x)=>x.trim()===old?h+t:m)}
+  if(ch.dir)np=ch.dir+'/'+np.split('/').pop();
   L=L.filter((l,i)=>l.trim()||i<L.length-1);
   return{raw:(L.length?'---\n'+L.join('\n')+'\n---\n':'')+rest,path:np}}
-const obDirOf=tags=>{const ds=new Set(Object.keys(OB.cache||{}).map(p=>p.slice(OB.folder?OB.folder.length+1:0).split('/')).filter(a=>a.length>1).map(a=>a[0]));
-  for(const t of tags){const d=OB.cat&&t.startsWith(OB.cat+'/')?t.slice(OB.cat.length+1).split('/')[0]:t.split('/')[0];if(ds.has(d))return d}return'미니노트'};
-function obNewPath(title,tags){const base=[OB.folder,obDirOf(tags)].filter(Boolean).join('/')+'/'+obSafe(title);let p=base+'.md',k=2;
+// Storage/Cell/Note of a note: vault/<Storage>/<Cell>/<Note>/<Page>.md (shallower paths leave Cell, then Note, empty)
+const lcOf=path=>{const d=path.slice(OB.folder?OB.folder.length+1:0).split('/');d.pop();return{S:d[0]||'',C:d.length>2?d.slice(1,-1).join('/'):'',N:d.length>1?d[d.length-1]:''}};
+const loc=n=>n.path?lcOf(n.dir?n.dir+'/x':n.path):n.loc||{S:'미니노트',C:'',N:''};
+const lcDir=l=>[OB.folder,l.S,l.C,l.N].filter(Boolean).join('/');
+function obNewPath(title,l){const base=lcDir(l)+'/'+obSafe(title);let p=base+'.md',k=2;
   while((OB.cache||{})[p]||D.notes.some(n=>n.path===p))p=base+' '+(k++)+'.md';return p}
 // note → queue. Only notes edited after their file was loaded (n.u > cache t) are compared, so stale local state never overwrites Obsidian.
 let obT=0,obBusy=null;
 function obEnq(path,ch,c){OB.q=OB.q||[];let op=OB.q.find(o=>o.path===path);
   if(!op){op={path,base:c.sha,braw:c.raw,ch:{}};OB.q.push(op)}
-  if(ch.del){op.del=1}else{const a=op.ch;['title','md','tags','status','date','parent'].forEach(k=>{if(k in ch)a[k]=ch[k]});
+  if(ch.del){op.del=1}else{const a=op.ch;['title','md','tags','status','cb','date','parent','dir'].forEach(k=>{if(k in ch)a[k]=ch[k]});
     const add=new Set(a.add||[]),rm=new Set(a.rm||[]);(ch.add||[]).forEach(t=>{add.add(t);rm.delete(t)});(ch.rm||[]).forEach(t=>{rm.add(t);add.delete(t)});
     if(add.size)a.add=[...add];else delete a.add;if(rm.size)a.rm=[...rm];else delete a.rm;
     const r=obCompose(c.raw,ch,path);c.raw=r.raw;c.n=obParse(r.path,r.raw)}}
@@ -710,7 +768,7 @@ function obMig(){if(OB.mig)return;OB.mig=1;const map={},now=Date.now(),have=new 
   // another device may have moved the same note already: reuse the vault file with that title instead of making "제목 2.md"
   D.notes=D.notes.filter(n=>{if(/^ob/.test(n.id)||!have.has(obSafe(n.title)))return true;map[n.id]=have.get(obSafe(n.title));(D.del=D.del||{})[n.id]=now;return false});
   const nat=D.notes.filter(n=>!/^ob/.test(n.id));
-  nat.forEach(n=>{const p=obNewPath(n.title,n.tags);OB.cache[p]={sha:null,raw:'',n:obParse(p,''),t:0};map[n.id]='ob'+hsh(p).toString(36);
+  nat.forEach(n=>{const p=obNewPath(n.title,n.loc||{S:'미니노트',C:'',N:''});OB.cache[p]={sha:null,raw:'',n:obParse(p,''),t:0};map[n.id]='ob'+hsh(p).toString(36);
     Object.assign(n,{path:p,md:n.body||'',title:obSafe(n.title),u:now})});
   nat.forEach(n=>{(D.del=D.del||{})[n.id]=now;n.id=map[n.id]});
   D.notes.forEach(n=>{n.links=n.links.map(l=>map[l]||l);if(map[n.parent])n.parent=map[n.parent]});
@@ -722,7 +780,7 @@ function obSync(show){if(!OB.token||!OB.repo)return;if(obBusy)return obBusy;
     const files=(await tr.json()).tree.filter(x=>x.type==='blob'&&x.path.endsWith('.md')&&(!OB.folder||x.path.startsWith(OB.folder+'/')));
     const cache=OB.cache||{},next={},P={};(OB.q||[]).forEach(o=>P[o.path]=o);
     // only download files whose blob sha changed since the last sync; a file with unsent edits keeps its local version
-    await Promise.all(files.map(async f=>{const c=cache[f.path];if(c&&c.raw!=null&&(c.sha===f.sha||P[f.path])){next[f.path]=c;return}
+    await Promise.all(files.map(async f=>{const c=cache[f.path];if(c&&c.raw!=null&&(c.sha===f.sha||P[f.path])){c.n=obParse(f.path,c.raw);next[f.path]=c;return}
       const r=await fetch(api+'/git/blobs/'+f.sha,{headers:Object.assign({Accept:'application/vnd.github.raw'},H)});if(!r.ok)throw r.status;
       const raw=await r.text();next[f.path]={sha:f.sha,raw,n:obParse(f.path,raw),t:Date.now()}}));
     for(const p in P)if(!next[p]&&cache[p]&&!P[p].del)next[p]=cache[p];  // queued new notes, not in the repo yet
@@ -732,7 +790,7 @@ function obSync(show){if(!OB.token||!OB.repo)return;if(obBusy)return obBusy;
     // the file decides status/date/parent; a field never written to the file yet keeps what this site had
     const merged=N.map(x=>{const o=old[x.id]||iv[x.title];if(o&&P[x.path])return o;const{up,st,dt,...n}=x,pc=(cache[x.path]||{}).n||{};
       const status=st!=null?st:pc.st!=null?0:o?o.status:0;
-      return Object.assign({},n,{links:n.links.map(t=>byT[t]).filter(l=>l&&l!==n.id),status,date:status===2?(dt||(o&&o.date)||iso(new Date())):'',prev:o?o.prev:undefined,u:o?o.u:undefined,
+      return Object.assign({},n,{links:n.links.map(t=>byT[t]).filter(l=>l&&l!==n.id),status,ck:n.ck||status===2,date:dt||(status===2&&o&&o.date)||'',prev:o?o.prev:undefined,u:o?o.u:undefined,
         parent:up?(byT[up]!==n.id&&byT[up])||'':pc.up?'':o?o.parent||'':''})});
     const keep=D.notes.filter(n=>!/^ob/.test(n.id)&&!(/^iv/.test(n.id)&&byT[n.title]));
     OB.cache=next;D.notes=[...keep,...merged];save();obMig();OB.at=Date.now();
@@ -839,11 +897,11 @@ function layout0(L){
   L.forEach(n=>{const k=(n.id.startsWith('ob')?'ob':'me')+'\u0001'+(n.tags[0]||'미분류');(g[k]=g[k]||[]).push(n)});
   const DS=Object.keys(g).map(key=>{const[grp,t]=key.split('\u0001'),a=g[key],inA=new Set(a.map(n=>n.id));
     // the district's main note (most connected, then longest) is placed first; linked notes follow it so related buildings stand together
-    const hub=a.reduce((m,n)=>deg(n)*1e5+len(n)>deg(m)*1e5+len(m)?n:m),ord=[hub],seen=new Set([hub.id]);
+    const sz=n=>n.fl0!=null?n.fl0:deg(n)*1e5+len(n),hub=a.reduce((m,n)=>sz(n)>sz(m)?n:m),ord=[hub],seen=new Set([hub.id]);
     for(let i=0;i<ord.length;i++){ADJ.get(ord[i].id).forEach(id=>{if(inA.has(id)&&!seen.has(id)){seen.add(id);ord.push(ids.get(id))}});
       if(i===ord.length-1&&ord.length<a.length){const r=a.filter(n=>!seen.has(n.id)).sort((p,q)=>len(q)-len(p))[0];seen.add(r.id);ord.push(r)}}
-    const S=ord.map(n=>{const l=len(n),h=hsh(n.id+':'+seed),hb=n===hub&&a.length>=3,cv=!hb&&deg(n)>=3,fp=hb?3:cv||l>=140?2:1,
-      fl=hb?14+Math.min(26,Math.floor(Math.sqrt(l)/1.5)):fp===2?3+Math.min(18,Math.floor(Math.sqrt(l)/2.2)):1+Math.min(6,Math.floor(Math.sqrt(l)/3)),
+    const S=ord.map(n=>{const l=len(n),h=hsh(n.id+':'+seed),P=n.fl0,hb=n===hub&&a.length>=3&&(P==null||P>=6),cv=!hb&&deg(n)>=3,fp=hb?3:cv||(P!=null?P>=8:l>=140)?2:1,
+      fl=P!=null?Math.min(40,P):hb?14+Math.min(26,Math.floor(Math.sqrt(l)/1.5)):fp===2?3+Math.min(18,Math.floor(Math.sqrt(l)/2.2)):1+Math.min(6,Math.floor(Math.sqrt(l)/3)),
       type=hb?(h%3?'tower':'dome'):cv?'civic':fp===2?(fl>=13?'glass':['apt','office','apt','brick'][h%4]):fl>=4?'slim':['house','house','shop','house','shop'][h%5];
       return{n,fp,fl,type,h,hub:hb}});
     return{grp,t,a,S}});
@@ -1570,12 +1628,12 @@ function snapZ(s){const L=ZL();return L.reduce((b,v)=>Math.abs(Math.log(v/s))<Ma
 function setZ(p,ns){ns=Math.max(.2,Math.min(8,ns));cam.x=p[0]-(p[0]-cam.x)*ns/cam.s;cam.y=p[1]-(p[1]-cam.y)*ns/cam.s;cam.s=ns}
 function snapCam(){const d=DPR();cam.x=Math.round(cam.x*d)/d;cam.y=Math.round(cam.y*d)/d}
 function zmB(dir){const cv=$('#cv');if(!cv||!cam)return;const r=cv.getBoundingClientRect(),L=ZL(),i=L.findIndex(v=>v>=cam.s-1e-6);setZ([r.width/2,r.height/2],L[Math.max(0,Math.min(L.length-1,i+(dir>0?(L[i]>cam.s+1e-6?0:1):-1)))]);snapCam();blit()}
-function fitCity(){const cv=$('#cv');if(!cv)return;const r=cv.getBoundingClientRect(),V=layout(list());if(V.empty){cam={x:0,y:0,s:1};return}const W=buildWorld(V);
+function fitCity(){const cv=$('#cv');if(!cv)return;const r=cv.getBoundingClientRect(),V=layout(cityL());if(V.empty){cam={x:0,y:0,s:1};return}const W=buildWorld(V);
   let a=1e9,b=-1e9,c=1e9,d=-1e9;V.towns.forEach(t=>[[t.x-1,t.y-1],[t.x+t.w+1,t.y-1],[t.x-1,t.y+t.h+1],[t.x+t.w+1,t.y+t.h+1]].forEach(([x,y])=>{const p=PJ(x,y);a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}));
   c-=Math.max(60,...V.BS.map(s=>(s.n.status===2?s.fl:Math.ceil(s.fl*.55)+3)*FH+60));
   const mob=innerWidth<=720,ch=$('.chrome'),dk=$('.dock'),P=[(ch?ch.getBoundingClientRect().bottom-r.top:118)+30,mob?10:20,(dk?r.bottom-dk.getBoundingClientRect().top:90)+60,mob?10:20],w=r.width-P[1]-P[3],h=r.height-P[0]-P[2],f=Math.min(4,w/(b-a),h/(d-c)),L=ZL(),fs=L.filter(v=>v<=f*1.08).pop()||L[0];
   cam={s:fs,x:P[3]+w/2-fs*((a+b)/2+W.OX),y:P[0]+h/2-fs*((c+d)/2+W.OY)};snapCam()}
-function blit(){const cv=$('#cv');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=DPR(),V=layout(list());
+function blit(){const cv=$('#cv');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=DPR(),V=layout(cityL());
   if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
   const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);
   if(V.empty){c.fillStyle='#4f7f33';c.fillRect(0,0,cv.width,cv.height);c.setTransform(dpr,0,0,dpr,0,0);c.font='14px '+FF;c.textAlign='center';c.fillStyle='#fff';c.fillText(q||tag?'조건에 맞는 노트가 없어요.':'노트가 없어요. 아래 + 새 노트로 첫 건물을 지어 보세요.',r.width/2,r.height/2);return}
@@ -1655,27 +1713,27 @@ function overlay(c,Wd,Ht,V,W){c.textBaseline='middle';c.textAlign='left';
     stem(c,Math.round(p[0]),Y+22,Math.round(p[1]));glass(c,X,Y,w,22,11);dot(c,X+11,Y+11,3.5,STC[s.n.status],s.n.status===1);c.fillStyle=GI;c.fillText(t,X+19,Y+11.5)});
   // district signs: tag, building count, completion bar; collapse to a count pin when crowded
   if(cam.s<2.2)V.DS.map(d=>[d,Math.min(...d.a.map(n=>dep(n)-(D.notes.some(x=>x.parent===n.id)?.5:0)))]).sort((a,b)=>a[1]-b[1]||a[0].t.localeCompare(b[0].t,'ko',{numeric:true})).forEach(([d])=>{const p=S2([...PJ((d.X0+d.X1)/2,d.Y0-.5)].map((v,i)=>v+(i?W.OY:W.OX)));
-    const pc=d.a.filter(n=>n.status===2).length/d.a.length,t=d.t==='미분류'?'미분류':'#'+d.t.split('/').pop(),sub=d.a.length+'동 · 완공 '+Math.round(pc*100)+'%';
+    const pc=d.a.filter(n=>n.status===2).length/d.a.length,t=d.t.replace(/\//g,' › '),sub=d.a.length+'개 노트 · '+d.a.reduce((s,n)=>s+(n.fl0||1),0)+'페이지';
     c.font='700 13px '+FF;const tw0=c.measureText(t).width;c.font='500 11px '+FF;const w=Math.max(tw0,c.measureText(sub).width)+36|0,X=Math.round(p[0]-w/2),Y=Math.round(p[1]-56),tc=TC(d.t==='미분류'?'':d.t);
     if(!free(X,Y,w,46)){const r=11,cx=Math.round(p[0]),cy=Math.round(p[1]-22);if(!free(cx-r,cy-r,r*2,r*2))return;used.push([cx-r,cy-r,cx+r,cy+r]);glass(c,cx-r,cy-r,r*2,r*2,r);c.beginPath();c.arc(cx,cy,r-2.5,0,7);c.strokeStyle=tc;c.lineWidth=2;c.stroke();c.font='700 11px '+FF;c.fillStyle=GI;c.textAlign='center';c.fillText(d.a.length,cx,cy+.5);c.textAlign='left';return}
     used.push([X-2,Y-2,X+w+4,Y+50]);stem(c,Math.round(p[0]),Y+44,Math.round(p[1]));glass(c,X,Y,w,44,12);dot(c,X+14,Y+13,4,tc);
     c.font='700 13px '+FF;c.fillStyle=GI;c.fillText(t,X+24,Y+13.5);c.font='500 11px '+FF;c.fillStyle=GS;c.fillText(sub,X+12,Y+29);
     c.beginPath();c.roundRect(X+12,Y+37,w-24,3,2);c.fillStyle='rgba(120,120,128,.25)';c.fill();if(pc>0){c.beginPath();c.roundRect(X+12,Y+37,Math.max(3,(w-24)*pc),3,2);c.fillStyle=pc>=1?STC[2]:STC[1];c.fill()}});
   // two towns: name banners
-  if(V.towns.length>1)V.towns.forEach(t=>{const p=S2([PJ(t.x+t.w/2,t.y-2)[0]+W.OX,PJ(t.x+t.w/2,t.y-2)[1]+W.OY]),s=t.grp==='ob'?'옵시디언 마을':'내 마을';c.font='700 12px '+FF;const w=c.measureText(s).width+20|0,X=Math.round(p[0]-w/2),Y=Math.round(p[1]-60);
-    if(!free(X,Y,w+14,24))return;used.push([X,Y,X+w+14,Y+24]);glass(c,X,Y,w+14,24,12);dot(c,X+12,Y+12,4,t.grp==='ob'?'#af52de':'#34c759');c.fillStyle=GI;c.fillText(s,X+22,Y+12.5)});
+  V.towns.forEach(t=>{const p=S2([PJ(t.x+t.w/2,t.y-2)[0]+W.OX,PJ(t.x+t.w/2,t.y-2)[1]+W.OY]),s=SEL.s||'모든 스토리지';c.font='700 12px '+FF;const w=c.measureText(s).width+20|0,X=Math.round(p[0]-w/2),Y=Math.round(p[1]-60);
+    if(!free(X,Y,w+14,24))return;used.push([X,Y,X+w+14,Y+24]);glass(c,X,Y,w+14,24,12);dot(c,X+12,Y+12,4,TC(s));c.fillStyle=GI;c.fillText(s,X+22,Y+12.5)});
   // time & place chip (lighting follows the real sun there)
   {const d=new Date(),e=SUN.el*180/Math.PI,s=(e<-4?'밤':e<8?'노을':'낮')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+((D.wx&&D.wx.place)||'안산');
     c.font='500 12px '+FF;const w=c.measureText(s).width+30|0,mob=innerWidth<=720,X=mob?8:14,rb=$('.rs'),Y=Math.round(rb?rb.getBoundingClientRect().top-$('#cv').getBoundingClientRect().top-34:Ht-152);glass(c,X,Y,w,26,13);dot(c,X+13,Y+13,3.5,e<-4?'#5e5ce6':e<8?'#ff9500':'#ffcc00',1);c.fillStyle=GI;c.fillText(s,X+22,Y+13.5)}
   hoverCard(c,Wd,Ht)}
 let hov=null;
-function hoverCard(c,Wd,Ht){if(!hov)return;const h=hits.find(x=>x.id===hov),n=D.notes.find(x=>x.id===hov);if(!h||!n)return;
-  const top=S2(h.s.top),col=TC(n.tags[0]),lk=n.links.length+back(n.id).length,t=n.title.length>16?n.title.slice(0,16)+'…':n.title;
+function hoverCard(c,Wd,Ht){if(!hov)return;const h=hits.find(x=>x.id===hov),n=CLM.get(hov);if(!h||!n)return;
+  const top=S2(h.s.top),col=TC(n.tags[0]),lk=n.fl0,t=n.title.length>16?n.title.slice(0,16)+'…':n.title;
   c.font='700 14px '+FF;const w=Math.max(220,c.measureText(t).width+40|0),H=112,X=Math.round(Math.max(8,Math.min(top[0]+16,Wd-w-12))),Y=Math.round(Math.max(120,Math.min(top[1]-H-34,Ht-H-100)));
   glass(c,X,Y,w,H,14);dot(c,X+16,Y+20,4,col);c.fillStyle=GI;c.fillText(t,X+28,Y+20.5);
-  c.font='500 12px '+FF;dot(c,X+16,Y+42,3.5,STC[n.status],1);c.fillStyle=GS;c.fillText(ST[n.status]+(n.date?'  '+n.date:''),X+26,Y+42.5);
+  c.font='500 12px '+FF;dot(c,X+16,Y+42,3.5,STC[n.status],1);c.fillStyle=GS;c.fillText(n.sub,X+26,Y+42.5);
   let cx=X+12;n.tags.slice(0,3).forEach(tg=>{const s='#'+tg.split('/').pop(),tw=c.measureText(s).width+16|0;if(cx+tw>X+w-12)return;c.beginPath();c.roundRect(cx,Y+56,tw,20,10);c.fillStyle='rgba(120,120,128,.16)';c.fill();c.fillStyle=GI;c.fillText(s,cx+8,Y+66.5);cx+=tw+4});
-  c.beginPath();c.roundRect(X+12,Y+92,w-76,4,2);c.fillStyle='rgba(120,120,128,.25)';c.fill();if(lk){c.beginPath();c.roundRect(X+12,Y+92,Math.max(4,(w-76)*Math.min(1,lk/8)),4,2);c.fillStyle='#007aff';c.fill()}c.fillStyle=GS;c.fillText('연결 '+lk,X+w-54,Y+94)}
+  c.beginPath();c.roundRect(X+12,Y+92,w-76,4,2);c.fillStyle='rgba(120,120,128,.25)';c.fill();if(lk){c.beginPath();c.roundRect(X+12,Y+92,Math.max(4,(w-76)*Math.min(1,lk/20)),4,2);c.fillStyle='#007aff';c.fill()}c.fillStyle=GS;c.fillText(lk+'층',X+w-54,Y+94)}
 function drawCity(){if(view==='city')blit()}
 function initCity(){
   const cv=$('#cv'),P=new Map();let drag=0,ld=0,pinch=0;
@@ -1697,10 +1755,11 @@ function initCity(){
 function reseed(){D.seed=Math.floor(Math.random()*1e9);save();cam=null;render()}
 function inPoly(p,x,y){let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r}return r}
 function hitAt(px,py){if(!cam)return null;const x=(px-cam.x)/cam.s,y=(py-cam.y)/cam.s;for(let i=hits.length-1;i>=0;i--)if(inPoly(hits[i].p,x,y))return hits[i].id;return null}
-function tapCity(px,py){const b=BLH.find(r=>px>=r[0]&&px<=r[2]&&py>=r[1]&&py<=r[3]);if(b){sel=b[4];calTab='plan';view='cal';cm=new Date(b[4]+'T00:00');cm.setDate(1);render();return}const id=hitAt(px,py);if(id)openNote(id)}
+function tapCity(px,py){const b=BLH.find(r=>px>=r[0]&&px<=r[2]&&py>=r[1]&&py<=r[3]);if(b){sel=b[4];calTab='plan';view='cal';cm=new Date(b[4]+'T00:00');cm.setDate(1);render();return}const id=hitAt(px,py);if(id)pickN(id.slice(3).split('\u0001'))}
 window.addEventListener('resize',()=>{if(view==='city')blit();if(view==='graph')gInit()});
 if(document.fonts)document.fonts.ready.then(()=>{if(view==='city')blit()});
 setInterval(tick,15000);
+{const v=localStorage.getItem('mininote-side');if(v==='1'||v==null&&innerWidth>720)document.body.classList.add('side')}
 render();
 loadWx();
 obSync();
