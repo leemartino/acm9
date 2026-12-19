@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612191217">
+<meta name="build" content="202612191230">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191217">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191230">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -276,7 +276,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612191217';
+const BUILD='202612191230';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -568,7 +568,7 @@ function openData(){
   <label for="ob-r">레포 (계정/이름)</label><input id="ob-r" name="username" autocomplete="username" autocapitalize="off" value="${esc(OB.repo||'leemartino/obsvault')}">
   <label for="ob-t">토큰</label><input id="ob-t" name="password" type="password" autocomplete="current-password" placeholder="${OB.token?'저장됨 · 바꾸려면 새로 입력':'github_pat_...'}">
   <label for="ob-f">옵시디언 폴더</label><input id="ob-f" value="${esc(OB.folder||'vault')}">
-  <label for="ob-c">큰 분류 이름</label><input id="ob-c" value="${esc(OB.cat||'12월면접')}">
+  <label for="ob-c">큰 분류 이름</label><input id="ob-c" value="${esc(OB.cat??'12월면접')}" placeholder="비우면 폴더 이름만 태그로 붙어요">
   <div class="row"><button class="btn p" type="submit">저장하고 동기화</button>${OB.token?'<button class="btn d" type="button" onclick="obOff()">연결 끊기</button>':''}</div></form><div class="hint" id="obmsg">${esc(OB.msg||'')}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
   <hr><b>애플 캘린더 직접 연결</b>
   <p class="hint">한 번만 해 두면 양방향으로 계속 맞춰져요. ① appleid.apple.com → 로그인 및 보안 → 앱 암호 → 새로 만들기 (이름: 미니노트)<br>② GitHub ${esc(syC().repo||'동기화 레포')} → Settings → Secrets and variables → Actions → New repository secret 두 개: <code>ICLOUD_USER</code> = Apple ID 이메일, <code>ICLOUD_APP_PASSWORD</code> = ①의 앱 암호<br>③ 레포의 Actions → apple-calendar → Run workflow 한 번. 이후 30분마다, 그리고 노트를 완료해 동기화될 때마다 자동으로 돌아요. 암호는 GitHub 비밀값에만 있고 이 사이트에는 저장되지 않아요.</p>
@@ -588,7 +588,8 @@ window.addEventListener('storage',e=>{if(e.key==='mininote'&&e.newValue){try{D=m
 // --- Obsidian vault sync (two-way, GitHub API). Config lives outside D so exports never carry the token.
 let OB={};try{OB=JSON.parse(localStorage.getItem('mininote-ob')||'{}')}catch(e){}
 const obStore=()=>{try{localStorage.setItem('mininote-ob',JSON.stringify(OB))}catch(e){}};
-function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');OB.cat=$('#ob-c').value.trim();
+function obSave(){const c0=OB.cat;OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.trim().replace(/^\/+|\/+$/g,'');OB.cat=$('#ob-c').value.trim();
+  if(OB.cat!==c0&&OB.cache)for(const p in OB.cache){const c=OB.cache[p];if(c.raw!=null)c.n=obParse(p,c.raw)}
   const t=$('#ob-t').value.trim();if(t)OB.token=t;if(!OB.token||!/^[\w.-]+\/[\w.-]+$/.test(OB.repo)){$('#obmsg').textContent='레포와 토큰을 확인해 주세요.';return}
   obStore();if(SY.off||!SY.token){SY={};syStore()}$('#obmsg').textContent='불러오는 중…';obSync(true);sySync()}
 // ---- cross-device sync: own notes live in <repo>/mininote.json; merge per note by edit time (n.u), deletions by tombstone (D.del)
