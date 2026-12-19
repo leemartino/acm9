@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612170047">
+<meta name="build" content="202612191217">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612170047">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191217">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -276,7 +276,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 노트</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612170047';
+const BUILD='202612191217';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -646,7 +646,7 @@ function obDiff(n,b){const ch={},top=obTop(n.path),T=id=>(D.notes.find(x=>x.id==
   if((n.status||0)!==(b.st||0))ch.status=n.status||0;
   if((n.status===2?n.date||'':'')!==(b.st===2?b.dt||'':''))ch.date=n.status===2?n.date||'':'';
   const pt=n.parent?T(n.parent)||'':'';if(pt!==(b.up||''))ch.parent=pt;
-  const have=new Set(D.notes.map(x=>x.title)),bl=b.links.filter(t=>have.has(t)),nl=n.links.map(T).filter(Boolean);
+  const have=new Set(D.notes.map(x=>x.title)),bl=b.links.filter(t=>have.has(t)&&t!==n.title),nl=n.links.map(T).filter(Boolean);
   const add=nl.filter(t=>!bl.includes(t)),rm=bl.filter(t=>!nl.includes(t));if(add.length)ch.add=add;if(rm.length)ch.rm=rm;
   return Object.keys(ch).length?ch:null}
 // apply changes ch onto file text raw → new text and path (a new title renames the file)
