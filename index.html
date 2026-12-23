@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612191513">
+<meta name="build" content="202612231430">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612191513">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612231430">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -142,6 +142,8 @@ td.t{font-weight:500;padding-left:calc(16px + var(--d,0) * 28px)}
 .seg{display:inline-flex;gap:2px;margin:0 0 12px;padding:2px;border-radius:9px;background:var(--fill)}
 .seg button{border:0;padding:6px 18px;background:transparent;border-radius:7px;font-weight:500;font-size:13px;cursor:pointer}
 .seg button.on{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);font-weight:600}
+a.btn{color:inherit;text-decoration:none}.oc{cursor:default}.oc .och{display:flex;gap:10px;align-items:flex-start}.oc .och b{flex:1;overflow-wrap:anywhere}.oc .ocd{color:var(--sub);font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.oc .ocd.hot{color:var(--red)}
+.oc p{margin:8px 0;font-size:13px;line-height:1.5}.oc dl{margin:0;font-size:12px;line-height:1.5}.oc dl div{display:flex;gap:10px}.oc dt{color:var(--sub);flex:0 0 28px}.oc dd{margin:0;overflow-wrap:anywhere;min-width:0}.oc .row{margin-top:10px}.oc .row>*{min-width:0}.oc .row .btn:not(.p){background:var(--fill);box-shadow:none}details.day summary{cursor:pointer;font-size:15px;font-weight:600}
 .evr small{display:block;color:var(--sub);font-size:12px}.evr em{color:var(--red);font-style:normal;font-weight:600}.day hr{margin:14px 0 6px}.day code{background:var(--fill);border-radius:5px;padding:1px 5px;font-size:12px}
 .hc.h0{fill:var(--he)}.hc.hf{fill:var(--hf)}.hc.hs{stroke:var(--acc);stroke-width:2}.hc.ht{stroke:var(--ink);stroke-width:1.5}.hm{fill:var(--sub)}
 #toast{position:fixed;left:50%;top:calc(10px + var(--sat));transform:translate(-50%,-160%);z-index:30;min-width:min(360px,94vw);max-width:94vw;background:var(--mat);-webkit-backdrop-filter:var(--matb);backdrop-filter:var(--matb);border-radius:18px;box-shadow:var(--sh2);padding:11px 16px;transition:transform .35s cubic-bezier(.2,.9,.25,1.1);cursor:pointer;font-size:13px}
@@ -297,7 +299,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 페이지</button><button class="sync pn" id="syb" onclick="syncNow()" aria-label="옵시디언과 동기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>동기화</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612191513';
+const BUILD='202612231430';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -430,8 +432,8 @@ function heat(Y,cnt){const P=15,LX=34,TY=18,j1=new Date(Y,0,1),off=(j1.getDay()+
   const dw=['월','','수','','금','','일'].map((t,i)=>t?`<text x="0" y="${TY+i*P+10}" class="hm">${t}</text>`:'').join('');
   return`<div class="hy"><div class="hyh"><b>${Y}</b><span>완료 ${tot}개</span></div><div class="hsc"><svg width="${LX+54*P}" height="${TY+7*P}" style="display:block;font:11px var(--tx)" onclick="const r=event.target.closest('.hc');if(r){sel=r.dataset.d;render()}">${m}${dw}${c}</svg></div></div>`}
 function cal(L){
-  const seg=`<div class="seg" role="tablist"><button role="tab" aria-selected="${calTab==='done'}" class="${calTab==='done'?'on':''}" onclick="calTab='done';render()">달성</button><button role="tab" aria-selected="${calTab==='plan'}" class="${calTab==='plan'?'on':''}" onclick="calTab='plan';render()">정해진 일정${evs().length?' '+evOn(iso(new Date())).length:''}</button></div>`;
-  if(calTab==='plan')return seg+plan();
+  const seg=`<div class="seg" role="tablist"><button role="tab" aria-selected="${calTab==='done'}" class="${calTab==='done'?'on':''}" onclick="calTab='done';render()">달성</button><button role="tab" aria-selected="${calTab==='plan'}" class="${calTab==='plan'?'on':''}" onclick="calTab='plan';render()">정해진 일정${evs().length?' '+evOn(iso(new Date())).length:''}</button><button role="tab" aria-selected="${calTab==='call'}" class="${calTab==='call'?'on':''}" onclick="calTab='call';render()">공모${ocOpen().some(c=>!ocV(c))?' '+ocOpen().filter(c=>!ocV(c)).length:''}</button></div>`;
+  if(calTab==='plan')return seg+plan();if(calTab==='call')return seg+calls();
   const cnt={};L.forEach(n=>{if(n.status===2&&n.date)cnt[n.date]=(cnt[n.date]||0)+1});const now=new Date().getFullYear(),y0=Math.min(now,...Object.keys(cnt).map(d=>+d.slice(0,4)));
   let h=seg+`<div class="win"><div class="tb">달성<span class="sp"></span><button onclick="icsOut()">.ics 내보내기</button></div><div class="heat">`;
   for(let Y=now;Y>=y0;Y--)h+=heat(Y,cnt);
@@ -443,21 +445,50 @@ function cal(L){
 // out: completed notes are published as mininote.ics in a secret gist; Apple Calendar subscribes to it and refreshes on its own.
 // in: a GitHub Action in the sync repo reads the published iCloud calendar every 30 min and commits apple-events.json; we read that file.
 let calTab='done';const EVK='mininote-ev';let EV={};try{EV=JSON.parse(localStorage.getItem(EVK)||'{}')}catch(e){}
-const evs=()=>EV.events||[],evD=e=>e.allDay?e.start:iso(new Date(e.start)),
+const evs=()=>(EV.events||[]).concat(ocEv()),evD=e=>e.allDay?e.start:iso(new Date(e.start)),
   evOn=s=>evs().filter(e=>e.allDay?e.start<=s&&s<e.end:evD(e)===s),
   evT=e=>e.allDay?'종일':new Date(e.start).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}),
   evC=e=>TC(e.cal||'일정'),evAt=e=>+new Date(e.allDay?e.start+'T00:00':e.start),evEnd=e=>+new Date(e.allDay?e.end+'T00:00':e.end);
-async function evSync(){const C=syC();if(!C.token||!C.repo)return;
-  try{const r=await fetch('https://api.github.com/repos/'+C.repo+'/contents/apple-events.json?t='+Date.now(),{headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
+const ghRaw=(C,f)=>fetch('https://api.github.com/repos/'+C.repo+'/contents/'+f+'?t='+Date.now(),{headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
+const evSync=()=>Promise.all([aeSync(),ocSync()]);
+async function aeSync(){const C=syC();if(!C.token||!C.repo)return;
+  try{const r=await ghRaw(C,'apple-events.json');
     if(r.status===404){EV={missing:1,at:Date.now()}}else if(r.ok){const j=await r.json();EV={events:Array.isArray(j.events)?j.events:[],at:Date.now()}}else return;
     try{localStorage.setItem(EVK,JSON.stringify(EV))}catch(e){}evTick();if(view==='cal'&&calTab==='plan')render();else if(view==='city')drawCity()}catch(e){}}
+// ---- open calls (공모): Claude collects them into open-calls.json in the sync repo; 참여/불참 is kept in D.oc and pushed with mininote.json,
+// where the repo's Action mails the announcement of every 'y' (.github/scripts/open_calls_mail.py)
+const OCK='mininote-oc';let OC={};try{OC=JSON.parse(localStorage.getItem(OCK)||'{}')}catch(e){}
+const ocs=()=>OC.calls||[],ocV=c=>((D.oc||{})[c.id]||{}).v||'',ocT=c=>+new Date(c.deadline),ocDay=c=>iso(new Date(c.deadline)),
+  ocLeft=c=>Math.round((new Date(ocDay(c)+'T00:00')-new Date(iso(new Date())+'T00:00'))/864e5),
+  ocOpen=()=>ocs().filter(c=>ocT(c)>=Date.now()).sort((a,b)=>ocT(a)-ocT(b)),ocUrl=u=>/^https?:\/\//.test(u||'')?u:'',
+  ocEv=()=>ocs().filter(c=>ocV(c)!=='n').map(c=>{const d=ocDay(c),e=new Date(d+'T00:00');e.setDate(e.getDate()+1);return{id:'oc'+c.id,title:'마감 · '+c.title,start:d,end:iso(e),allDay:true,cal:'공모',loc:c.org||''}});
+async function ocSync(){const C=syC();if(!C.token||!C.repo)return;
+  try{const r=await ghRaw(C,'open-calls.json');if(!r.ok)return;const j=await r.json();OC={calls:(Array.isArray(j.calls)?j.calls:[]).filter(c=>c.id&&c.title&&!isNaN(ocT(c))),checked:j.checked||''};
+    try{localStorage.setItem(OCK,JSON.stringify(OC))}catch(e){}ocTick();if(view==='cal')render();else if(view==='city')drawCity()}catch(e){}}
+function ocSet(id,v){D.oc=Object.assign({},D.oc,{[id]:{v,u:Date.now()}});save();render();
+  if(v==='y')toast('참여로 기록했어요',syC().token?'공고 내용을 곧 메일로 보내 드려요.':'동기화를 연결하면 공고를 메일로 보내 드려요.',4000,'call')}
+function ocTick(){const O=ocOpen().filter(c=>ocV(c)!=='n'),td=iso(new Date()),seen=NT.oc||[],nw=O.filter(c=>!ocV(c)&&!seen.includes(c.id));
+  if(nw.length)notify('새 공모 '+nw.length+'건',nw.slice(0,3).map(c=>c.title).join(' · ')+' · 참여할지 골라 주세요','call');
+  const due=NT.ocd===td?[]:O.filter(c=>[7,3,1,0].includes(ocLeft(c)));
+  if(due.length)notify('공모 마감이 다가와요',due.map(c=>(ocLeft(c)?'D-'+ocLeft(c):'오늘')+' '+c.title).join(' · '),'call');
+  if(nw.length||due.length){NT.oc=ocs().map(c=>c.id);if(due.length)NT.ocd=td;ntSave()}}
+function calls(){const now=Date.now(),A=ocOpen(),wait=A.filter(c=>!ocV(c)),yes=A.filter(c=>ocV(c)==='y'),old=[...A.filter(c=>ocV(c)==='n'),...ocs().filter(c=>ocT(c)<now).sort((a,b)=>ocT(b)-ocT(a))];
+  const card=c=>{const v=ocV(c),past=ocT(c)<now,n=ocLeft(c),u=ocUrl(c.url),ap=ocUrl(c.apply),L=(k,t)=>t?`<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`:'';
+    return`<article class="cd oc" style="--tc:${TC('공모')}"><div class="och"><b>${esc(c.title)}</b><span class="ocd${!past&&n<=7?' hot':''}">${past?'마감':n?'D-'+n:'오늘 마감'}</span></div>
+    <small>${esc([c.org,c.place].filter(Boolean).join(' · '))}</small><p>${esc(c.summary)}</p><dl>${L('마감',new Date(c.deadline).toLocaleString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'})+(c.printed?' (공고 표기: '+c.printed+')':''))}${L('자격',c.who)}${L('제출',c.what)}${L('지원',c.gives)}</dl>
+    <div class="row">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">공고 보기</a>`:''}${ap&&ap!==u?`<a class="btn" href="${esc(ap)}" target="_blank" rel="noopener">지원 페이지</a>`:''}${past?(v==='y'?'<span class="hint">참여한 공모</span>':''):`<button class="btn${v==='y'?' p':''}" aria-pressed="${v==='y'}" onclick="ocSet(${J(c.id)},'${v==='y'?'':'y'}')">${v==='y'?'✓ 참여':'참여'}</button><button class="btn" aria-pressed="${v==='n'}" onclick="ocSet(${J(c.id)},'${v==='n'?'':'n'}')">${v==='n'?'✓ 불참':'불참'}</button>`}</div></article>`};
+  const sec=(t,L,e)=>`<div class="win day"><b>${t} ${L.length}</b>${L.length?L.map(card).join(''):`<div class="hint">${e}</div>`}</div>`;
+  if(!OC.calls)return`<div class="win day"><b>공모</b><div class="hint">${syC().token?'공모 목록을 아직 불러오지 못했어요. 동기화를 눌러 주세요.':"'데이터 옮기기'에서 GitHub 동기화를 연결하면 공모 목록이 나와요."}</div></div>`;
+  return sec('참여할지 정해 주세요',wait,'새 공모가 없어요.')+sec('참여',yes,'참여를 누르면 공고 내용이 메일로 가고 여기에 모여요.')+
+    (old.length?`<details class="win day"><summary>지난 공모·불참 ${old.length}</summary>${old.map(card).join('')}</details>`:'')+
+    `<p class="hint" style="margin-top:10px">마감은 이 기기의 시간대로 바꿔 보여줘요.${OC.checked?' 마지막 확인 '+esc(OC.checked)+'.':''} 지원 전에 공고 원문을 꼭 확인해 주세요.</p>`}
 const sch=s=>list().filter(n=>!n.ck&&n.date===s);
 function plan(){const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),td=iso(new Date());
   let h=`<div class="win"><div class="tb"><button aria-label="이전 달" onclick="cm.setMonth(cm.getMonth()-1);render()">◀</button>${y}년 ${m+1}월<button aria-label="다음 달" onclick="cm.setMonth(cm.getMonth()+1);render()">▶</button><span class="sp"></span>${EV.at?'애플 캘린더 · '+new Date(EV.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):''}</div><div class="scroll"><div class="cal">`+
     ['일','월','화','수','목','금','토'].map(d=>`<div class="h">${d}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div></div>';
   for(let d=1;d<=days;d++){const s=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    h+=`<div class="${s===td?'td':''} ${s===sel?'sel':''}" onclick="sel='${s}';render()"><b>${d}</b>`+sch(s).map(n=>`<span class="ev" style="background:${TC(n.tags[0])}">/${esc(n.title)}</span>`).join('')+evOn(s).map(e=>`<span class="ev" style="background:${evC(e)}">${e.allDay?'':evT(e).replace(/^오[전후] /,'')+' '}${esc(e.title)}</span>`).join('')+'</div>'}
+    h+=`<div class="${s===td?'td':''} ${s===sel?'sel':''}" onclick="sel='${s}';render()"><b>${d}</b>`+sch(s).map(n=>`<span class="ev" style="--tc:${TC(n.tags[0])}">/${esc(n.title)}</span>`).join('')+evOn(s).map(e=>`<span class="ev" style="--tc:${evC(e)}">${e.allDay?'':evT(e).replace(/^오[전후] /,'')+' '}${esc(e.title)}</span>`).join('')+'</div>'}
   const now=Date.now(),up=evs().filter(e=>evEnd(e)>now&&evAt(e)<now+7*864e5).slice(0,12),row=e=>`<div class="cd evr" style="--tc:${evC(e)}"><b>${esc(e.title)}</b><small>${evD(e)} ${evT(e)}${e.loc?' · '+esc(e.loc):''}${evAt(e)<=now&&now<evEnd(e)?' · <em>진행 중</em>':''}</small></div>`,dl=evOn(sel),ps=sch(sel);
   h+='</div></div></div><div class="win day"><b>'+esc(sel)+'</b>'+ps.map(n=>`<div class="cd" style="--tc:${TC(n.tags[0])}" onclick="openNote('${n.id}')"><b>/${fd(n.date)} ${esc(n.title)}</b><small>${esc(lpath(loc(n)))}</small></div>`).join('')+(dl.length?dl.map(row).join(''):ps.length?'':'<div class="hint">이 날짜에 정해진 일정이 없어요.</div>')+
     '<hr><b>앞으로 7일</b>'+(up.length?up.map(row).join(''):'<div class="hint">다가오는 일정이 없어요.</div>')+
@@ -466,16 +497,17 @@ function plan(){const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).g
   return h}
 // alerts while 미니노트 is open (or installed on the Home Screen): morning digest, 10 minutes before, and at start
 const NTK='mininote-nt';let NT={};try{NT=JSON.parse(localStorage.getItem(NTK)||'{}')}catch(e){}
-function toast(t,b,ms){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el);el.onclick=()=>{el.className='';calTab='plan';view='cal';render()}}
+function toast(t,b,ms,tab){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el);el.onclick=()=>{el.className='';calTab=el._tab;view='cal';render()}}el._tab=tab||'plan';
   const it=`<div><b>${esc(t)}</b><span>${esc(b)}</span></div>`;el.innerHTML=el.className==='show'?(it+el.innerHTML).split('</div>').slice(0,3).join('</div>')+'</div>':it;el.className='show';clearTimeout(el._h);el._h=setTimeout(()=>el.className='',ms||9000)}
-async function notify(t,b){toast(t,b);if(!window.Notification||Notification.permission!=='granted')return;try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b,tag:t,icon:'icon-192.png'});else new Notification(t,{body:b})}catch(e){}}
+async function notify(t,b,tab){toast(t,b,0,tab);if(!window.Notification||Notification.permission!=='granted')return;try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)r.showNotification(t,{body:b,tag:t,icon:'icon-192.png'});else new Notification(t,{body:b})}catch(e){}}
 async function ntOn(){try{if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js');const p=await Notification.requestPermission();if(p==='granted')notify('알림이 켜졌어요','일정 10분 전과 시작할 때 알려 드려요.');else toast('알림이 꺼져 있어요','아이폰은 홈 화면에 추가한 미니노트에서만 알림을 켤 수 있어요.')}catch(e){}render()}
-function evTick(){if(!EV.events)return;const now=Date.now(),td=iso(new Date()),keep={day:NT.day};
+const ntSave=()=>{try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(e){}};
+function evTick(){ocTick();if(!EV.events)return;const now=Date.now(),td=iso(new Date()),keep={day:NT.day,oc:NT.oc,ocd:NT.ocd};
   if(NT.day!==td){keep.day=td;const L=evOn(td);if(L.length)notify('오늘 일정 '+L.length+'개',L.slice(0,3).map(e=>evT(e)+' '+e.title).join(' · '))}
   evs().forEach(e=>{if(e.allDay)return;const s=evAt(e),k=e.id;['p'+k,'s'+k].forEach(x=>{if(NT[x])keep[x]=1});
     if(s-now>0&&s-now<=10*6e4&&!keep['p'+k]){keep['p'+k]=1;notify('10분 뒤 · '+e.title,evT(e)+(e.loc?' · '+e.loc:''))}
     if(s<=now&&now-s<5*6e4&&!keep['s'+k]){keep['s'+k]=1;notify('지금 시작 · '+e.title,e.loc||evT(e))}});
-  NT=keep;try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(e){}}
+  NT=keep;ntSave()}
 function subBox(){const n=D.notes.filter(n=>n.status===2&&n.date).length;
   return`<div class="win day"><b>애플 캘린더에 달성 자동 등록</b><p class="hint">${syC().token?`완료한 노트 ${n}개가 GitHub 동기화와 함께 올라가고, 1~2분 안에 아이폰 캘린더의 '미니 노트 완료' 캘린더에 들어가요. (처음 한 번: '데이터 옮기기' → 애플 캘린더 직접 연결)`:"'데이터 옮기기'에서 GitHub 동기화를 먼저 연결해 주세요."}</p></div>`}
 // Apple Calendar: completed notes as all-day events in an .ics file (iPhone/iPad Safari opens it straight into "Add to Calendar")
@@ -653,10 +685,11 @@ function obSave(){OB.repo=$('#ob-r').value.trim();OB.folder=$('#ob-f').value.tri
 let SY={};try{SY=JSON.parse(localStorage.getItem('mininote-sync')||'{}')}catch(e){}
 const syStore=()=>{try{localStorage.setItem('mininote-sync',JSON.stringify(SY))}catch(e){}},SYF='mininote.json';
 const syC=()=>SY.off?{}:SY.token?SY:{repo:OB.repo,token:OB.token},syMsg=t=>{SY.msg=t;syStore();const m=$('#symsg');if(m)m.textContent=t};
-const syBody=()=>JSON.stringify({notes:D.notes.filter(n=>!/^ob/.test(n.id)),del:D.del||{},tagLib:D.tagLib||[],tdel:D.tdel||{},tadd:D.tadd||{},seed:D.seed,city:D.city,done:D.notes.filter(n=>n.status===2&&n.date).map(n=>({id:n.id,title:n.title,date:n.date,tags:n.tags}))});
+const syBody=()=>JSON.stringify({notes:D.notes.filter(n=>!/^ob/.test(n.id)),del:D.del||{},tagLib:D.tagLib||[],tdel:D.tdel||{},tadd:D.tadd||{},seed:D.seed,city:D.city,oc:D.oc||{},done:D.notes.filter(n=>n.status===2&&n.date).map(n=>({id:n.id,title:n.title,date:n.date,tags:n.tags}))});
 function syMerge(r){const del=Object.assign({},r.del||{},D.del||{});for(const k in r.del||{})del[k]=Math.max(del[k],r.del[k]);
   const by=new Map();[...(r.notes||[]),...D.notes.filter(n=>n.u||!/^a[123]$/.test(n.id))].forEach(n=>{const o=by.get(n.id);if(!o||(n.u||0)>(o.u||0))by.set(n.id,n)});
   D.notes=[...by.values()].filter(n=>!(del[n.id]>=(n.u||0)));D.del=del;for(const k of['tdel','tadd']){const m=Object.assign({},r[k]||{},D[k]||{});for(const t in r[k]||{})m[t]=Math.max(m[t],r[k][t]);D[k]=m}D.tagLib=[...new Set([...(D.tagLib||[]),...(r.tagLib||[])])].filter(tagLive);
+  {const m=Object.assign({},r.oc||{}),l=D.oc||{};for(const k in l)if(!m[k]||l[k].u>m[k].u)m[k]=l[k];D.oc=m}
   if(r.seed!=null&&D.seed==null)D.seed=r.seed;if(r.city!=null&&D.city==null)D.city=r.city;D=mig(D)}
 const b64e=t=>{let s='';new TextEncoder().encode(t).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 let syT=0,syBusy=null;
@@ -665,7 +698,7 @@ async function sySync(){const C=syC();if(!C.token||!C.repo)return;if(syBusy)retu
   syBusy=ghRun(async()=>{const H={Authorization:'Bearer '+C.token,'X-GitHub-Api-Version':'2022-11-28'},url='https://api.github.com/repos/'+C.repo+'/contents/'+SYF;
   try{for(let k=0;k<2;k++){
       const g=await fetch(url+'?t='+Date.now(),{headers:H,cache:'no-store'});let sha;
-      if(g.ok){const j=await g.json();sha=j.sha;if(sha!==SY.sha){const before=JSON.stringify(D.notes);syMerge(JSON.parse(b64d(j.content)));if(JSON.stringify(D.notes)!==before){try{localStorage.setItem('mininote',JSON.stringify(D))}catch(e){}render()}}}
+      if(g.ok){const j=await g.json();sha=j.sha;if(sha!==SY.sha){const st=()=>JSON.stringify([D.notes,D.oc||{}]),before=st();syMerge(JSON.parse(b64d(j.content)));if(st()!==before){try{localStorage.setItem('mininote',JSON.stringify(D))}catch(e){}render()}}}
       else if(g.status!==404)throw g.status;
       const body=syBody();if(sha&&body===SY.last){SY.sha=sha;break}
       const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'미니노트 동기화',content:b64e(body),...(sha?{sha}:{})})});
