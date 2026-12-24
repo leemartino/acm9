@@ -1,4 +1,4 @@
-// 미니노트 중간(4×2) 위젯. Scriptable(무료)에 붙여 넣어 써요. 토큰은 아이폰 키체인에만 저장되고 이 파일에는 없어요.
+// 미니노트 위젯: 4×4(large)와 4×2(medium), 크기에 따라 배치가 바뀌어요. Scriptable(무료)에 붙여 넣어 써요. 토큰은 아이폰 키체인에만 저장되고 이 파일에는 없어요.
 // 위젯을 누르면: Scriptable이 어느 뷰인지 저장소의 widget 브랜치에 적고 → 홈 화면의 미니노트를 열면 → 미니노트가 그 뷰로 가요.
 // (iOS가 webapp:// 주소의 경로를 무시해서, 주소만으로는 뷰를 전할 수 없어요.)
 const SITE = 'leemartino.github.io/acm9/', K = 'mininote.widget', FLAG = 'widget-open.json';
@@ -84,48 +84,73 @@ function model(d, now) {
 
 // ---- drawing
 const dy = (l, d) => Color.dynamic(new Color(l), new Color(d));
-const C = { bg: dy('#ffffff', '#1c1c1e'), ink: dy('#1d1d1f', '#f5f5f7'), sub: dy('#6e6e73', '#a1a1a6'), box: dy('#f2f2f7', '#2c2c2e'), A: dy('#0067d6', '#0a84ff'), B: dy('#9a3fc9', '#bf5af2'), off: dy('#6e6e73', '#7c7c80'), red: dy('#d70015', '#ff6961'), grn: dy('#1e7b34', '#30d158') };
-const EC = { ev: C.grn, plan: C.A };
+const C = { bg: dy('#ffffff', '#1c1c1e'), ink: dy('#1d1d1f', '#f5f5f7'), sub: dy('#6e6e73', '#a1a1a6'), box: dy('#efeff4', '#323235'), red: dy('#c9001a', '#ff8078'), redBox: dy('#ffe6e8', '#4a2224') };
+const EC = { ev: dy('#28a745', '#30d158'), plan: dy('#0a6cff', '#409cff') }, WH = Color.white(), W7 = new Color('#ffffff', 0.78);
+// the work panel takes the colour of the day: A blue, B purple, 휴무 grey, nothing yet navy
+const HERO = { A: ['#1477ff', '#0050d0'], B: ['#9a4bf0', '#6a24c4'], off: ['#6b7480', '#4a525c'], '': ['#2c3a5c', '#182238'] };
 function tx(s, t, size, color, w) { const x = s.addText(String(t)); x.font = w === 'b' ? Font.boldSystemFont(size) : w === 'm' ? Font.mediumSystemFont(size) : Font.systemFont(size); x.textColor = color; x.lineLimit = 1; return x }
 const link = (s, v) => { const u = URLScheme.forRunningScript(); s.url = u + (u.includes('?') ? '&' : '?') + 'open=' + v };
-// 위젯 편집의 Parameter: '일정' or '공모' shows only that list on the right, anything else shows both
-function draw(M, d, now, only) {
-  const W = new ListWidget(); W.backgroundColor = C.bg; W.setPadding(12, 12, 12, 12); W.refreshAfterDate = new Date(+now + 15 * 6e4); link(W, 'plan');
-  // Scriptable gives no widget size, so the width comes from the screen (Apple's medium widget sizes, less the padding)
-  const z = Device.screenSize(), short = z.height < 812, width = z.width >= 428 ? 340 : z.width >= 414 ? 336 : z.width >= 390 ? 314 : z.width >= 375 ? (short ? 297 : 305) : 268;
-  const H = short ? 122 : 130, lw = 126, rw = width - lw - 12, k = M.work, one = only === '일정' || only === '공모';
-  const main = W.addStack(); main.topAlignContent();
-
-  const l = main.addStack(); l.layoutVertically(); l.size = new Size(lw, H);
-  const a = l.addStack(); link(a, 'work'); a.layoutVertically(); a.size = new Size(lw, H - 42);
-  tx(a, `오늘 근무 · ${now.getMonth() + 1}/${now.getDate()} ${WD[now.getDay()]}`, 11, C.sub, 'm'); a.addSpacer(1);
-  tx(a, k.t, 19, C[k.k] || C.ink, 'b');
-  if (k.a) tx(a, k.a + ' – ' + k.b, 14, C.ink, 'b');
-  if (k.s) { const x = tx(a, k.s, 10, C.sub); x.lineLimit = 2; x.minimumScaleFactor = 0.8 }
-  a.addSpacer(); l.addSpacer(6);
-  const b = l.addStack(); link(b, 'in'); b.centerAlignContent(); b.size = new Size(lw, 36); b.cornerRadius = 12; b.backgroundColor = M.in ? C.box : C.A;
-  b.addSpacer(); tx(b, M.in ? '✓ 출근 ' + M.in : '출근', 15, M.in ? C.sub : Color.white(), 'b'); b.addSpacer();
-  main.addSpacer(12);
-
-  const right = main.addStack(); right.layoutVertically(); right.size = new Size(rw, H);
-  const n = one ? (short ? 6 : 7) : short ? 2 : 3;
-  const list = (v, title, rows, none) => {
-    const s = right.addStack(); link(s, v); s.layoutVertically(); s.size = new Size(rw, 14 + n * 16); tx(s, title, 11, C.sub, 'b');
-    if (!rows.length) tx(s, none, 12, C.sub);
-    rows.forEach(([tag, c, t]) => { const h = s.addStack(); h.centerAlignContent(); h.size = new Size(rw, 16); const g = h.addStack(); g.size = new Size(36, 16); g.centerAlignContent(); tx(g, tag, 11, c, 'b').minimumScaleFactor = 0.7; g.addSpacer(); tx(h, t, 12, C.ink); h.addSpacer() });
-    s.addSpacer();
+function draw(M, d, now, big) {
+  // Scriptable gives no widget size, so it comes from the screen (Apple's widget widths)
+  const z = Device.screenSize(), short = z.height < 812, full = z.width >= 428 ? 364 : z.width >= 414 ? 360 : z.width >= 390 ? 338 : z.width >= 375 ? (short ? 321 : 329) : 292, k = M.work;
+  const W = new ListWidget(), side = 136, top = short ? 106 : 118, inner = big ? full - 32 : side - 26;
+  W.setPadding(0, 0, 0, 0); W.refreshAfterDate = new Date(+now + 15 * 6e4); link(W, 'plan');
+  // the panel is a hard stop in the background, so it reaches the edges whatever the exact widget size is
+  const g = new LinearGradient(), f = big ? top / (short ? 324 : 350) : side / full, [c1, c2] = HERO[k.k].map(x => new Color(x));
+  g.colors = [c1, c2, C.bg, C.bg]; g.locations = [0, f, f, 1]; g.startPoint = new Point(0, 0); g.endPoint = big ? new Point(0, 1) : new Point(1, 0); W.backgroundGradient = g;
+  const num = (s, t, size) => { const x = tx(s, t, size, WH); x.font = Font.boldRoundedSystemFont(size); x.minimumScaleFactor = 0.7; return x };
+  const button = (at, h) => {
+    const b = at.addStack(); link(b, 'in'); b.centerAlignContent(); b.size = new Size(inner, h); b.cornerRadius = h / 2; b.backgroundColor = new Color('#ffffff', M.in ? 0.1 : 0.3); if (!M.in) { b.borderWidth = 1.5; b.borderColor = new Color('#ffffff', 0.65) }
+    b.addSpacer(); tx(b, M.in ? '✓ ' + M.in + ' 출근' : '출근', 15, M.in ? W7 : WH, 'b'); b.addSpacer();
   };
-  const when = e => { const x = new Date(e.a), s = iso(x); return e.a <= +now && e.all || s === M.td ? (e.all ? '오늘' : hm(x)) : e.a <= +now ? '진행' : x.getMonth() + 1 + '/' + x.getDate() };
-  const old = d.err ? ' · ' + d.err + ' ' + hm(new Date(d.at)) : '';
-  if (only !== '공모') list('plan', '일정' + old, M.up.slice(0, n).map(e => [when(e), EC[e.c], e.title]), '다가오는 일정이 없어요');
-  if (!one) right.addSpacer(6);
-  if (only !== '일정') list('call', '마감 임박 공모' + (one ? old : ''), M.calls.slice(0, n).map(c => [c.n ? 'D-' + c.n : '오늘', c.n <= 7 ? C.red : C.sub, (c.y ? '✓ ' : '') + c.title]), '접수 중인 공모가 없어요');
+  const day = `${now.getMonth() + 1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일`, time = k.a && k.a + ' – ' + k.b;
+
+  // lists: share the rows, 일정 first up to its part, the rest goes to 공모
+  const rows = big ? (short ? 6 : 7) : short ? 4 : 5, np = Math.min(Math.max(M.up.length, 1), Math.max(big ? 3 : 2, rows - Math.max(M.calls.length, 1)));
+  const when = e => { const x = new Date(e.a), s = iso(x); return e.a <= +now && e.all || s === M.td ? (e.all ? '오늘' : hm(x)) : e.a <= +now ? '진행 중' : x.getMonth() + 1 + '/' + x.getDate() + ' ' + WD[x.getDay()] };
+  const lists = (at, w) => {
+    const rh = big ? 22 : 18, size = big ? 14 : 12;
+    const list = (v, head, items, none, row) => {
+      const s = at.addStack(); link(s, v); s.layoutVertically(); s.size = new Size(w, (big ? 20 : 16) + Math.max(items.length, 1) * rh); tx(s, head, big ? 12 : 11, C.sub, 'b'); s.addSpacer(big ? 5 : 2);
+      if (!items.length) tx(s, none, size, C.sub);
+      items.forEach(x => { const h = s.addStack(); h.centerAlignContent(); h.size = new Size(w, rh); row(h, x) });
+    };
+    list('plan', '일정' + (d.err ? ' · ' + d.err + ' ' + hm(new Date(d.at)) : ''), M.up.slice(0, np), '다가오는 일정이 없어요', (h, e) => {
+      const b = h.addStack(); b.size = new Size(3, size); b.cornerRadius = 1.5; b.backgroundColor = EC[e.c]; b.addSpacer(); h.addSpacer(7);
+      tx(h, e.title, size, C.ink, 'm'); h.addSpacer(); h.addSpacer(6); tx(h, when(e), size - 2, C.sub, 'm');
+    });
+    at.addSpacer(big ? 10 : 6);
+    list('call', '마감 임박 공모', M.calls.slice(0, rows - np), '접수 중인 공모가 없어요', (h, c) => {
+      tx(h, (c.y ? '✓ ' : '') + c.title, size, C.ink, 'm'); h.addSpacer(); h.addSpacer(6); const hot = c.n <= 7;
+      const b = h.addStack(); b.centerAlignContent(); b.size = new Size(big ? 42 : 34, big ? 18 : 14); b.cornerRadius = big ? 9 : 7; b.backgroundColor = hot ? C.redBox : C.box; b.addSpacer(); tx(b, c.n ? 'D-' + c.n : '오늘', big ? 11 : 9, hot ? C.red : C.sub, 'b'); b.addSpacer();
+    });
+  };
+
+  if (big) {
+    const p = W.addStack(); link(p, 'work'); p.layoutVertically(); p.setPadding(14, 16, 0, 16); p.size = new Size(full, top);
+    const a = p.addStack(); a.bottomAlignContent(); a.size = new Size(inner, 48);
+    const l = a.addStack(); l.layoutVertically(); tx(l, day, 12, W7, 'm'); l.addSpacer(1); tx(l, k.t, 26, WH, 'b'); a.addSpacer();
+    const r = a.addStack(); r.layoutVertically();
+    const line = add => { const h = r.addStack(); h.size = new Size(170, 0); h.addSpacer(); add(h) };
+    if (time) line(h => num(h, time, 21));
+    if (k.s) k.s.split('\n').forEach(t => line(h => { tx(h, t, 11, W7, 'm').minimumScaleFactor = 0.8 }));
+    p.addSpacer(short ? 4 : 8); button(p, 34); p.addSpacer();
+    const q = W.addStack(); q.layoutVertically(); q.setPadding(12, 16, 0, 16); lists(q, inner); W.addSpacer();
+  } else {
+    W.addSpacer(); const m = W.addStack(); m.topAlignContent();
+    const H = short ? 124 : 134, p = m.addStack(); link(p, 'work'); p.layoutVertically(); p.setPadding(0, 14, 0, 12); p.size = new Size(side, H);
+    tx(p, day, 11, W7, 'm'); p.addSpacer(2); tx(p, k.t, 24, WH, 'b');
+    if (time) num(p, time, 15);
+    if (k.s) { p.addSpacer(1); const x = tx(p, k.s, 10, W7, 'm'); x.lineLimit = 2; x.minimumScaleFactor = 0.8 }
+    p.addSpacer(); button(p, 32);
+    const q = m.addStack(); q.layoutVertically(); q.setPadding(0, 14, 0, 14); q.size = new Size(full - side, H); lists(q, full - side - 28); W.addSpacer();
+  }
   return W;
 }
 function note(t) { const W = new ListWidget(); W.backgroundColor = C.bg; W.url = URLScheme.forRunningScript(); tx(W, '미니노트', 16, C.ink, 'b'); W.addSpacer(6); const x = tx(W, t, 13, C.sub); x.lineLimit = 4; return W }
-async function widget() {
+async function widget(big) {
   if (!conf()) return note('위젯을 눌러 연결 정보를 넣어 주세요.');
-  try { const d = await load(), now = new Date(); return draw(model(d, now), d, now, (args.widgetParameter || '').trim()) } catch (e) { return note('불러오지 못했어요. ' + (e.message || e)) }
+  try { const d = await load(), now = new Date(); return draw(model(d, now), d, now, big) } catch (e) { return note('불러오지 못했어요. ' + (e.message || e)) }
 }
 
 // ---- in the app: a tap on the widget, or the setup menu
@@ -142,24 +167,25 @@ async function go(v) {
 async function say(title, message) { const a = new Alert(); a.title = title; a.message = message; a.addAction('확인'); await a.present() }
 async function menu() {
   const a = new Alert(); a.title = '미니노트 위젯'; a.message = conf() ? '연결돼 있어요.' : "미니노트의 '아이폰 위젯'에서 연결 정보를 복사한 뒤 첫 번째를 눌러 주세요.";
-  ['복사한 연결 정보 넣기', '미리보기', '열기 시험 (근무일지)', '여는 방식 바꾸기'].forEach(t => a.addAction(t)); a.addCancelAction('닫기');
+  ['복사한 연결 정보 넣기', '미리보기 4×4', '미리보기 4×2', '열기 시험 (근무일지)', '여는 방식 바꾸기'].forEach(t => a.addAction(t)); a.addCancelAction('닫기');
   const i = await a.presentSheet();
   if (i === 0) {
     let c; try { c = JSON.parse(Pasteboard.paste()) } catch (e) {}
     if (!c || !c.token || !/^[\w.-]+\/[\w.-]+$/.test(c.repo || '')) return say('연결 정보를 찾지 못했어요', "미니노트에서 '연결 정보 복사'를 누른 뒤 다시 해 주세요.");
     Keychain.set(K, JSON.stringify({ repo: c.repo, token: c.token })); Pasteboard.copy('');
     try { await gh('mininote.json?t=' + Date.now()); await flag('work') } catch (e) { return say('연결을 확인해 주세요', e.message) }
-    return say('연결됐어요', '홈 화면에 Scriptable 중간(4×2) 위젯을 추가하고 이 스크립트를 골라 주세요.');
+    return say('연결됐어요', '홈 화면에 Scriptable 위젯을 큰 크기(4×4)나 중간 크기(4×2)로 추가하고 이 스크립트를 골라 주세요.');
   }
-  if (i === 1) return (await widget()).presentMedium();
-  if (i === 2) return go('work');
-  if (i === 3) {
+  if (i === 1) return (await widget(true)).presentLarge();
+  if (i === 2) return (await widget()).presentMedium();
+  if (i === 3) return go('work');
+  if (i === 4) {
     const b = new Alert(); b.title = '여는 방식'; b.message = "'바로 열기'가 안 되면 '단축어로 열기'를 골라 주세요. '미니노트'라는 단축어에 'URL 열기' 동작으로 " + OPENERS.webapp + ' 를 넣어 두면 돼요.';
     ['바로 열기', '단축어로 열기', 'Safari로 열기'].forEach(t => b.addAction(t)); b.addCancelAction('취소');
     const j = await b.presentSheet(); if (j >= 0) Keychain.set(K + '.mode', Object.keys(OPENERS)[j]);
   }
 }
-if (config.runsInWidget) Script.setWidget(await widget());
+if (config.runsInWidget) Script.setWidget(await widget(config.widgetFamily === 'large'));
 else if (args.queryParameters.open) await go(args.queryParameters.open);
 else await menu();
 Script.complete();

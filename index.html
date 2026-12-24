@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612242100">
+<meta name="build" content="202612242200">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612242100">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612242200">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -291,7 +291,7 @@ body.side #side{transform:none;visibility:visible}
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 페이지</button><button class="sync pn" id="syb" onclick="syncNow()" aria-label="옵시디언과 동기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>동기화</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612242100';
+const BUILD='202612242200';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -791,7 +791,7 @@ function openData(){
   <label for="ob-f">옵시디언 폴더</label><input id="ob-f" value="${esc(OB.folder||'vault')}">
   <div class="row"><button class="btn p" type="submit">저장하고 동기화</button>${OB.token?'<button class="btn d" type="button" onclick="obOff()">연결 끊기</button>':''}</div></form><div class="hint" id="obmsg">${esc(OB.msg||'')}</div><div class="hint" id="symsg">${esc(SY.msg||'')}</div>
   <hr><b>아이폰 위젯</b>
-  <p class="hint">① 무료 앱 <a href="https://apps.apple.com/kr/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a>을 설치하고, '위젯 코드 복사'를 누른 뒤 Scriptable의 +에 붙여 넣어요. 이름은 '미니노트'로 해 주세요.<br>② '연결 정보 복사'를 누르고 바로 Scriptable에서 그 스크립트를 실행해 '복사한 연결 정보 넣기'를 눌러요. 연결 정보에는 토큰이 들어 있으니 다른 곳에 붙여 넣지 마세요.<br>③ 홈 화면에 Scriptable 중간(4×2) 위젯을 추가하고, 위젯을 길게 눌러 '위젯 편집'에서 이 스크립트를 골라요. 오른쪽에는 일정과 공모가 함께 나와요. 하나만 보려면 같은 화면의 Parameter 칸에 '일정' 또는 '공모'를 적어요.</p>
+  <p class="hint">① 무료 앱 <a href="https://apps.apple.com/kr/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a>을 설치하고, '위젯 코드 복사'를 누른 뒤 Scriptable의 +에 붙여 넣어요. 이름은 '미니노트'로 해 주세요.<br>② '연결 정보 복사'를 누르고 바로 Scriptable에서 그 스크립트를 실행해 '복사한 연결 정보 넣기'를 눌러요. 연결 정보에는 토큰이 들어 있으니 다른 곳에 붙여 넣지 마세요.<br>③ 홈 화면에 Scriptable 위젯을 큰 크기(4×4)나 중간 크기(4×2)로 추가하고, 위젯을 길게 눌러 '위젯 편집'에서 이 스크립트를 골라요. 크기에 맞춰 배치가 바뀌어요.</p>
   <div class="row"><button class="btn" type="button" onclick="wgCopy()">위젯 코드 복사</button><button class="btn" type="button" onclick="wgConf()">연결 정보 복사</button></div><div class="hint" id="wgmsg" role="status"></div>
   <hr><b>애플 캘린더 직접 연결</b>
   <p class="hint">한 번만 해 두면 양방향으로 계속 맞춰져요. ① appleid.apple.com → 로그인 및 보안 → 앱 암호 → 새로 만들기 (이름: 미니노트)<br>② GitHub ${esc(syC().repo||'동기화 레포')} → Settings → Secrets and variables → Actions → New repository secret 두 개: <code>ICLOUD_USER</code> = Apple ID 이메일, <code>ICLOUD_APP_PASSWORD</code> = ①의 앱 암호<br>③ 레포의 Actions → apple-calendar → Run workflow 한 번. 이후 30분마다, 그리고 노트를 완료해 동기화될 때마다 자동으로 돌아요. 암호는 GitHub 비밀값에만 있고 이 사이트에는 저장되지 않아요.</p>
