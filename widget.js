@@ -2,16 +2,16 @@
 // 위젯을 누르면: Scriptable이 어느 뷰인지 저장소의 widget 브랜치에 적고 → 홈 화면의 미니노트를 열면 → 미니노트가 그 뷰로 가요.
 // (iOS가 webapp:// 주소의 경로를 무시해서, 주소만으로는 뷰를 전할 수 없어요.)
 const SITE = 'leemartino.github.io/acm9/', K = 'mininote.widget', FLAG = 'widget-open.json';
-const VIEWS = { work: '근무일지', plan: '정해진 일정', call: '공모' };
+const VIEWS = ['work', 'plan', 'call'];
 const OPENERS = { webapp: 'webapp://' + SITE, shortcut: 'shortcuts://run-shortcut?name=' + encodeURIComponent('미니노트'), safari: 'https://' + SITE };
 const kc = k => Keychain.contains(K + k) ? Keychain.get(K + k) : '';
 const conf = () => { try { return JSON.parse(kc('')) } catch (e) { return null } };
 
 // ---- GitHub
-async function gh(path, body) {
+async function gh(path, body, meta) {
   const C = conf(); if (!C) throw new Error('연결 정보가 없어요');
   const r = new Request('https://api.github.com/repos/' + C.repo + '/contents/' + path);
-  r.headers = { Authorization: 'Bearer ' + C.token, Accept: 'application/vnd.github.' + (body ? '' : 'raw+') + 'json', 'X-GitHub-Api-Version': '2022-11-28' };
+  r.headers = { Authorization: 'Bearer ' + C.token, Accept: 'application/vnd.github.' + (body || meta ? '' : 'raw+') + 'json', 'X-GitHub-Api-Version': '2022-11-28' };
   r.timeoutInterval = body ? 5 : 15;
   if (body) { r.method = 'PUT'; r.body = JSON.stringify(body) }
   const t = await r.loadString(), s = r.response.statusCode;
@@ -30,12 +30,35 @@ async function flag(v) {
   }
 }
 
+// ---- 출근: same rules as wkIn/wkPut in index.html, written straight into mininote.json so it counts even if 미니노트 is not opened.
+// The app merges wk by `u`, and the repo's Action then updates Apple Calendar.
+const SHIFT = { A: '18:00', B: '20:00' }, parse = w => w && w.t !== '휴일' ? /^([AB])근무 (\d\d:\d\d)–(\d\d:\d\d)(?: · (.*))?/.exec(w.n) : null;
+function punch(m, now) {
+  const td = iso(now), t = hm(now), min = now.getHours() * 60 + now.getMinutes(), wk = m.wk = m.wk || {}, L = m.work = m.work || [], e = wk[td] || {}, w = L.find(x => x.d === td), on = parse(w), u = +now;
+  if (on && e.in) return { title: '이미 출근을 찍었어요', msg: e.in + ' 출근 · 퇴근 ' + on[3] + ' (자동)' };
+  if (!on && min >= 780) return { title: '13시가 지나 휴무로 기록돼요', msg: '출근했다면 근무일지의 근무 수정에서 등록해 주세요.' };
+  const s = on ? on[1] : min < 600 ? 'A' : 'B', n = on ? w.n.replace(on[2], t) : s + '근무 ' + t + '–' + SHIFT[s];
+  // working on a day that was given back for overtime: that overtime goes back to '보상 미정'
+  for (const k in wk) if (SHIFT[wk[k].s] && wk[k].ot && wk[k].cp === 'off' && wk[k].cd === td) wk[k] = { ...wk[k], cd: '', u };
+  wk[td] = { ...e, s, in: t, u };
+  m.work = L.filter(x => x.d !== td).concat({ d: td, t: '근무', n }).sort((a, b) => a.d < b.d ? -1 : 1);
+  return { save: true, title: s + '근무 출근 ' + t, msg: '퇴근은 ' + (on ? on[3] : SHIFT[s]) + '로 자동 기록돼요.' };
+}
+async function checkIn() {
+  const now = new Date(); // the moment of the tap, also when a write has to be retried
+  for (let i = 0; ; i++) {
+    const f = await gh('mininote.json?t=' + Date.now(), null, true), m = JSON.parse(Data.fromBase64String(f.content.replace(/\s/g, '')).toRawString()), r = punch(m, now);
+    if (!r.save) return r;
+    try { await gh('mininote.json', { message: '위젯 출근', content: Data.fromString(JSON.stringify(m)).toBase64String(), sha: f.sha }); return r } catch (e) { if (i >= 2 || e.status !== 409 && e.status !== 422) throw e }
+  }
+}
+
 // ---- data: only what the widget draws is kept on the phone (no salary)
 async function load() {
   const fm = FileManager.local(), p = fm.joinPath(fm.documentsDirectory(), 'mininote-widget.json');
   try {
     const t = '?t=' + Date.now(), [m, e, o] = await Promise.all(['mininote.json', 'apple-events.json', 'open-calls.json'].map(f => gh(f + t)));
-    const d = { at: Date.now(), st: (m.ws || {}).st || '', work: m.work || [], plan: m.plan || [], ev: e.events || [], calls: (o.calls || []).map(c => ({ title: c.title, opens: c.opens, deadline: c.deadline, v: ((m.oc || {})[c.id] || {}).v || '' })) };
+    const d = { at: Date.now(), st: (m.ws || {}).st || '', work: m.work || [], wk: m.wk || {}, plan: m.plan || [], ev: e.events || [], calls: (o.calls || []).map(c => ({ title: c.title, opens: c.opens, deadline: c.deadline, v: ((m.oc || {})[c.id] || {}).v || '' })) };
     fm.writeString(p, JSON.stringify(d)); return d;
   } catch (e) {
     if (!fm.fileExists(p)) throw e;
@@ -45,7 +68,7 @@ async function load() {
 const p2 = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), day0 = s => new Date(s + 'T00:00'),
   hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes()), WD = '일월화수목금토', left = (s, td) => Math.round((day0(s) - day0(td)) / 864e5);
 function model(d, now) {
-  const td = iso(now), w = d.work.find(x => x.d === td), m = w && w.t !== '휴일' && /^([AB])근무 (\d\d:\d\d)–(\d\d:\d\d)(?: · (.*))?/.exec(w.n);
+  const td = iso(now), w = d.work.find(x => x.d === td), m = parse(w);
   // same 13:00 rule as wkD in index.html, for a day the app has not been opened yet
   const work = m ? { k: m[1], t: m[1] + '근무', a: m[2], b: m[3], s: m[4] || '' }
     : w ? { k: 'off', t: '휴무', s: w.n.replace(/^휴무( · )?/, '') }
@@ -56,25 +79,19 @@ function model(d, now) {
     .concat(d.plan.map(n => { const a = day0(n.date), b = day0(n.date); b.setDate(b.getDate() + 1); return { title: n.title, a: +a, b: +b, all: true, c: 'plan' } })).sort((x, y) => x.a - y.a);
   const calls = d.calls.filter(c => c.v !== 'n' && +new Date(c.deadline) >= +now && !(c.opens && +new Date(c.opens) > +now))
     .map(c => ({ title: c.title, day: iso(new Date(c.deadline)), y: c.v === 'y', t: +new Date(c.deadline) })).sort((x, y) => x.t - y.t).map(c => ({ ...c, n: left(c.day, td) }));
-  const days = [], s0 = day0(td); s0.setDate(s0.getDate() - s0.getDay());
-  for (let i = 0; i < 21; i++) {
-    const a = new Date(s0); a.setDate(a.getDate() + i); const b = new Date(a); b.setDate(b.getDate() + 1);
-    const s = iso(a), k = d.work.find(x => x.d === s), cn = calls.filter(c => c.day === s).length;
-    days.push({ s, n: a.getDate(), dow: i % 7, today: s === td, past: s < td, w: !k ? '' : k.t === '휴일' ? '휴' : k.n[0], ev: ev.filter(e => e.a < +b && e.b > +a).map(e => ({ t: e.title, c: e.c })).concat(cn ? [{ t: '마감 ' + cn, c: 'call' }] : []) });
-  }
-  return { td, work, up: ev.filter(e => e.b > +now), calls, days };
+  return { td, work, up: ev.filter(e => e.b > +now), calls, in: m && (d.wk[td] || {}).in };
 }
 
 // ---- drawing
 const dy = (l, d) => Color.dynamic(new Color(l), new Color(d));
 const C = { bg: dy('#ffffff', '#1c1c1e'), ink: dy('#1d1d1f', '#f5f5f7'), sub: dy('#6e6e73', '#a1a1a6'), box: dy('#f2f2f7', '#2c2c2e'), A: dy('#0067d6', '#0a84ff'), B: dy('#9a3fc9', '#bf5af2'), off: dy('#6e6e73', '#7c7c80'), red: dy('#d70015', '#ff6961'), grn: dy('#1e7b34', '#30d158') };
-const EC = { ev: C.grn, plan: C.A, call: C.red };
+const EC = { ev: C.grn, plan: C.A };
 function tx(s, t, size, color, w) { const x = s.addText(String(t)); x.font = w === 'b' ? Font.boldSystemFont(size) : w === 'm' ? Font.mediumSystemFont(size) : Font.systemFont(size); x.textColor = color; x.lineLimit = 1; return x }
 const link = (s, v) => { const u = URLScheme.forRunningScript(); s.url = u + (u.includes('?') ? '&' : '?') + 'open=' + v };
 function draw(M, d, now) {
   const W = new ListWidget(); W.backgroundColor = C.bg; W.setPadding(14, 14, 12, 14); W.refreshAfterDate = new Date(+now + 15 * 6e4); link(W, 'plan');
   // Scriptable gives no widget size, so the row width comes from the screen (Apple's large widget sizes, less the padding)
-  const z = Device.screenSize(), short = z.height < 812, width = z.width >= 428 ? 336 : z.width >= 414 ? 332 : z.width >= 390 ? 310 : z.width >= 375 ? (short ? 293 : 301) : 264, k = M.work;
+  const z = Device.screenSize(), short = z.height < 812, n = short ? 7 : 8, width = z.width >= 428 ? 336 : z.width >= 414 ? 332 : z.width >= 390 ? 310 : z.width >= 375 ? (short ? 293 : 301) : 264, k = M.work;
 
   const a = W.addStack(); link(a, 'work'); a.centerAlignContent(); a.backgroundColor = C.box; a.cornerRadius = 14; a.setPadding(9, 12, 9, 12); a.size = new Size(width, 58);
   const l = a.addStack(); l.layoutVertically(); l.size = new Size(104, 40);
@@ -85,36 +102,23 @@ function draw(M, d, now) {
   if (k.a) line(k.a + ' – ' + k.b, 18, C.ink, 'b');
   if (k.s) line(k.s, 11, C.sub);
   r.addSpacer();
-  W.addSpacer(10);
+  W.addSpacer(8);
+  const b = W.addStack(); link(b, 'in'); b.centerAlignContent(); b.size = new Size(width, 44); b.cornerRadius = 14; b.backgroundColor = M.in ? C.box : C.A;
+  b.addSpacer(); tx(b, M.in ? '✓ 출근 ' + M.in : '출근', 16, M.in ? C.sub : Color.white(), 'b'); b.addSpacer();
+  W.addSpacer(12);
 
   const mid = W.addStack(); mid.topAlignContent(); const cw = (width - 14) / 2;
   const col = (v, title, rows, none) => {
-    const s = mid.addStack(); link(s, v); s.layoutVertically(); s.size = new Size(cw, 98); tx(s, title, 12, C.sub, 'b'); s.addSpacer(4);
+    const s = mid.addStack(); link(s, v); s.layoutVertically(); s.size = new Size(cw, 20 + n * 21); tx(s, title, 13, C.sub, 'b'); s.addSpacer(4);
     if (!rows.length) tx(s, none, 12, C.sub);
-    rows.forEach(([tag, c, t]) => { const h = s.addStack(); h.centerAlignContent(); h.size = new Size(cw, 19); const g = h.addStack(); g.size = new Size(38, 19); g.centerAlignContent(); tx(g, tag, 11, c, 'b').minimumScaleFactor = 0.7; g.addSpacer(); tx(h, t, 12, C.ink); h.addSpacer() });
+    rows.forEach(([tag, c, t]) => { const h = s.addStack(); h.centerAlignContent(); h.size = new Size(cw, 21); const g = h.addStack(); g.size = new Size(38, 21); g.centerAlignContent(); tx(g, tag, 11, c, 'b').minimumScaleFactor = 0.7; g.addSpacer(); tx(h, t, 13, C.ink); h.addSpacer() });
     s.addSpacer();
   };
   const when = e => { const x = new Date(e.a), s = iso(x); return e.a <= +now && e.all || s === M.td ? (e.all ? '오늘' : hm(x)) : e.a <= +now ? '진행' : x.getMonth() + 1 + '/' + x.getDate() };
-  col('plan', '일정', M.up.slice(0, 4).map(e => [when(e), EC[e.c], e.title]), '다가오는 일정이 없어요');
+  col('plan', '일정', M.up.slice(0, n).map(e => [when(e), EC[e.c], e.title]), '다가오는 일정이 없어요');
   mid.addSpacer(14);
-  col('call', '마감 임박 공모', M.calls.slice(0, 4).map(c => [c.n ? 'D-' + c.n : '오늘', c.n <= 7 ? C.red : C.sub, (c.y ? '✓ ' : '') + c.title]), '접수 중인 공모가 없어요');
-  W.addSpacer(8);
-
-  const g = W.addStack(); link(g, 'plan'); g.layoutVertically(); const dw = width / 7;
-  const hd = g.addStack(); hd.centerAlignContent(); tx(hd, `캘린더 · ${now.getMonth() + 1}월`, 12, C.sub, 'b'); hd.addSpacer(); if (d.err) tx(hd, d.err + ' · ' + hm(new Date(d.at)) + ' 기준', 10, C.red);
-  g.addSpacer(4);
-  for (let i = 0; i < (short ? 2 : 3); i++) {
-    const row = g.addStack(); row.topAlignContent();
-    M.days.slice(i * 7, i * 7 + 7).forEach(x => {
-      const c = row.addStack(); c.layoutVertically(); c.size = new Size(dw, short ? 50 : 41); c.setPadding(2, 2, 0, 2); c.cornerRadius = 7; if (x.today) c.backgroundColor = C.box;
-      const h = c.addStack(); h.centerAlignContent();
-      tx(h, (i ? '' : WD[x.dow] + ' ') + x.n, 10, x.today ? C.A : x.past ? C.sub : x.dow ? C.ink : C.red, x.today ? 'b' : 'm'); h.addSpacer();
-      if (x.w) tx(h, x.w, 10, C[x.w] || C.off, 'b');
-      const max = short ? 3 : 2, n = x.ev.length > max ? max - 1 : max; x.ev.slice(0, n).forEach(e => tx(c, e.t, 9, EC[e.c]));
-      if (x.ev.length > n) tx(c, '+' + (x.ev.length - n), 9, C.sub);
-      c.addSpacer();
-    });
-  }
+  col('call', '마감 임박 공모', M.calls.slice(0, n).map(c => [c.n ? 'D-' + c.n : '오늘', c.n <= 7 ? C.red : C.sub, (c.y ? '✓ ' : '') + c.title]), '접수 중인 공모가 없어요');
+  if (d.err) tx(W, d.err + ' · ' + hm(new Date(d.at)) + ' 기준', 10, C.red);
   W.addSpacer();
   return W;
 }
@@ -126,7 +130,13 @@ async function widget() {
 
 // ---- in the app: a tap on the widget, or the setup menu
 async function go(v) {
-  if (VIEWS[v]) try { await flag(v) } catch (e) { console.warn('뷰를 전하지 못했어요: ' + e.message) } // the app still opens, on its first view
+  if (v === 'in') {
+    let r; try { r = await checkIn() } catch (e) { r = { title: '출근을 기록하지 못했어요', msg: (e.message || e) + '\n미니노트 근무일지에서 찍어 주세요.' } }
+    const a = new Alert(); a.title = r.title; a.message = r.msg; a.addAction('확인'); a.addAction('근무일지 열기');
+    if (await a.present() !== 1) return;
+    v = 'work';
+  }
+  if (VIEWS.includes(v)) try { await flag(v) } catch (e) { console.warn('뷰를 전하지 못했어요: ' + e.message) } // the app still opens, on its first view
   Safari.open(OPENERS[kc('.mode')] || OPENERS.webapp);
 }
 async function say(title, message) { const a = new Alert(); a.title = title; a.message = message; a.addAction('확인'); await a.present() }
