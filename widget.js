@@ -1,4 +1,4 @@
-// 미니노트 큰(4×4) 위젯. Scriptable(무료)에 붙여 넣어 써요. 토큰은 아이폰 키체인에만 저장되고 이 파일에는 없어요.
+// 미니노트 중간(4×2) 위젯. Scriptable(무료)에 붙여 넣어 써요. 토큰은 아이폰 키체인에만 저장되고 이 파일에는 없어요.
 // 위젯을 누르면: Scriptable이 어느 뷰인지 저장소의 widget 브랜치에 적고 → 홈 화면의 미니노트를 열면 → 미니노트가 그 뷰로 가요.
 // (iOS가 webapp:// 주소의 경로를 무시해서, 주소만으로는 뷰를 전할 수 없어요.)
 const SITE = 'leemartino.github.io/acm9/', K = 'mininote.widget', FLAG = 'widget-open.json';
@@ -72,7 +72,7 @@ function model(d, now) {
   // same 13:00 rule as wkD in index.html, for a day the app has not been opened yet
   const work = m ? { k: m[1], t: m[1] + '근무', a: m[2], b: m[3], s: m[4] || '' }
     : w ? { k: 'off', t: '휴무', s: w.n.replace(/^휴무( · )?/, '') }
-    : d.st && td >= d.st ? (now.getHours() >= 13 ? { k: 'off', t: '휴무', s: '출근 기록 없음' } : { k: '', t: '출근 전', s: 'A 09:00–18:00 · B 12:00–20:00' })
+    : d.st && td >= d.st ? (now.getHours() >= 13 ? { k: 'off', t: '휴무', s: '출근 기록 없음' } : { k: '', t: '출근 전', s: 'A 09:00–18:00\nB 12:00–20:00' })
     : { k: '', t: '근무 없음', s: d.st ? '첫 출근 ' + +d.st.slice(5, 7) + '/' + +d.st.slice(8) + ' · D-' + left(d.st, td) : '' };
   // 미니노트 writes its own 근무/완료 entries into Apple Calendar; they are drawn from its own data instead
   const ev = d.ev.filter(e => !/@mininote/.test(e.id)).map(e => { const a = e.allDay ? day0(e.start) : new Date(e.start), b = e.allDay ? day0(e.end) : new Date(e.end); return { title: e.title, a: +a, b: +b, all: e.allDay, c: 'ev' } })
@@ -88,44 +88,44 @@ const C = { bg: dy('#ffffff', '#1c1c1e'), ink: dy('#1d1d1f', '#f5f5f7'), sub: dy
 const EC = { ev: C.grn, plan: C.A };
 function tx(s, t, size, color, w) { const x = s.addText(String(t)); x.font = w === 'b' ? Font.boldSystemFont(size) : w === 'm' ? Font.mediumSystemFont(size) : Font.systemFont(size); x.textColor = color; x.lineLimit = 1; return x }
 const link = (s, v) => { const u = URLScheme.forRunningScript(); s.url = u + (u.includes('?') ? '&' : '?') + 'open=' + v };
-function draw(M, d, now) {
-  const W = new ListWidget(); W.backgroundColor = C.bg; W.setPadding(14, 14, 12, 14); W.refreshAfterDate = new Date(+now + 15 * 6e4); link(W, 'plan');
-  // Scriptable gives no widget size, so the row width comes from the screen (Apple's large widget sizes, less the padding)
-  const z = Device.screenSize(), short = z.height < 812, n = short ? 7 : 8, width = z.width >= 428 ? 336 : z.width >= 414 ? 332 : z.width >= 390 ? 310 : z.width >= 375 ? (short ? 293 : 301) : 264, k = M.work;
+// 위젯 편집의 Parameter: '일정' or '공모' shows only that list on the right, anything else shows both
+function draw(M, d, now, only) {
+  const W = new ListWidget(); W.backgroundColor = C.bg; W.setPadding(12, 12, 12, 12); W.refreshAfterDate = new Date(+now + 15 * 6e4); link(W, 'plan');
+  // Scriptable gives no widget size, so the width comes from the screen (Apple's medium widget sizes, less the padding)
+  const z = Device.screenSize(), short = z.height < 812, width = z.width >= 428 ? 340 : z.width >= 414 ? 336 : z.width >= 390 ? 314 : z.width >= 375 ? (short ? 297 : 305) : 268;
+  const H = short ? 122 : 130, lw = 126, rw = width - lw - 12, k = M.work, one = only === '일정' || only === '공모';
+  const main = W.addStack(); main.topAlignContent();
 
-  const a = W.addStack(); link(a, 'work'); a.centerAlignContent(); a.backgroundColor = C.box; a.cornerRadius = 14; a.setPadding(9, 12, 9, 12); a.size = new Size(width, 58);
-  const l = a.addStack(); l.layoutVertically(); l.size = new Size(104, 40);
-  tx(l, `오늘 근무 · ${now.getMonth() + 1}/${now.getDate()} ${WD[now.getDay()]}`, 11, C.sub, 'm'); l.addSpacer(2);
-  tx(l, k.t, 18, C[k.k] || C.ink, 'b');
-  const r = a.addStack(); r.layoutVertically(); r.size = new Size(width - 128, 40); r.addSpacer();
-  const line = (t, z, c, w) => { const h = r.addStack(); h.addSpacer(); tx(h, t, z, c, w).minimumScaleFactor = 0.7 };
-  if (k.a) line(k.a + ' – ' + k.b, 18, C.ink, 'b');
-  if (k.s) line(k.s, 11, C.sub);
-  r.addSpacer();
-  W.addSpacer(8);
-  const b = W.addStack(); link(b, 'in'); b.centerAlignContent(); b.size = new Size(width, 44); b.cornerRadius = 14; b.backgroundColor = M.in ? C.box : C.A;
-  b.addSpacer(); tx(b, M.in ? '✓ 출근 ' + M.in : '출근', 16, M.in ? C.sub : Color.white(), 'b'); b.addSpacer();
-  W.addSpacer(12);
+  const l = main.addStack(); l.layoutVertically(); l.size = new Size(lw, H);
+  const a = l.addStack(); link(a, 'work'); a.layoutVertically(); a.size = new Size(lw, H - 42);
+  tx(a, `오늘 근무 · ${now.getMonth() + 1}/${now.getDate()} ${WD[now.getDay()]}`, 11, C.sub, 'm'); a.addSpacer(1);
+  tx(a, k.t, 19, C[k.k] || C.ink, 'b');
+  if (k.a) tx(a, k.a + ' – ' + k.b, 14, C.ink, 'b');
+  if (k.s) { const x = tx(a, k.s, 10, C.sub); x.lineLimit = 2; x.minimumScaleFactor = 0.8 }
+  a.addSpacer(); l.addSpacer(6);
+  const b = l.addStack(); link(b, 'in'); b.centerAlignContent(); b.size = new Size(lw, 36); b.cornerRadius = 12; b.backgroundColor = M.in ? C.box : C.A;
+  b.addSpacer(); tx(b, M.in ? '✓ 출근 ' + M.in : '출근', 15, M.in ? C.sub : Color.white(), 'b'); b.addSpacer();
+  main.addSpacer(12);
 
-  const mid = W.addStack(); mid.topAlignContent(); const cw = (width - 14) / 2;
-  const col = (v, title, rows, none) => {
-    const s = mid.addStack(); link(s, v); s.layoutVertically(); s.size = new Size(cw, 20 + n * 21); tx(s, title, 13, C.sub, 'b'); s.addSpacer(4);
+  const right = main.addStack(); right.layoutVertically(); right.size = new Size(rw, H);
+  const n = one ? (short ? 6 : 7) : short ? 2 : 3;
+  const list = (v, title, rows, none) => {
+    const s = right.addStack(); link(s, v); s.layoutVertically(); s.size = new Size(rw, 14 + n * 16); tx(s, title, 11, C.sub, 'b');
     if (!rows.length) tx(s, none, 12, C.sub);
-    rows.forEach(([tag, c, t]) => { const h = s.addStack(); h.centerAlignContent(); h.size = new Size(cw, 21); const g = h.addStack(); g.size = new Size(38, 21); g.centerAlignContent(); tx(g, tag, 11, c, 'b').minimumScaleFactor = 0.7; g.addSpacer(); tx(h, t, 13, C.ink); h.addSpacer() });
+    rows.forEach(([tag, c, t]) => { const h = s.addStack(); h.centerAlignContent(); h.size = new Size(rw, 16); const g = h.addStack(); g.size = new Size(36, 16); g.centerAlignContent(); tx(g, tag, 11, c, 'b').minimumScaleFactor = 0.7; g.addSpacer(); tx(h, t, 12, C.ink); h.addSpacer() });
     s.addSpacer();
   };
   const when = e => { const x = new Date(e.a), s = iso(x); return e.a <= +now && e.all || s === M.td ? (e.all ? '오늘' : hm(x)) : e.a <= +now ? '진행' : x.getMonth() + 1 + '/' + x.getDate() };
-  col('plan', '일정', M.up.slice(0, n).map(e => [when(e), EC[e.c], e.title]), '다가오는 일정이 없어요');
-  mid.addSpacer(14);
-  col('call', '마감 임박 공모', M.calls.slice(0, n).map(c => [c.n ? 'D-' + c.n : '오늘', c.n <= 7 ? C.red : C.sub, (c.y ? '✓ ' : '') + c.title]), '접수 중인 공모가 없어요');
-  if (d.err) tx(W, d.err + ' · ' + hm(new Date(d.at)) + ' 기준', 10, C.red);
-  W.addSpacer();
+  const old = d.err ? ' · ' + d.err + ' ' + hm(new Date(d.at)) : '';
+  if (only !== '공모') list('plan', '일정' + old, M.up.slice(0, n).map(e => [when(e), EC[e.c], e.title]), '다가오는 일정이 없어요');
+  if (!one) right.addSpacer(6);
+  if (only !== '일정') list('call', '마감 임박 공모' + (one ? old : ''), M.calls.slice(0, n).map(c => [c.n ? 'D-' + c.n : '오늘', c.n <= 7 ? C.red : C.sub, (c.y ? '✓ ' : '') + c.title]), '접수 중인 공모가 없어요');
   return W;
 }
 function note(t) { const W = new ListWidget(); W.backgroundColor = C.bg; W.url = URLScheme.forRunningScript(); tx(W, '미니노트', 16, C.ink, 'b'); W.addSpacer(6); const x = tx(W, t, 13, C.sub); x.lineLimit = 4; return W }
 async function widget() {
   if (!conf()) return note('위젯을 눌러 연결 정보를 넣어 주세요.');
-  try { const d = await load(), now = new Date(); return draw(model(d, now), d, now) } catch (e) { return note('불러오지 못했어요. ' + (e.message || e)) }
+  try { const d = await load(), now = new Date(); return draw(model(d, now), d, now, (args.widgetParameter || '').trim()) } catch (e) { return note('불러오지 못했어요. ' + (e.message || e)) }
 }
 
 // ---- in the app: a tap on the widget, or the setup menu
@@ -149,9 +149,9 @@ async function menu() {
     if (!c || !c.token || !/^[\w.-]+\/[\w.-]+$/.test(c.repo || '')) return say('연결 정보를 찾지 못했어요', "미니노트에서 '연결 정보 복사'를 누른 뒤 다시 해 주세요.");
     Keychain.set(K, JSON.stringify({ repo: c.repo, token: c.token })); Pasteboard.copy('');
     try { await gh('mininote.json?t=' + Date.now()); await flag('work') } catch (e) { return say('연결을 확인해 주세요', e.message) }
-    return say('연결됐어요', '홈 화면에 Scriptable 큰 위젯을 추가하고 이 스크립트를 골라 주세요.');
+    return say('연결됐어요', '홈 화면에 Scriptable 중간(4×2) 위젯을 추가하고 이 스크립트를 골라 주세요.');
   }
-  if (i === 1) return (await widget()).presentLarge();
+  if (i === 1) return (await widget()).presentMedium();
   if (i === 2) return go('work');
   if (i === 3) {
     const b = new Alert(); b.title = '여는 방식'; b.message = "'바로 열기'가 안 되면 '단축어로 열기'를 골라 주세요. '미니노트'라는 단축어에 'URL 열기' 동작으로 " + OPENERS.webapp + ' 를 넣어 두면 돼요.';
