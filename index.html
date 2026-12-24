@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612241600">
+<meta name="build" content="202612241700">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <meta name="claude:search" content="노트를 한 곳에 모아 표, 보드, 캘린더로 전환해서 보는 개인용 노트 페이지입니다. 노트 추가 버튼, 태그와 검색, 노트 간 연결과 백링크, 오늘 날짜와 날씨 표시가 있고 데이터는 브라우저에 저장됩니다. 노션과 옵시디언을 합친 간단한 개인 위키와 비슷합니다.">
-<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612241600">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=202612241700">
 <style>
 /* Apple-native look: system font, system colours, translucent materials over the map (like Maps),
    inset grouped lists (like Reminders / Settings), Finder-style table, segmented controls, sheets. Follows light/dark. */
@@ -156,7 +156,6 @@ a.btn{text-decoration:none;text-align:center}
 .tags .chip.ed:hover{background:var(--panel)}
 .pop{will-change:transform}
 /* 근무일지 */
-.wkb{position:fixed;right:14px;bottom:calc(14px + var(--sab));z-index:6;display:flex;gap:8px}.wkb .btn{min-height:44px;padding:4px 20px;border-radius:12px;font-size:15px;font-weight:600;box-shadow:var(--sh2)}.wkb .btn:not(.p){background:var(--panel)}
 .wks{display:flex;flex-wrap:wrap;gap:4px 18px;padding:2px 16px 12px;font-size:13px;color:var(--sub)}.wks span{display:inline-flex;align-items:center;gap:6px}.wks span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tc)}.wks b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
 .wb{display:block;width:fit-content;max-width:100%;margin-top:2px;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--tc) 18%,transparent);color:color-mix(in srgb,var(--tc) 70%,var(--ink));font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden}.wb i{font-style:normal;font-weight:500}
 .wkform{display:grid;gap:12px}.wk2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wk2 label{font-size:12px;color:var(--sub)}.wk2 input{margin-top:4px;color:var(--ink);min-width:0}.wk2 small{display:block;margin-top:3px}.wkl{display:flex;align-items:center;gap:8px;min-height:32px;font-weight:500}.wkform p{margin:0}#wkf .kseg{margin-bottom:12px}#wkf .wkform .kseg{margin:0}#wkf .row{margin-top:6px}
@@ -212,6 +211,10 @@ hr{border:0;border-top:1px solid var(--sep);margin:18px 0 6px}
 body.side #side{transform:none;visibility:visible}
 #sideBg{display:none}
 .sh{display:flex;align-items:center;gap:6px;padding:4px 6px 10px}.sh .sp{flex:1}.sh .btn{font-size:12px}
+.sh.sec{margin-top:14px;padding-top:14px;border-top:1px solid var(--sep)}
+.dsh{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 6px}.dsh button,.dnx{border:0;border-radius:10px;background:var(--fill);padding:8px 10px;text-align:left;font-size:12px;color:var(--sub)}.dsh b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.dnx{display:block;width:calc(100% - 12px);margin:6px 6px 0;color:var(--ink);font-size:13px;font-weight:600;overflow-wrap:anywhere}.dnx small{display:block;color:var(--sub);font-weight:400}
+.dwk{display:grid;gap:8px;padding:0 6px}.dwk .btn{min-height:44px;font-size:15px;font-weight:600;white-space:normal}.dwk .wks{padding:0;gap:4px 14px}.dwk .wks b{font-size:15px}
 .sr{display:flex;align-items:center;gap:2px;border-radius:8px;padding-left:calc(var(--l) * 16px)}.sr.on{background:var(--accs)}
 .sr .sn{flex:1;min-width:0;text-align:left;border:0;background:none;padding:7px 4px;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr.l0 .sn{font-weight:700}.sr.l1 .sn{font-weight:600;color:var(--sub);font-size:13px}.sr.nt .sn{font-weight:500;color:var(--ink);font-size:14px}
@@ -269,7 +272,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
   .pop>.tb::before{content:"";position:absolute;top:5px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--ter)}
   .pop>.tb{padding-top:16px}
   .zm{display:none}
-  .wkb{right:96px;bottom:calc(67px + var(--sab))}.wkb .btn{min-height:34px;padding:2px 16px;font-size:14px;border-radius:999px}.wkc .wb{padding:1px 4px}.wkc .wb i{display:none}main{padding-bottom:calc(128px + var(--sab))}
+  .wkc .wb{padding:1px 4px}.wkc .wb i{display:none}main{padding-bottom:calc(90px + var(--sab))}
   .rs{bottom:calc(82px + var(--sab));left:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -280,7 +283,7 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
 <div class="chrome">
   <header class="top pn">
     <div class="brand">
-      <button class="btn sideb" aria-label="스토리지 패널 열기·닫기" onclick="sideT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
+      <button class="btn sideb" aria-label="좌측 패널 열기·닫기" onclick="sideT()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
       <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V10l4-2.5V20M10 20V5l8 3.5V20M13.5 11h1.5M13.5 14.5h1.5"/></svg>
       <div><h1>미니 노트</h1><div id="dt"></div></div>
     </div>
@@ -292,12 +295,12 @@ body.city .find{pointer-events:none}body.city .find>*{pointer-events:auto}
     <div class="tags" id="tags"></div>
   </div>
 </div>
-<aside id="side" class="pn" aria-label="스토리지"></aside><div id="sideBg" onclick="sideT(0)"></div>
+<aside id="side" class="pn" aria-label="대시보드, 근무일지, 스토리지"></aside><div id="sideBg" onclick="sideT(0)"></div>
 <main id="app"></main>
 <nav class="dock pn" aria-label="보기"><span class="tabs" id="tabs"></span><button class="build" onclick="openNote()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>새 페이지</button><button class="sync pn" id="syb" onclick="syncNow()" aria-label="옵시디언과 동기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>동기화</button></nav>
 <div id="m" onclick="if(event.target===this)closeM()"></div>
 <script>
-const BUILD='202612241600';
+const BUILD='202612241700';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST=['할 일','진행 중','완료'];
@@ -344,8 +347,8 @@ function list(){
 }
 // ---- Storage > Cell > Note > Page. SEL = the Storage shown (city) and the Note open in the database view
 let SEL={s:'',c:'',n:''},SO=new Set(),DIRS=[];
-try{Object.assign(SEL,JSON.parse(localStorage.getItem('mininote-sel')||'{}'));SO=new Set(JSON.parse(localStorage.getItem('mininote-so')||'[]'));DIRS=JSON.parse(localStorage.getItem('mininote-dirs')||'[]')}catch(e){}
-const selSave=()=>{try{localStorage.setItem('mininote-sel',JSON.stringify(SEL));localStorage.setItem('mininote-so',JSON.stringify([...SO]));localStorage.setItem('mininote-dirs',JSON.stringify(DIRS))}catch(e){}};
+try{Object.assign(SEL,JSON.parse(localStorage.getItem('mininote-sel')||'{}'));DIRS=JSON.parse(localStorage.getItem('mininote-dirs')||'[]')}catch(e){}
+const selSave=()=>{try{localStorage.setItem('mininote-sel',JSON.stringify(SEL));localStorage.setItem('mininote-dirs',JSON.stringify(DIRS))}catch(e){}};
 const lk=l=>[l.S,l.C,l.N].join('\u0001'),ko=(a,b)=>a.localeCompare(b,'ko',{numeric:true}),fd=d=>d?d.slice(2).replace(/-/g,'.'):'';
 const lname=(t,d)=>t?esc(t.replace(/\//g,' › ')):d;
 // tree of Storages → Cells → Notes with page counts; DIRS = folders made here that have no page yet (a git folder needs a file)
@@ -356,12 +359,21 @@ function allLoc(){const T=struct(),o=[];Object.keys(T).sort(ko).forEach(S=>{o.pu
 const lpath=l=>[l.S,l.C,l.N].filter(Boolean).map(x=>x.replace(/\//g,' › ')).join(' › ')||'볼트';
 const J=v=>esc(JSON.stringify(v));
 const selL=()=>({S:SEL.s,C:SEL.c,N:SEL.n});
+const goV=(v,c)=>{view=v;if(c)calTab=c;if(mob())sideT(0);render()};
+function dash(){const n=new Date(),td=iso(n),N=D.notes,ck=N.filter(x=>x.ck),dn=N.filter(x=>x.status===2).length,ev=evOn(td).length+N.filter(x=>!x.ck&&x.date===td).length,oc=ocOpen().filter(c=>!ocV(c)).length,
+    nx=evs().filter(e=>evEnd(e)>+n).sort((a,b)=>evAt(a)-evAt(b))[0],w=wkD(td),on=w&&w.t!=='off',
+    tl=(t,v,c)=>`<button onclick="goV('cal','${c}')">${t}<b>${v}</b></button>`;
+  return`<div class="sh"><b>대시보드</b><span class="sp"></span><button class="btn" aria-label="패널 닫기" onclick="sideT(0)">×</button></div>
+  <div class="dsh">${tl('오늘 일정',ev,'plan')}${tl('남은 할 일',ck.filter(x=>x.status!==2).length,'done')}${tl('달성',(N.length?Math.round(dn/N.length*100):0)+'%','done')}${tl('결정할 공모',oc,'call')}</div>
+  ${nx?`<button class="dnx" onclick="goV('cal','plan')"><small>다음 일정 · ${wkSh(evD(nx))} ${evT(nx)}</small>${esc(nx.title)}</button>`:''}
+  <div class="sh sec"><b>근무일지</b><span class="sp"></span><button class="btn" onclick="goV('work')">근무표 보기</button></div>
+  <div class="dwk"><div class="hint">오늘 · ${w?esc(wkT(w)):'출근 전'}</div><button class="btn p" onclick="wkIn()">${on&&w.inA?'출근 '+esc(w.in)+' · 퇴근 '+esc(w.out)+' (자동)':'출근'}</button><div class="hint">${n.getMonth()+1}월</div>${wkCnt(n.getFullYear(),n.getMonth())}</div>`}
 function side(){const T=struct(),cur=view==='db'?lk(selL()):'';
   const row=(lv,cls,on,tg,name,k,go,add)=>`<div class="sr l${lv}${cls}${on?' on':''}" style="--l:${lv}">${tg}<button class="sn" onclick="${go}">${name}</button><span class="sc">${k}</span>${add||''}</div>`;
   const car=(key,open,lab)=>`<button class="tg${open?' op':''}" aria-label="${lab} ${open?'접기':'펼치기'}" aria-expanded="${open}" onclick="SO.has(${J(key)})?SO.delete(${J(key)}):SO.add(${J(key)});selSave();render()"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 8 6l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const addB=(a,lab)=>`<button class="sa" aria-label="${lab}" title="${lab}" onclick="mkDir(${J(a)})">+</button>`,
     ren=(a,lab)=>`<button class="sa" aria-label="${lab} 이름 바꾸기" title="이름 바꾸기" onclick="renDir(${J(a)})">⋯</button>`;
-  let h=`<div class="sh"><b>스토리지</b><span class="sp"></span><button class="btn" onclick="mkDir([])">+ 새 스토리지</button><button class="btn" aria-label="패널 닫기" onclick="sideT(0)">×</button></div>`;
+  let h=dash()+`<div class="sh sec"><b>스토리지</b><span class="sp"></span><button class="btn" onclick="mkDir([])">+ 새 스토리지</button></div>`;
   h+=row(0,'',!SEL.s&&view!=='db','<span class="tg0"></span>','전체 보기',D.notes.length,`pickS('')`);
   Object.keys(T).sort(ko).forEach(S=>{const a=T[S],op=SO.has(S);h+=row(0,'',SEL.s===S&&view!=='db',car(S,op,'스토리지'),lname(S,'볼트'),a.k,`pickS(${J(S)})`,ren([S],'스토리지')+addB([S],'이 스토리지에 새 셀'));
     // loose pages of the Storage, then each Cell (its loose pages open from the Cell row) and its Notes
@@ -371,9 +383,9 @@ function side(){const T=struct(),cur=view==='db'?lk(selL()):'';
   return h+'<p class="hint" style="padding:8px">스토리지 = 도시 · 셀 = 동네 · 노트 = 건물 · 페이지 = 층. 페이지는 스토리지·셀·노트 어디에나 바로 둘 수 있어요. 셀·노트를 누르면 페이지 데이터베이스가 열려요.</p>'}
 const mob=()=>innerWidth<=720;
 let CHX='';function chipS(S){if(SEL.s===S&&CHX===S){CHX='';render();return}CHX=S;pickS(S)}
-function sideT(v){const on=v==null?!document.body.classList.contains('side'):!!v;document.body.classList.toggle('side',on);try{localStorage.setItem('mininote-side',on?'1':'')}catch(e){}}
-function pickS(S){SEL={s:S,c:'',n:''};if(S)SO.add(S);view='city';cam=null;selSave();if(mob())sideT(0);render()}
-function pickN(a){SEL={s:a[0],c:a[1],n:a[2]};SO.add(a[0]);view='db';selSave();if(mob())sideT(0);render()}
+function sideT(v){const on=v==null?!document.body.classList.contains('side'):!!v;document.body.classList.toggle('side',on);if(on){SO.clear();$('#side').innerHTML=side()}try{localStorage.setItem('mininote-side',on?'1':'')}catch(e){}}
+function pickS(S){SEL={s:S,c:'',n:''};view='city';cam=null;selSave();if(mob())sideT(0);render()}
+function pickN(a){SEL={s:a[0],c:a[1],n:a[2]};view='db';selSave();if(mob())sideT(0);render()}
 // new Storage / Cell / Note: a folder name; it becomes a real vault folder with its first page
 function mkDir(a){const lab=['스토리지 (도시)','셀 (동네)','노트 (건물)'][a.length],v=prompt('새 '+lab+' 이름');if(v==null||!v.trim())return;const nm=obSafe(v);
   const l=a.length===0?{S:nm,C:null,N:null}:a.length===1?{S:a[0],C:nm,N:null}:{S:a[0],C:a[1],N:nm};
@@ -414,7 +426,7 @@ function render(){
      (SEL.s===S&&CHX===S?AL.filter(l=>l.S===S&&l.N).map(l=>`<button class="chip sub${view==='db'&&lk(l)===lk(selL())?' on':''}" onclick="pickN(${J([l.S,l.C,l.N])})">${esc(l.N.split('/').pop())}</button>`).join('')+'<span class="sep">|</span>':'')).join('')+'</div>'}
   const L=list();
   document.body.classList.toggle('city',view==='city');$('#tags').hidden=!inCity();$('.find').hidden=view==='work';
-  $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="스토리지 도시 지도. 건물(노트)을 누르면 페이지 목록이 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='db'?dbv():view==='cal'?cal(L)+wkBtn():work();
+  $('#app').innerHTML=view==='city'?'<div class="citybox"><canvas id="cv" aria-label="스토리지 도시 지도. 건물(노트)을 누르면 페이지 목록이 열려요"></canvas><button class="btn rs" onclick="reseed()">새 배치</button><div class="zm pn"><button class="btn" aria-label="확대" onclick="zmB(1)">+</button><button class="btn" aria-label="축소" onclick="zmB(-1)">−</button><button class="btn" aria-label="전체 보기" onclick="cam=null;fitCity();blit()">□</button></div></div>':view==='db'?dbv():view==='cal'?cal(L):work();
   // 달성 = checked pages out of every page in view
   {const N=L.length,ns=inCity()&&SEL.s?1:Object.keys(struct()).length,nb=new Set(L.map(loc).filter(l=>l.N).map(lk)).size,p=N?Math.round(L.filter(n=>n.status===2).length/N*100):0;
    $('#hud').innerHTML=`<span>스토리지 <b>${ns}</b></span><span>노트 <b>${nb}</b></span><span>페이지 <b>${N}</b></span><span>달성 <b>${p}%</b><i style="--p:${p}%"></i></span>`}
@@ -450,7 +462,7 @@ const evs=()=>(EV.events||[]).concat(ocEv()),evD=e=>e.allDay?e.start:iso(new Dat
   evT=e=>e.allDay?'종일':new Date(e.start).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}),
   evC=e=>TC(e.cal||'일정'),evAt=e=>+new Date(e.allDay?e.start+'T00:00':e.start),evEnd=e=>+new Date(e.allDay?e.end+'T00:00':e.end);
 const ghRaw=(C,f)=>fetch('https://api.github.com/repos/'+C.repo+'/contents/'+f+'?t='+Date.now(),{headers:{Authorization:'Bearer '+C.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
-const evSync=()=>Promise.all([aeSync(),ocSync()]);
+const evSync=()=>Promise.all([aeSync(),ocSync()]).then(()=>{$('#side').innerHTML=side()});
 async function aeSync(){const C=syC();if(!C.token||!C.repo)return;
   try{const r=await ghRaw(C,'apple-events.json');
     if(r.status===404){EV={missing:1,at:Date.now()}}else if(r.ok){const j=await r.json();EV={events:Array.isArray(j.events)?j.events:[],at:Date.now()}}else return;
@@ -534,7 +546,7 @@ function wkD(s){const e=(D.wk||{})[s]||{},src=wkSrc(s),n=new Date(),td=iso(n),st
   if(!t&&st&&s>=st&&(s<td||s===td&&nowM(n)>=WCUT)){t='off';auto=true}
   if(t==='off')return{t,auto,src:e.s?'':give||''};if(!WS[t])return null;
   const late=lateK.reduce((a,k)=>a+D.wk[k].ot,0),ot=e.ot||0;
-  return{t,late,ot,src:lateK[0]||'',in:e.in||hm(WS[t][1]+late*60),out:e.out||hm(WS[t][2]+ot*60),inA:!!e.in,outA:!!e.out,cp:e.cp||'',cd:e.cd||''}}
+  return{t,late,ot,src:lateK[0]||'',in:e.in||hm(WS[t][1]+late*60),out:e.out||hm(WS[t][2]+ot*60),inA:!!e.in,cp:e.cp||'',cd:e.cd||''}}
 const wkCpT=(d)=>!d.ot?'':!d.cd?'보상 미정':d.cp==='off'?wkSh(d.cd)+' 휴일 지급':wkSh(d.cd)+' 출근 '+d.ot+'시간 지연',
   wkT=d=>d.t==='off'?(d.auto?'휴무 · 출근 기록 없음':d.src?'휴무 · '+wkSh(d.src)+' 야근 보상':'휴무'):
     WS[d.t][0]+' '+d.in+'–'+d.out+(d.late?' · '+d.late+'시간 늦은 출근':'')+(d.ot?' · 야근 '+d.ot+'시간 ('+wkCpT(d)+')':'');
@@ -546,20 +558,12 @@ function wkPut(s,e){const u=Date.now(),W=D.wk=Object.assign({},D.wk);
   if(e.s)wkSrc(s).forEach(k=>{if(W[k].cp===(e.s==='off'?'late':'off'))W[k]=Object.assign({},W[k],{cd:'',u})});
   W[s]=Object.assign({},e,{u})}
 let WD=null,WM='edit',WP=new Set();
-const wkGo=(s,o)=>{sel=s;cm=new Date(s+'T00:00');cm.setDate(1);WM='edit';WD=null;if(o)Object.assign(wkDr(),o);view='work';render();const f=$('#wkf');if(f)f.scrollIntoView({block:'center'})};
+const wkGo=(s,o)=>{sel=s;cm=new Date(s+'T00:00');cm.setDate(1);WM='edit';WD=null;if(o)Object.assign(wkDr(),o);view='work';if(mob())sideT(0);render();const f=$('#wkf');if(f)f.scrollIntoView({block:'center'})};
 function wkIn(){const n=new Date(),s=iso(n),m=nowM(n),e=(D.wk||{})[s]||{},d=wkD(s),on=d&&d.t!=='off';
   if(on&&d.inA){wkGo(s);toast('이미 출근을 찍었어요',d.in+' 출근 · 바꾸려면 근무 수정에서 고쳐 주세요.',4000,'work');return}
   if(!on&&m>=WCUT){wkGo(s,{t:'B'});toast('13시가 지나 휴무로 기록돼 있어요','출근했다면 근무 수정에서 등록해 주세요.',6000,'work');return}
   const t=on?d.t:m<600?'A':'B';wkPut(s,Object.assign({},e,{s:t,in:hm(m)}));WD=null;save();render();
   toast(WS[t][0]+' 출근 '+hm(m),(d&&d.t==='off'?'휴무로 지정했던 날이 근무로 바뀌었어요. ':'')+'퇴근은 '+hm(WS[t][2])+'로 자동 기록돼요.',4000,'work')}
-function wkOut(){const n=new Date();let s=iso(n),m=nowM(n);
-  if(m<360){const y=addD(s,-1),p=wkD(y);if(p&&p.t!=='off'&&!p.outA){s=y;m+=1440}}  // overtime past midnight belongs to the day before
-  const d=wkD(s);if(!d||d.t==='off'){wkGo(s);toast('출근 기록이 없어요','근무 수정에서 먼저 근무를 등록해 주세요.',5000,'work');return}
-  if(d.outA){wkGo(s);toast('이미 퇴근을 찍었어요',d.out+' 퇴근 · 바꾸려면 근무 수정에서 고쳐 주세요.',4000,'work');return}
-  wkPut(s,Object.assign({},(D.wk||{})[s],{s:d.t,out:hm(m)}));save();
-  const x=Math.floor((m-WS[d.t][2])/30)/2;
-  if(x>=.5&&!d.ot){wkGo(s,{ot:x,cp:'late',cd:addD(s,1)});toast('퇴근 '+hm(m)+' · 야근 '+x+'시간','보상을 고르고 저장해 주세요.',6000,'work')}
-  else{WD=null;render();toast('퇴근 '+hm(m),WS[d.t][0]+'로 기록했어요.',3000,'work')}}
 function wkDr(){if(!WD||WD.d!==sel){const e=(D.wk||{})[sel]||{},d=wkD(sel);WD={d:sel,t:d&&!d.auto?d.t:'',in:e.in||'',out:e.out||'',ot:e.ot||0,cp:e.cp||'late',cd:e.ot?e.cd||'':addD(sel,1),cs:e.cs||'A'}}return WD}
 function wkF(k,v){wkDr()[k]=v;render()}
 function wkSave(){const f=wkDr(),s=f.d,bad=(a,b)=>toast(a,b,6000,'work'),W=D.wk||{};
@@ -603,18 +607,19 @@ function wkSet(){const w=D.ws||{};$('#m').innerHTML=`<div class="win pop" role="
   <div class="row"><button class="btn p" onclick="wkSetS()">저장</button><button class="btn" onclick="closeM()">닫기</button></div></div></div>`;$('#m').classList.add('show')}
 function wkSetS(){const a=+$('#w-a').value,nt=+$('#w-n').value;if(!(a>=0&&a<=12000&&nt>=0&&nt<=2e5)){toast('금액을 확인해 주세요','연봉은 1억 2,000만원, 비과세 식대는 월 20만원까지 계산할 수 있어요.',5000,'work');return}
   D.ws={a:Math.round(a*1e4),nt,st:$('#w-s').value,u:Date.now()};save();closeM();render()}
-const wkBtn=()=>{const d=wkD(iso(new Date())),on=d&&d.t!=='off';return`<div class="wkb"><button class="btn p" onclick="wkIn()">출근${on&&d.inA?' '+esc(d.in):''}</button><button class="btn" onclick="wkOut()">퇴근${on&&d.outA?' '+esc(d.out):''}</button></div>`};
 const calHd=t=>{const y=cm.getFullYear(),m=cm.getMonth();return`<div class="tb"><button aria-label="이전 달" onclick="cm.setMonth(cm.getMonth()-1);render()">◀</button>${y}년 ${m+1}월<button aria-label="다음 달" onclick="cm.setMonth(cm.getMonth()+1);render()">▶</button><span class="sp"></span>${t}</div>`};
-function work(){const y=cm.getFullYear(),m=cm.getMonth(),days=new Date(y,m+1,0).getDate(),td=iso(new Date()),c={A:0,B:0,off:0,ot:0,oh:0};let g='';
+function wkCnt(y,m){const c={A:0,B:0,off:0,ot:0},n=new Date(y,m+1,0).getDate();for(let i=1;i<=n;i++){const d=wkD(iso(new Date(y,m,i)));if(d){c[d.t]++;if(d.ot)c.ot++}}
+  const st=(t,n,col)=>`<span style="--tc:${col}">${t}<b>${n}</b></span>`;return`<div class="wks">${st('A근무',c.A,WC.A)}${st('B근무',c.B,WC.B)}${st('휴무',c.off,WC.off)}${st('야근',c.ot,'var(--org)')}</div>`}
+function work(){const y=cm.getFullYear(),m=cm.getMonth(),days=new Date(y,m+1,0).getDate(),td=iso(new Date());let g='';
   for(let i=0;i<new Date(y,m,1).getDay();i++)g+='<div></div>';
-  for(let i=1;i<=days;i++){const s=iso(new Date(y,m,i)),d=wkD(s);if(d){c[d.t]++;if(d.ot){c.ot++;c.oh+=d.ot}}
+  for(let i=1;i<=days;i++){const s=iso(new Date(y,m,i)),d=wkD(s);
     g+=`<div role="button" tabindex="0" aria-label="${m+1}월 ${i}일 ${d?esc(wkT(d)):'기록 없음'}" aria-pressed="${WM==='off'?WP.has(s):s===sel}" class="${s===td?'td':''} ${(WM==='off'?WP.has(s):s===sel)?'sel':''}" onclick="wkPick('${s}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();wkPick('${s}')}"><b>${i}</b>${d?`<span class="wb" style="--tc:${WC[d.t]}">${d.t==='off'?'휴무':d.t}${d.t==='off'?'':`<i> ${esc(d.in)}</i>`}</span>${d.ot?`<span class="wb" style="--tc:var(--org)">+${d.ot}<i>시간</i></span>`:''}${d.late?`<span class="wb" style="--tc:var(--grn)">${esc(hm(WS[d.t][1]+d.late*60))}<i> 출근</i></span>`:''}`:''}</div>`}
-  const wait=Object.keys(D.wk||{}).filter(k=>{const e=D.wk[k];return WS[e.s]&&e.ot&&!e.cd}).sort(),st=(t,n,col)=>`<span style="--tc:${col}">${t}<b>${n}</b></span>`;
-  let h=`<div class="win">${calHd('')}<div class="wks">${st('A근무',c.A,WC.A)}${st('B근무',c.B,WC.B)}${st('휴무',c.off,WC.off)}${st('야근',c.ot,'var(--org)')}</div><div class="scroll"><div class="cal wkc">${['일','월','화','수','목','금','토'].map(d=>`<div class="h">${d}</div>`).join('')}${g}</div></div></div>`;
+  const wait=Object.keys(D.wk||{}).filter(k=>{const e=D.wk[k];return WS[e.s]&&e.ot&&!e.cd}).sort();
+  let h=`<div class="win">${calHd('')}${wkCnt(y,m)}<div class="scroll"><div class="cal wkc">${['일','월','화','수','목','금','토'].map(d=>`<div class="h">${d}</div>`).join('')}${g}</div></div></div>`;
   const tab=(k,t)=>`<button role="tab" aria-selected="${WM===k}" class="${WM===k?'on':''}" onclick="WM='${k}';WP.clear();render()">${t}</button>`;
   h+=`<div class="win day" id="wkf"><div class="seg kseg" role="tablist">${tab('edit','근무 수정')}${tab('off','휴일 설정')}</div>`+(WM==='off'?wkOffV():wkEdV())+'</div>';
   if(wait.length)h+=`<div class="win day"><b>보상을 정하지 않은 야근 ${wait.length}건</b>${wait.map(k=>`<div class="cd" style="--tc:var(--org)" onclick="wkGo('${k}')">${wkSh(k)} · 야근 ${D.wk[k].ot}시간</div>`).join('')}</div>`;
-  return h+wkPayV(y,m)+wkBtn()}
+  return h+wkPayV(y,m)}
 const wkOffV=()=>`<div class="hint">달력에서 휴무일로 둘 날짜를 모두 누른 뒤 지정해 주세요.${WP.size?'<br><b>'+[...WP].sort().map(wkSh).join(', ')+'</b>':''}</div><div class="row"><button class="btn" onclick="wkOff(0)" ${WP.size?'':'disabled'}>휴무 해제</button><button class="btn p" onclick="wkOff(1)" ${WP.size?'':'disabled'}>휴무로 지정${WP.size?' ('+WP.size+'일)':''}</button></div>`;
 function wkEdV(){const f=wkDr(),d=wkD(sel),e=(D.wk||{})[sel]||{},w=WS[f.t],late=d&&d.late||0;
   const sg=(k,L,lab)=>`<div class="seg kseg" role="radiogroup" aria-label="${lab}">${L.map(([v,t])=>`<button type="button" role="radio" aria-checked="${f[k]===v}" class="${f[k]===v?'on':''}" onclick="wkF('${k}','${v}')">${t}</button>`).join('')}</div>`;
@@ -631,7 +636,7 @@ function wkPayV(y,m){const p=wkPay(y,m),set='<button onclick="wkSet()">급여 �
   return hd+`<div class="wkq"><span>기본급 (세전)<b>${won(p.g)}</b></span><i>−</i><span>세금·4대보험<b>${won(p.sum)}</b></span><i>=</i><span>월급 (세후)<b class="net">${won(p.net)}원</b></span></div>
     <dl>${p.li.map(([t,v])=>`<div><dt>${t}</dt><dd>${v?'−'+won(v):'0'}</dd></div>`).join('')}</dl>
     <p class="hint">${p.in1?'첫 달은 첫 출근일부터 날짜 수로 나눠 계산했고, 국민연금과 건강보험은 다음 달부터 빠져요. ':''}부양가족이 본인 1명일 때의 2027년 요율로 계산한 예상 금액이에요. 성과금은 넣지 않았고, 야근은 수당 대신 출근 지연이나 휴일로 보상돼요.</p></div></div>`}
-let WKK='';function wkTick(){const s=iso(new Date()),d=wkD(s),k=s+(d&&d.auto?'x':'');if(WKK&&k!==WKK){sySync();if(view==='work'||view==='cal')render()}WKK=k}
+let WKK='';function wkTick(){const s=iso(new Date()),d=wkD(s),k=s+(d&&d.auto?'x':'');if(WKK&&k!==WKK){sySync();if(view==='work'||view==='cal')render();else $('#side').innerHTML=side()}WKK=k}
 function openNote(id,pre){
   delArm=false;
   const n0=id?D.notes.find(x=>x.id===id):{id:'',title:'',date:'',status:0,ck:false,tags:[],body:'',links:[],parent:pre||''},src=/^ob/.test(id||'')?n0.md??n0.body:n0.body;
